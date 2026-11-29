@@ -139,7 +139,7 @@ All seeded user accounts share the default development password: `password`
 | **Coordinator** | `/coordinator/dashboard` | `aisyah@teraju.my` | Appointment booking intake, walk-in customer reception |
 | **Corporate PIC (Primary)** | `/client/dashboard` | `hafiz@mulialogistik.com.my` | Syarikat Logistik Mulia fleet monitoring & maintenance requests |
 | **Corporate PIC (Secondary)**| `/client/dashboard` | `fifi@mulialogistik.com.my` | Fleet dispatch operations & trip logs |
-| **Individual Customer** | `/customer/dashboard`| `ain@gmail.com` | Personal vehicle service tracking & appointment history |
+| **Individual Customer** | `/customer/dashboard`| `ain@example.com` | Personal vehicle service tracking & appointment history |
 
 ---
 

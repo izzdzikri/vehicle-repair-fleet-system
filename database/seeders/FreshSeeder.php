@@ -533,7 +533,7 @@ class FreshSeeder extends Seeder
             [
                 'id' => 21,
                 'name' => 'Nurul Ain binti Zakaria',
-                'email' => 'ain@gmail.com',
+                'email' => 'ain@example.com',
                 'password' => $pw,
                 'role' => 'individual',
                 'status' => 'active',

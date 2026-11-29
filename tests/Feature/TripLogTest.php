@@ -14,7 +14,7 @@ class TripLogTest extends TestCase
 
     public function test_individual_user_can_view_own_trip_logs_page(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $response = $this->actingAs($ain)->get('/customer/trip-logs');
 
         $response->assertStatus(200);
@@ -24,7 +24,7 @@ class TripLogTest extends TestCase
 
     public function test_individual_user_can_store_trip_and_advance_mileage(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $vehicle = Vehicle::where('user_id', $ain->id)->first();
         $initialMileage = $vehicle->mileage;
 
@@ -50,7 +50,7 @@ class TripLogTest extends TestCase
 
     public function test_individual_user_cannot_log_trip_for_another_users_vehicle(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $otherVehicle = Vehicle::where('plate_number', 'JQP 1122')->first(); // Owned by Mulia Logistik
 
         $response = $this->actingAs($ain)->post('/customer/trip-logs', [

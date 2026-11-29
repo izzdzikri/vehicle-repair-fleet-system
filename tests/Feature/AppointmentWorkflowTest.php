@@ -15,7 +15,7 @@ class AppointmentWorkflowTest extends TestCase
 
     public function test_customer_can_view_appointment_details_and_filter_tabs()
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $this->actingAs($ain);
 
         // Individual customer visits appointments index

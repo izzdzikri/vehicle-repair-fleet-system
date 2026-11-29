@@ -53,7 +53,7 @@ class PredictiveNotificationTest extends TestCase
 
     public function test_prediction_scan_dispatches_notification_to_individual_owner(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         Notification::where('user_id', $ain->id)->delete();
         MaintenanceAlert::where('source', 'predicted')->delete();
 
@@ -98,7 +98,7 @@ class PredictiveNotificationTest extends TestCase
 
     public function test_prediction_scan_does_not_duplicate_notifications_within_7_days(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $service = app(MaintenancePredictionService::class);
 
         // First run
@@ -118,7 +118,7 @@ class PredictiveNotificationTest extends TestCase
 
     public function test_escalation_to_high_urgency_dispatches_urgent_notification(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $vehicle = Vehicle::where('plate_number', 'VKK 3456')->first();
         $jobType = JobType::where('name', 'Oil & Filter Change')->first();
 
