@@ -64,6 +64,10 @@ An enterprise-grade workshop and corporate fleet management system developed wit
 ### Customer Portal
 ![Customer Portal](docs/screenshots/customer-portal.png)
 
+### Customer Portal (Mobile View — 390px)
+![Customer Portal Mobile View](docs/screenshots/mobile-customer-dashboard.png)
+*Mobile view (`390 × 844`) of the individual customer portal.*
+
 ---
 
 ## 📋 System Requirements & Prerequisites
