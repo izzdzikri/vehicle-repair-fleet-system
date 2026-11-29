@@ -45,7 +45,7 @@
     </div>
 </div>
 
-<div class="flex gap-4 overflow-x-auto pb-6" style="min-height: 72vh;">
+<div class="flex gap-4 overflow-x-auto pb-6 items-start" style="min-height: 72vh;">
     @foreach($stages as $stage)
     <div class="flex-shrink-0 w-80 flex flex-col">
         <div class="flex items-center justify-between mb-2.5 px-2">
