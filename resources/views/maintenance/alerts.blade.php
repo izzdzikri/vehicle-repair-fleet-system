@@ -205,7 +205,7 @@
 ══════════════════════════════════════════════════════════════════════════ --}}
 <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6"
      x-data="{
-         viewMode: 'table',
+         viewMode: window.innerWidth < 768 ? 'cards' : 'table',
          filter: 'all',
          search: '',
          sortCol: 'urgency',
