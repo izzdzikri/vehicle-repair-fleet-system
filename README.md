@@ -50,6 +50,22 @@ An enterprise-grade workshop and corporate fleet management system developed wit
 
 ---
 
+## 📸 Screenshots
+
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+### Workshop Kanban Board
+![Workshop Kanban Board](docs/screenshots/kanban-board.png)
+
+### Predictive Maintenance Alerts
+![Predictive Maintenance Alerts](docs/screenshots/predictive-alerts.png)
+
+### Customer Portal
+![Customer Portal](docs/screenshots/customer-portal.png)
+
+---
+
 ## 📋 System Requirements & Prerequisites
 
 - **PHP:** 8.2 or higher (tested on PHP 8.4.21)
