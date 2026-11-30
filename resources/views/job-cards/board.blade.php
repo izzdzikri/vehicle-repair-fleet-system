@@ -57,7 +57,7 @@
                 {{ $grouped[$stage]->count() }}
             </span>
         </div>
-        <div class="kanban-column bg-gray-100/70 border border-gray-200/80 rounded-xl p-2.5 space-y-2.5 min-h-[300px] flex-1"
+        <div class="kanban-column bg-gray-100/70 border border-gray-200/80 rounded-xl p-2.5 space-y-2.5 min-h-[300px] max-h-[70vh] overflow-y-auto flex-1"
             data-stage="{{ $stage }}">
             @foreach($grouped[$stage] as $job)
             @php
