@@ -395,7 +395,7 @@ class AdminController extends Controller
 
     public function storeCompany(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:100',
             'registration_no' => 'nullable|string|max:50',
             'address' => 'nullable|string',
@@ -403,7 +403,7 @@ class AdminController extends Controller
             'email' => 'nullable|email',
             'person_in_charge' => 'nullable|string|max:100',
         ]);
-        Company::create($request->validated());
+        Company::create($validated);
 
         return back()->with('success', 'Company added.');
     }
@@ -425,15 +425,16 @@ class AdminController extends Controller
 
     public function storeJobType(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'category' => 'required|string',
+            'category' => 'required|string|max:50',
             'estimated_minutes' => 'required|integer|min:5',
             'base_price' => 'required|numeric|min:0',
+            'description' => 'nullable|string',
             'interval_km' => 'nullable|integer|min:1',
             'interval_months' => 'nullable|integer|min:1',
         ]);
-        JobType::create($request->validated());
+        JobType::create($validated);
 
         return back()->with('success', 'Job type added.');
     }

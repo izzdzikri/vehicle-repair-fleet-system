@@ -540,4 +540,47 @@ class PerformanceQueryCountAndCacheTest extends TestCase
         $this->assertSame($expectedAllIds, $all->pluck('id')->all());
         $this->assertSame($expectedIntervalIds, $intervals->pluck('id')->all());
     }
+
+    public function test_admin_can_create_job_type_and_company_with_validation_and_cache_invalidation(): void
+    {
+        $admin = User::where('role', 'admin')->first() ?? User::factory()->create(['role' => 'admin', 'status' => 'active']);
+
+        // Prime cache
+        JobType::cachedAll();
+        $this->assertTrue(Cache::has('job_types.all'));
+
+        // Validation failure leaves DB and cache untouched
+        $this->actingAs($admin)->post(route('pricing.job-types.store'), [
+            'name' => '',
+            'category' => 'Engine',
+            'estimated_minutes' => 2,
+            'base_price' => -5,
+        ])->assertSessionHasErrors(['name', 'estimated_minutes', 'base_price']);
+        $this->assertTrue(Cache::has('job_types.all'));
+
+        // Valid create succeeds and clears JobType static cache
+        $this->actingAs($admin)->post(route('pricing.job-types.store'), [
+            'name' => 'Phase 9 Timing Check',
+            'category' => 'Engine',
+            'estimated_minutes' => 45,
+            'base_price' => 95.00,
+            'description' => 'Valve & belt timing check',
+            'interval_km' => 30000,
+            'interval_months' => 12,
+        ])->assertStatus(302)->assertSessionHasNoErrors();
+
+        $this->assertFalse(Cache::has('job_types.all'));
+        $this->assertDatabaseHas('job_types', [
+            'name' => 'Phase 9 Timing Check',
+            'category' => 'Engine',
+            'base_price' => 95.00,
+        ]);
+
+        // Valid company creation also works (fixed plain Request::validated bug)
+        $this->actingAs($admin)->post('/admin/companies', [
+            'name' => 'Phase 9 Logistics Sdn Bhd',
+            'registration_no' => 'P9-2026-01',
+        ])->assertStatus(302)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('companies', ['name' => 'Phase 9 Logistics Sdn Bhd']);
+    }
 }
