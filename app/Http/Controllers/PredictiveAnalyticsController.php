@@ -74,28 +74,42 @@ class PredictiveAnalyticsController extends Controller
 
     // ─────────────────────────── Dataset Upload ───────────────────────────────
 
-    public function uploadDataset(Request $request, DatasetImportService $importService)
+    private function resolveDatasetExtension(\Illuminate\Http\UploadedFile $file): ?string
     {
-        $request->validate([
-            'dataset_file'  => 'required|file|mimes:csv,xlsx,xls,txt|max:20480',
-            'dataset_name'  => 'required|string|max:100',
-            'source_type'   => 'required|in:synthetic,kaggle_benchmark,system_live,unlabeled_test',
-        ]);
-
-        $file = $request->file('dataset_file');
         $mime = strtolower((string) $file->getMimeType());
         $guessed = strtolower((string) $file->guessExtension());
 
-        // Determine file type from server-side MIME/signature rather than trusting client filename extension.
-        $ext = match (true) {
-            in_array($mime, ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'], true) || $guessed === 'xlsx' => 'xlsx',
-            $mime === 'application/vnd.ms-excel' || $guessed === 'xls' => 'xls',
-            in_array($mime, ['text/csv', 'text/plain', 'application/csv', 'text/x-csv'], true) || in_array($guessed, ['csv', 'txt'], true) => 'csv',
-            default => null,
-        };
+        // Reject legacy BIFF .xls explicitly; only .csv and OOXML .xlsx are supported.
+        if ($mime === 'application/vnd.ms-excel' || $guessed === 'xls') {
+            return null;
+        }
+
+        if (in_array($mime, ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'], true) || $guessed === 'xlsx') {
+            return 'xlsx';
+        }
+
+        if (in_array($mime, ['text/csv', 'text/plain', 'application/csv', 'text/x-csv'], true) || in_array($guessed, ['csv', 'txt'], true)) {
+            return 'csv';
+        }
+
+        return null;
+    }
+
+    public function uploadDataset(Request $request, DatasetImportService $importService)
+    {
+        $request->validate([
+            'dataset_file'  => 'required|file|mimes:csv,xlsx,txt|max:20480',
+            'dataset_name'  => 'required|string|max:100',
+            'source_type'   => 'required|in:synthetic,kaggle_benchmark,system_live,unlabeled_test',
+        ], [
+            'dataset_file.mimes' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.',
+        ]);
+
+        $file = $request->file('dataset_file');
+        $ext = $this->resolveDatasetExtension($file);
 
         if ($ext === null) {
-            return back()->withErrors(['dataset_file' => 'Unsupported dataset file format. Upload a valid CSV or XLSX file.']);
+            return back()->withErrors(['dataset_file' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.']);
         }
 
         $datasetDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
@@ -137,14 +151,24 @@ class PredictiveAnalyticsController extends Controller
     public function previewDataset(Request $request, DatasetImportService $importService): JsonResponse
     {
         $request->validate([
-            'dataset_file' => 'required|file|mimes:csv,xlsx,xls,txt|max:20480',
+            'dataset_file' => 'required|file|mimes:csv,xlsx,txt|max:20480',
+        ], [
+            'dataset_file.mimes' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.',
         ]);
 
         $file = $request->file('dataset_file');
+        $ext = $this->resolveDatasetExtension($file);
+        if ($ext === null) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.',
+            ], 422);
+        }
+
         $tempPath = $file->getRealPath();
 
         try {
-            $preview = $importService->previewFile($tempPath, 5, $file->getClientOriginalExtension());
+            $preview = $importService->previewFile($tempPath, 5, $ext);
 
             return response()->json([
                 'status'            => 'success',
@@ -169,13 +193,20 @@ class PredictiveAnalyticsController extends Controller
     public function importMappedDataset(Request $request, DatasetImportService $importService)
     {
         $request->validate([
-            'dataset_file'   => 'required|file|mimes:csv,xlsx,xls,txt|max:20480',
+            'dataset_file'   => 'required|file|mimes:csv,xlsx,txt|max:20480',
             'dataset_name'   => 'required|string|max:100',
             'source_type'    => 'required|in:synthetic,kaggle_benchmark,system_live,unlabeled_test',
             'column_mapping' => 'required|array',
+        ], [
+            'dataset_file.mimes' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.',
         ]);
 
         $file = $request->file('dataset_file');
+        $ext = $this->resolveDatasetExtension($file);
+        if ($ext === null) {
+            return back()->withErrors(['dataset_file' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.']);
+        }
+
         $tempPath = $file->getRealPath();
         $mapping = (array) $request->input('column_mapping');
 
@@ -186,7 +217,7 @@ class PredictiveAnalyticsController extends Controller
                 'user_id'       => Auth::id(),
                 'impute'        => true,
                 'clip_outliers' => true,
-            ], $file->getClientOriginalExtension());
+            ], $ext);
 
             return redirect()
                 ->route('admin.predictive-analytics.index', ['tab' => 'data'])

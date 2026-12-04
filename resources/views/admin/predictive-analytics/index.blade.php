@@ -217,7 +217,7 @@
                                    :class="dragging ? 'border-indigo-400 bg-indigo-50' : 'border-gray-300 hover:border-indigo-400 hover:bg-indigo-50/50'">
                                 <i data-lucide="file-spreadsheet" class="w-6 h-6 text-indigo-400 mb-1"></i>
                                 <span class="text-sm text-gray-600 font-medium" x-text="fileName || 'Drop CSV/XLSX or click to browse'"></span>
-                                <input type="file" name="dataset_file" x-ref="fileInput" accept=".csv,.xlsx,.xls" class="sr-only" required
+                                <input type="file" name="dataset_file" x-ref="fileInput" accept=".csv,.xlsx" class="sr-only" required
                                        @change="fileName = $event.target.files[0]?.name">
                             </label>
                         </div>

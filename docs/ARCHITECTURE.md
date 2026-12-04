@@ -27,10 +27,11 @@ Five user roles exist in `users.role`:
 ## Prediction Architecture
 - **Live Maintenance Alerts (`MaintenancePredictionService`):** Deterministic rule-based projection using `JobType` intervals, `ServiceHistory`, and `TripLog` daily-km rates (not ML). Drives dashboard alerts, `admin/predictions/proofread`, and `maintenance:predict`.
 - **ML Research & Fleet Check Models:** `RuleBasedPredictor`, `DecisionTreePredictor`, `RandomForestPredictor`, `SvmPredictor`, `LogisticRegressionPredictor`, and majority-vote `EnsemblePredictor` (`app/Services/Prediction/`).
+- **Engine Tagging (`ml_experiments.engine`):** Every experiment records `'python'`, `'php'`, or `'unknown'`. Only `engine = 'python'` runs (`scikit-learn` via `run_experiment.py`) should be used for academic/paper benchmarks; experiments with `engine = 'php'` or `'unknown'` must not be used as benchmark figures.
 - **PHP vs Python Engines:**
   - `admin.predictive-analytics.index` (`runExperiment`) and `ClientController::runFleetCheck` run the pure-PHP `InSystemTrainingPipeline` / `EnsemblePredictor` (works without Python).
   - `admin.researcher-colab` (`executeColabCell`, `commitColabExperiment`), `generateSyntheticData`, and `admin.researcher-simulator` (`runSimulatorInference`, with automatic `simulateInferenceInPhp` fallback when Python or `.pkl` models are unavailable) invoke Python `scikit-learn` scripts via `PythonRunner` using `config('ml.python_bin')`.
-  - `admin.researcher-panel` displays stored experiment predictions/metrics, verification audit controls, CSV/LaTeX exports, and pushing predictions to live `MaintenanceAlert` records.
+  - `admin.researcher-panel` displays stored experiment predictions/metrics, engine provenance, verification audit controls, CSV/LaTeX exports, and pushing predictions to live `MaintenanceAlert` records.
 
 ## Chatbot Flow
 - `POST /chatbot/reply` (`ChatbotController::reply`) handles both guests (unauthenticated) and logged-in users using weighted BM/EN synonym/intent matching plus an optional Google Gemini AI fallback (`GEMINI_API_KEY`).
@@ -49,7 +50,7 @@ Five user roles exist in `users.role`:
 
 ## Known Limitations
 - Live workshop alerts (`MaintenancePredictionService`) are rule-based projections rather than trained ML inference.
-- In-system PHP predictors (`InSystemTrainingPipeline`) approximate CART, RBF SVM, and softmax regression independently of `scikit-learn`.
+- In-system PHP predictors (`InSystemTrainingPipeline`, `engine = 'php'`) approximate CART, RBF SVM, and softmax regression independently of `scikit-learn`.
 - `JobCardController::uploadPhoto` stores inspection photos on the `public` disk (`/storage/...`), so direct URLs are not gated by policy.
-- `PredictiveAnalyticsController::uploadDataset` writes to the default `local` disk (`storage/app/private/ml_datasets`) while `MlDataset::getAbsolutePathAttribute()` reads `storage/app/...` and counts rows with `fgetcsv()` even on `.xlsx`/`.xls` files.
+- Three backend routes have no active UI caller: `admin.gemini.status` (`GET /admin/gemini/status`), `admin.predictive-analytics.experiments.predictions`, and `admin.predictive-analytics.chart-data`.
 - Chatbot booking confirmation and Gemini per-IP daily quota capping are not yet enforced (scheduled for Phase 6).
