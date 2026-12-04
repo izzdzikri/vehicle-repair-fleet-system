@@ -42,7 +42,13 @@ Five user roles exist in `users.role`:
 - **Guest Booking Flow:** Multi-turn intake stored in session (`chatbot_intake` -> `pending_chatbot_booking`) collects vehicle brand/model, plate, symptoms, date/time slot, and contact details, rejects Saturdays (`isSaturday()`), verifies slot capacity inside a `DB::transaction`, and creates/links the `Vehicle` and `Appointment`.
 - **Invoice Mark-Paid Confirmation:** Authenticated internal staff (`admin`, `coordinator`, `staff`) require `invoice.manage` and a server-side single-use pending action in `Cache` (`chatbot_pending_action:{token}`) bound to `user_id`, `session_id`, `action_type`, parameters, and a 5-minute `expires_at`, with `invoice.manage` re-checked at confirmation time.
 
+## Where AI Is Used in the Live System
+- **Trained Machine Learning (`scikit-learn` / PHP Predictors):** Used in the admin ML research panel (`admin.researcher-panel`), ML data & training view (`admin.predictive-analytics.index`), Colab notebook runner (`admin.researcher-colab` via Python `scikit-learn`), interactive simulator (`admin.researcher-simulator` via `PythonRunner` with PHP approximation fallback), and the corporate batch fleet health check (`client.fleet-check` via `ClientController::runFleetCheck` using `EnsemblePredictor`).
+- **Deterministic Rule-Based Projections (Not ML):** Live workshop alerts (`MaintenancePredictionService`), 30/60/90-day demand forecast and off-season savings estimates (`MaintenancePredictionService`), inventory restock advisories (`InventoryDemandAdvisoryService`), and weighted BM/EN synonym/intent/booking matching in `ChatbotController` run on deterministic formulas and rules without trained ML models.
+- **External Generative LLM (Google Gemini API):** Optional fallback inside `ChatbotController::tryGemini()` when local rules/intake do not handle a query, plus admin connectivity checks (`admin.gemini.status`, `php artisan gemini:test`).
+
 ## Running Locally
+- **Database Engine:** Developed and verified against **MariaDB `11.8.9`** (`11.8.9-MariaDB-ubu2404`) in the `teraju-db` Podman container. Migrations (including `json` checks and `chk_spare_parts_stock_non_negative` `CHECK (stock >= 0)`) require **MySQL `8.0.16+`** or **MariaDB `10.6+`**.
 - **Distrobox + Podman (current Linux setup):**
   ```bash
   podman start teraju-db
@@ -54,9 +60,15 @@ Five user roles exist in `users.role`:
 
 ## Known Limitations
 - Live workshop alerts (`MaintenancePredictionService`) are rule-based projections rather than trained ML inference.
-- In-system PHP predictors (`InSystemTrainingPipeline`, `engine = 'php'`) approximate CART, RBF SVM, and softmax regression independently of `scikit-learn`.
-- `JobCardController::uploadPhoto` stores inspection photos on the `public` disk (`/storage/...`), so direct URLs are not gated by policy.
+- Experiments in `ml_experiments` tagged `engine = 'php'` (in-system PHP approximations) or `engine = 'unknown'` are not benchmark-grade; only `engine = 'python'` (`scikit-learn`) experiments should be used for benchmark figures.
+- `JobCardController::uploadPhoto` stores inspection photos on the `public` disk (`/storage/...`), so direct asset URLs are not gated by policy.
+- `ChatbotController` remains a monolithic single controller (`3,979` lines; intentionally kept unsplit during cleanup).
+- Several admin, staff-management, client statement, and report endpoints still use unbounded `->get()` collections (`AdminController::companies()`, `StaffManagementController` attendance/leave/payroll views, `ReportController`) where existing templates expect collections rather than paginated results.
+- Logged-in chatbot Gemini prompts still send registered vehicles' `brand`, `model`, and `mileage` (with pseudonymised `VEH-N` plates restored server-side), plus any unredacted user-typed free text.
+- Guest chatbot PII redaction (`ChatbotController::redactGuestPii()`) is regex/pattern-based and best-effort only — free text that does not match email, phone, plate, or explicit name patterns can still reach Gemini.
 - Three backend routes have no active UI caller: `admin.gemini.status` (`GET /admin/gemini/status`), `admin.predictive-analytics.experiments.predictions`, and `admin.predictive-analytics.chart-data`.
+- Phase 7 migration `2026_12_05_000001_add_phase7_performance_indexes` fails `migrate:rollback --step=1` on MariaDB/InnoDB with `SQLSTATE[HY000]: General error: 1553 Cannot drop index 'idx_appointments_user_created': needed in a foreign key constraint` (because InnoDB binds the foreign key constraint to the composite index sharing the `user_id` prefix unless a single-column `user_id` index is restored first).
+- Pre-existing bug in `AdminController::storeJobType()` (`POST /pricing/job-types`): calls `$request->validated()` on `Illuminate\Http\Request` after `$request->validate(...)`, which throws `BadMethodCallException`.
 
 ## Performance Notes
 - **N+1 Eager Loading & Batched Scans:** Added missing eager loads on `AppointmentController` (`vehicle.owner.company`, `user.company`), `ClientController` (`user`, `vehicle.owner`), and `PredictiveAnalyticsController` (`verifier`), preloaded chunked `TripLog`, `ServiceHistory`, and `MaintenanceAlert` lookups inside `MaintenancePredictionService`, and consolidated multi-clone metrics in `researcherPanel()` / `getVerificationStats()` into single `selectRaw` aggregate queries.

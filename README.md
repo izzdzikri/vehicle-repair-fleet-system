@@ -10,7 +10,7 @@ A workshop and corporate fleet management system for **Teraju Setia Enterprise**
 - **Backend:** Laravel 13 (`^13.8`), PHP 8.3+ (PHP 8.4 in the `laravel` Distrobox)
 - **Required PHP Extensions:** `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `simplexml`, `zip` (`ext-zip`), `ctype`, `bcmath`, `curl`, `fileinfo`, `gd`
 - **Frontend:** Blade Templates, Tailwind CSS (CDN), Alpine.js `3.14.9` (CDN), Chart.js (CDN)
-- **Database:** MySQL-compatible server via Podman (`teraju-db` on `127.0.0.1:3306`) or local MySQL on Herd
+- **Database:** MariaDB `11.8.9` (`11.8.9-MariaDB-ubu2404`) via Podman (`teraju-db` on `127.0.0.1:3306`), minimum supported **MySQL 8.0.16+** / **MariaDB 10.6+**, or local MySQL on Herd
 - **ML Research Engine:** Python 3 with `scikit-learn`, `pandas`, `numpy`, and `joblib`
 - **Local Runtime:** Distrobox (`laravel`) + Podman (`teraju-db`), or Laravel Herd
 - **Testing & Quality:** PHPUnit, Laravel Pint
@@ -40,8 +40,9 @@ A workshop and corporate fleet management system for **Teraju Setia Enterprise**
    ```bash
    cp .env.example .env
    php artisan key:generate
+   php artisan storage:link
    ```
-   Update `.env` with your database credentials (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). On Laravel Herd, serve the folder via Herd and run `php artisan queue:listen --tries=1` if testing queued mailables; on this Distrobox setup, run Artisan commands inside `distrobox enter laravel`.
+   Update `.env` with your database credentials (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). Note that `.env.testing` is gitignored: on a fresh clone, copy `.env` to `.env.testing` and set `DB_DATABASE=teraju_test` so `php artisan test` targets the test database rather than the dev database. On Laravel Herd, serve the folder via Herd and run `php artisan queue:listen --tries=1` if testing queued mailables; on this Distrobox setup, run Artisan commands inside `distrobox enter laravel`.
 
 ---
 
@@ -124,4 +125,15 @@ All seeded accounts use the password `password`:
 ```bash
 distrobox enter laravel -- php artisan test
 distrobox enter laravel -- ./vendor/bin/pint --test
+```
+
+To run the standalone Phase 8 `MaintenancePredictionService` behaviour-equivalence comparison against a git worktree:
+
+```bash
+git worktree add /tmp/teraju-before 9cf3512
+rm -rf /tmp/teraju-before/vendor && cp -a vendor /tmp/teraju-before/vendor && cp .env /tmp/teraju-before/.env
+distrobox enter laravel -- composer dump-autoload --working-dir=/tmp/teraju-before -q
+distrobox enter laravel -- php scripts/verify_prediction_equivalence.php \
+  --before-dir=/tmp/teraju-before --after-dir="$(pwd)" \
+  --before-db=teraju_verify_before --after-db=teraju_verify_after
 ```

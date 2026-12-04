@@ -41,6 +41,7 @@ class ReseedCommand extends Command
             Cache::forget('sidebar_counts_admin');
             Cache::forget('sidebar_counts_coordinator');
             Cache::forget('maintenance_predictions_autorun');
+            Cache::forget('job_types.all');
 
             $elapsed = round((microtime(true) - $start) * 1000, 1);
             $this->newLine();

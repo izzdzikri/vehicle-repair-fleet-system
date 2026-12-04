@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -661,6 +662,7 @@ class FreshSeeder extends Seeder
             ['id' => 9,  'name' => 'Engine Diagnostics Scan',    'category' => 'Engine',       'estimated_minutes' => 45,  'base_price' => 50.00,  'interval_km' => null,  'interval_months' => null, 'created_at' => now(), 'updated_at' => now()],
             ['id' => 10, 'name' => 'Full Vehicle Inspection',    'category' => 'General',      'estimated_minutes' => 150, 'base_price' => 110.00, 'interval_km' => 30000, 'interval_months' => 12, 'created_at' => now(), 'updated_at' => now()],
         ]);
+        Cache::forget('job_types.all');
 
         // ----------------------------------------------------------------
         // 4. VEHICLES (34 Vehicles: 24 Fleet, 8 Individual, 2 Walk-in)

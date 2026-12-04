@@ -2,13 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\Appointment;
 use App\Models\Company;
 use App\Models\JobCard;
 use App\Models\JobType;
+use App\Models\ServiceHistory;
 use App\Models\SparePart;
+use App\Models\TripLog;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\MaintenancePredictionService;
+use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -244,5 +250,158 @@ class PerformanceQueryCountAndCacheTest extends TestCase
         $this->actingAs($admin)->get('/admin/spare-parts?search='.urlencode($part->part_number))
             ->assertStatus(200)
             ->assertSee((string) $newStock);
+    }
+
+    public function test_maintenance_prediction_service_is_not_singleton_and_does_not_leak_state_across_calls(): void
+    {
+        $this->assertFalse(
+            app()->isShared(MaintenancePredictionService::class),
+            'MaintenancePredictionService must be resolved per call/request, not bound as a singleton.'
+        );
+
+        $staff = User::where('role', 'staff')->first() ?? User::factory()->create(['role' => 'staff', 'status' => 'active']);
+        $jobType = JobType::whereNotNull('interval_km')->first();
+        $owner = User::factory()->create(['role' => 'individual', 'status' => 'active']);
+
+        $vehicleA = Vehicle::create([
+            'user_id' => $owner->id,
+            'plate_number' => 'ST-AAA-101',
+            'brand' => 'Toyota',
+            'model' => 'Vios',
+            'year' => 2021,
+            'mileage' => 50000,
+        ]);
+        $vehicleB = Vehicle::create([
+            'user_id' => $owner->id,
+            'plate_number' => 'ST-BBB-202',
+            'brand' => 'Honda',
+            'model' => 'City',
+            'year' => 2022,
+            'mileage' => 30000,
+        ]);
+
+        // Seed 2 historical services for Vehicle A so evaluate() scores it
+        foreach (['2026-01-10', '2026-06-10'] as $date) {
+            $apt = Appointment::create([
+                'user_id' => $owner->id,
+                'vehicle_id' => $vehicleA->id,
+                'date' => $date,
+                'time' => '09:00:00',
+                'service_type' => $jobType->name,
+                'status' => 'completed',
+            ]);
+            $jc = JobCard::create([
+                'appointment_id' => $apt->id,
+                'vehicle_id' => $vehicleA->id,
+                'staff_id' => $staff->id,
+                'job_type_id' => $jobType->id,
+                'current_stage' => 'completed',
+                'completed_at' => $date.' 12:00:00',
+            ]);
+            ServiceHistory::create([
+                'vehicle_id' => $vehicleA->id,
+                'job_card_id' => $jc->id,
+                'service_date' => $date,
+                'description' => $jobType->name,
+                'cost' => $jobType->base_price,
+            ]);
+        }
+
+        $shared = app(MaintenancePredictionService::class);
+        $eval1Shared = $shared->evaluate();
+        $eval1Fresh = (new MaintenancePredictionService())->evaluate();
+        $this->assertSame($eval1Fresh, $eval1Shared);
+
+        // Mutate Vehicle B (services + high trip logs) after evaluate() on the same instance
+        foreach (['2026-02-01', '2026-07-01'] as $date) {
+            $apt = Appointment::create([
+                'user_id' => $owner->id,
+                'vehicle_id' => $vehicleB->id,
+                'date' => $date,
+                'time' => '10:00:00',
+                'service_type' => $jobType->name,
+                'status' => 'completed',
+            ]);
+            $jc = JobCard::create([
+                'appointment_id' => $apt->id,
+                'vehicle_id' => $vehicleB->id,
+                'staff_id' => $staff->id,
+                'job_type_id' => $jobType->id,
+                'current_stage' => 'completed',
+                'completed_at' => $date.' 14:00:00',
+            ]);
+            ServiceHistory::create([
+                'vehicle_id' => $vehicleB->id,
+                'job_card_id' => $jc->id,
+                'service_date' => $date,
+                'description' => $jobType->name,
+                'cost' => $jobType->base_price,
+            ]);
+        }
+        TripLog::create(['vehicle_id' => $vehicleB->id, 'trip_date' => '2026-11-20', 'distance_km' => 110, 'terrain_type' => 'highway']);
+        TripLog::create(['vehicle_id' => $vehicleB->id, 'trip_date' => '2026-11-28', 'distance_km' => 130, 'terrain_type' => 'highway']);
+
+        // Run runAll(), then evaluate() again for Vehicle A & B on the SAME instance and compare vs fresh instance
+        $shared->runAll();
+        $eval2Shared = $shared->evaluate();
+        $eval2Fresh = (new MaintenancePredictionService())->evaluate();
+        $this->assertSame($eval2Fresh, $eval2Shared);
+        $this->assertGreaterThan($eval1Shared['pairs'], $eval2Shared['pairs']);
+
+        // Confirm TripLog additions after runAll() are not shadowed by stale preloaded trips
+        TripLog::create(['vehicle_id' => $vehicleA->id, 'trip_date' => '2026-11-01', 'distance_km' => 140, 'terrain_type' => 'urban']);
+        TripLog::create(['vehicle_id' => $vehicleA->id, 'trip_date' => '2026-11-10', 'distance_km' => 150, 'terrain_type' => 'urban']);
+        $this->assertSame(
+            (new MaintenancePredictionService())->getUsageStats($vehicleA)['daily_km'],
+            $shared->getUsageStats($vehicleA)['daily_km']
+        );
+        $this->assertSame(
+            (new MaintenancePredictionService())->getVehicleTelemetry($vehicleB)['health_score'],
+            $shared->getVehicleTelemetry($vehicleB)['health_score']
+        );
+    }
+
+    public function test_job_type_cache_invalidates_via_admin_update_delete_and_reseed_command(): void
+    {
+        $admin = User::where('role', 'admin')->first() ?? User::factory()->create(['role' => 'admin', 'status' => 'active']);
+
+        // Prime cache and create JobType via model (triggers saved event)
+        JobType::cachedAll();
+        $this->assertTrue(Cache::has('job_types.all'));
+
+        $jt = JobType::create([
+            'name' => 'Phase 8 Cache Check Service',
+            'category' => 'Engine',
+            'estimated_minutes' => 60,
+            'base_price' => 120.00,
+        ]);
+        $this->assertFalse(Cache::has('job_types.all'));
+
+        // Update via controller clears cache
+        JobType::cachedAll();
+        $this->assertTrue(Cache::has('job_types.all'));
+        $this->actingAs($admin)->put(route('pricing.job-types.update', $jt), [
+            'name' => 'Phase 8 Cache Check Service',
+            'category' => 'Engine',
+            'estimated_minutes' => 75,
+            'base_price' => 135.00,
+        ])->assertStatus(302);
+        $this->assertFalse(Cache::has('job_types.all'));
+
+        // Delete via controller clears cache
+        JobType::cachedAll();
+        $this->assertTrue(Cache::has('job_types.all'));
+        $this->actingAs($admin)->delete(route('pricing.job-types.destroy', $jt))->assertStatus(302);
+        $this->assertFalse(Cache::has('job_types.all'));
+
+        // ReseedCommand also clears job_types.all (substitute no-op DatabaseSeeder so DatabaseTransactions stays intact)
+        JobType::cachedAll();
+        $this->assertTrue(Cache::has('job_types.all'));
+        $this->app->instance('Database\\Seeders\\DatabaseSeeder', new class extends Seeder
+        {
+            public function run(): void {}
+        });
+        Artisan::call('app:reseed', ['--force' => true]);
+        $this->assertFalse(Cache::has('job_types.all'), 'ReseedCommand must clear job_types.all cache.');
     }
 }
