@@ -3602,7 +3602,7 @@ class ChatbotController extends Controller
             $capKey = "chatbot_gemini_cap:user:{$user->id}:{$dateKey}";
             $actorContext = ['actor_type' => 'user', 'user_id' => $user->id];
         } else {
-            $cap = (int) config('chatbot.gemini_daily_cap_guest', 40);
+            $cap = (int) config('chatbot.gemini_daily_cap_guest', 100);
             $ipHash = hash_hmac('sha256', (string) request()->ip(), (string) config('app.key'));
             $capKey = "chatbot_gemini_cap:guest:{$ipHash}:{$dateKey}";
             $actorContext = ['actor_type' => 'guest', 'ip_hash' => substr($ipHash, 0, 16)];
@@ -3623,10 +3623,16 @@ class ChatbotController extends Controller
         $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
         $vehiclesList = [];
+        $plateMap = [];
         if ($user) {
             $ids = $this->scopeUserIds($user);
-            $vehicles = Vehicle::whereIn('user_id', $ids)->get(['plate_number', 'brand', 'model', 'mileage']);
-            $vehiclesList = $vehicles->map(fn ($v) => "{$v->plate_number} ({$v->brand} {$v->model}, ".number_format($v->mileage).' km)')->toArray();
+            $vehicles = Vehicle::whereIn('user_id', $ids)->orderBy('id')->get(['plate_number', 'brand', 'model', 'mileage']);
+            $index = 1;
+            foreach ($vehicles as $v) {
+                $alias = 'VEH-'.$index++;
+                $plateMap[$alias] = $v->plate_number;
+                $vehiclesList[] = "{$alias} ({$v->brand} {$v->model}, ".number_format($v->mileage).' km)';
+            }
         }
 
         $pricingList = [];
@@ -3641,7 +3647,6 @@ class ChatbotController extends Controller
             : 'CRITICAL LANGUAGE REQUIREMENT: The user is speaking in English. Reply politely and professionally in English.';
 
         $ctx = $userContext ?: $this->getUserContext($user);
-        $companyLine = ! empty($ctx['company']) ? "User Company / Fleet Account: {$ctx['company']}.\n" : '';
 
         $systemPrompt = 'You are the expert automotive service copilot and operations assistant for Teraju Setia Enterprise, a certified commercial vehicle repair and corporate fleet maintenance workshop located in Kluang, Johor, Malaysia.
 Current Date: '.now()->format('l, d M Y').".
@@ -3652,10 +3657,9 @@ CRITICAL CONVERSATIONAL & GREETING RULES:
 2. DO NOT provide English translation brackets like '(Translation: ...)' when speaking in Malay or vice-versa. Respond purely and naturally in the requested language ({$lang}).
 3. PERSISTENCE & MEMORY: Always maintain conversational memory. If the user previously mentioned car symptoms (e.g. car feels weird, strange noise) or agreed to a recommendation (e.g. 'sure lets do that'), seamlessly carry forward that context and help them proceed with the booking or diagnostic inspection.
 
-USER ROLE & IDENTITY AWARENESS:
-• User Name: {$ctx['name']}
+USER ROLE & SCOPE:
 • Role: {$ctx['role']} ({$ctx['title']})
-{$companyLine}• Authorization & Scope: {$ctx['description']}
+• Authorization & Scope: {$ctx['description']}
 • Registered Vehicles: ".(count($vehiclesList) ? implode(', ', $vehiclesList) : 'None registered').'
 
 Workshop Services & Base Labour Rates:
@@ -3671,7 +3675,7 @@ ROLE-SPECIFIC ASSISTANCE GUIDELINES:
    - Act as their workshop operations copilot.
    - Answer queries on today's appointments schedule, bay capacity utilization, mechanic job cards, revenue, and parts replenishment POs.
 3. For CORPORATE FLEET MANAGERS:
-   - Address their commercial company fleet ({$ctx['company']}).
+   - Address their commercial company fleet using the pseudonymised vehicle IDs (e.g. VEH-1) when referring to specific vehicles.
    - Assist with commercial trucks, vans, and pickups; periodic maintenance schedules; and corporate billing invoices.
 4. For INDIVIDUAL CUSTOMERS & GUESTS:
    - Be helpful, empathetic, and courteous without repetitive welcoming. Explain mechanical symptoms in clear layman terms.
@@ -3688,20 +3692,24 @@ CRITICAL APPOINTMENT BOOKING CONSTRAINTS (NO HALLUCINATIONS):
 
 Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
 
-        // Build multi-turn conversational contents (scrub PII from guest payloads)
+        // Build multi-turn conversational contents (pseudonymise registered plates for auth users; scrub PII for guests)
         $contents = [];
         $history = session('chatbot_history', []);
         $pastTurns = array_slice($history, -6);
         foreach ($pastTurns as $h) {
             if (! empty($h['text']) && ($h['role'] !== 'user' || $h['text'] !== $message)) {
-                $turnText = $user ? $h['text'] : $this->redactGuestPii((string) $h['text']);
+                $turnText = $user
+                    ? $this->pseudonymizeVehiclePlates((string) $h['text'], $plateMap)
+                    : $this->redactGuestPii((string) $h['text']);
                 $contents[] = [
                     'role' => $h['role'] === 'user' ? 'user' : 'model',
                     'parts' => [['text' => $turnText]],
                 ];
             }
         }
-        $userPromptText = $user ? $message : $this->redactGuestPii($message);
+        $userPromptText = $user
+            ? $this->pseudonymizeVehiclePlates($message, $plateMap)
+            : $this->redactGuestPii($message);
         $contents[] = [
             'role' => 'user',
             'parts' => [['text' => $userPromptText]],
@@ -3725,7 +3733,7 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
                 $data = $response->json();
                 $reply = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
                 if (! empty($reply)) {
-                    $reply = trim($reply);
+                    $reply = $this->restoreVehiclePlates(trim($reply), $plateMap);
                     $h = session('chatbot_history', []);
                     $h[] = ['role' => 'model', 'text' => $reply];
                     if (count($h) > 10) {
@@ -3760,7 +3768,7 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
                         $data = $fbResp->json();
                         $reply = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
                         if (! empty($reply)) {
-                            $reply = trim($reply);
+                            $reply = $this->restoreVehiclePlates(trim($reply), $plateMap);
                             $h = session('chatbot_history', []);
                             $h[] = ['role' => 'model', 'text' => $reply];
                             if (count($h) > 10) {
@@ -3786,6 +3794,64 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
         }
 
         return null;
+    }
+
+    /**
+     * Replace registered vehicle plates with per-request VEH-N aliases before sending to Gemini.
+     *
+     * @param  array<string, string>  $plateMap
+     */
+    private function pseudonymizeVehiclePlates(string $text, array $plateMap): string
+    {
+        foreach ($plateMap as $alias => $plate) {
+            if ($plate !== '') {
+                $text = str_ireplace($plate, $alias, $text);
+            }
+        }
+
+        return $text;
+    }
+
+    /**
+     * Restore VEH-N aliases back to real plates (recursively handles strings and structured fields).
+     *
+     * @param  array<string, string>  $plateMap
+     */
+    private function restoreVehiclePlates(mixed $payload, array $plateMap): mixed
+    {
+        if ($plateMap === []) {
+            return $payload;
+        }
+
+        if (is_array($payload)) {
+            $restored = [];
+            foreach ($payload as $key => $value) {
+                $restored[$key] = $this->restoreVehiclePlates($value, $plateMap);
+            }
+
+            return $restored;
+        }
+
+        if (! is_string($payload)) {
+            return $payload;
+        }
+
+        // Single-pass token replacement avoids VEH-1 matching inside VEH-10.
+        $restoredText = preg_replace_callback('/\b(VEH-\d+)\b/i', function (array $matches) use ($plateMap) {
+            $key = strtoupper($matches[1]);
+
+            return $plateMap[$key] ?? $matches[0];
+        }, $payload) ?? $payload;
+
+        // Guarantee decoded JSON structured responses also have zero leaked aliases.
+        $decoded = json_decode($restoredText, true);
+        if (is_array($decoded) && json_last_error() === JSON_ERROR_NONE) {
+            $decoded = $this->restoreVehiclePlates($decoded, $plateMap);
+
+            return json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: $restoredText;
+        }
+
+        return $restoredText;
     }
 
     private function redactGuestPii(string $text): string

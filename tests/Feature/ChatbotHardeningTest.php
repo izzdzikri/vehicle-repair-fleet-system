@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Appointment;
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\JobCard;
 use App\Models\Payment;
@@ -65,7 +66,7 @@ class ChatbotHardeningTest extends TestCase
 
         return Invoice::create([
             'job_card_id' => $jobCard->id,
-            'invoice_number' => 'INV-2026-'.random_int(10000, 99999),
+            'invoice_number' => 'INV-2026-'.random_int(20000, 59999),
             'customer_name' => 'Test Client',
             'subtotal' => 200.00,
             'sst_rate' => 0,
@@ -359,5 +360,115 @@ class ChatbotHardeningTest extends TestCase
                 && ! str_contains($body, 'JQR 1234')
                 && ! str_contains($body, 'WXY 9876');
         });
+    }
+
+    public function test_logged_in_gemini_prompt_omits_name_company_and_real_plates_and_restores_plates_in_reply(): void
+    {
+        config(['services.gemini.api_key' => 'SECRET_TEST_KEY']);
+
+        $company = Company::create([
+            'name' => 'Secret Logistics Sdn Bhd',
+            'registration_no' => 'REG-PRIV-991',
+            'status' => 'active',
+        ]);
+
+        $corporateUser = User::factory()->create([
+            'name' => 'Faridah Confidential',
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+            'status' => 'active',
+        ]);
+
+        Vehicle::create([
+            'user_id' => $corporateUser->id,
+            'plate_number' => 'JZZ 8881',
+            'brand' => 'Isuzu',
+            'model' => 'NMR 85',
+            'year' => 2023,
+            'mileage' => 45000,
+        ]);
+
+        Vehicle::create([
+            'user_id' => $corporateUser->id,
+            'plate_number' => 'WAA 9902',
+            'brand' => 'Toyota',
+            'model' => 'Hilux',
+            'year' => 2024,
+            'mileage' => 12000,
+        ]);
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [[
+                        'text' => '{"vehicle":"VEH-1","secondary":"VEH-2","summary":"Recommend brake service for VEH-1 and oil change for VEH-2."}',
+                    ]]],
+                ]],
+            ], 200),
+        ]);
+
+        $res = $this->actingAs($corporateUser)
+            ->withSession([
+                'chatbot_history' => [
+                    ['role' => 'user', 'text' => 'Earlier I noticed vibration on JZZ 8881'],
+                ],
+            ])
+            ->postJson('/chatbot/reply', [
+                'message' => 'Why do commercial diesel brakes pull left at high speed?',
+            ]);
+
+        $res->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            $body = json_encode($request->data());
+
+            return ! str_contains($body, 'Faridah Confidential')
+                && ! str_contains($body, 'Secret Logistics Sdn Bhd')
+                && ! str_contains($body, 'JZZ 8881')
+                && ! str_contains($body, 'WAA 9902')
+                && str_contains($body, 'VEH-1')
+                && str_contains($body, 'VEH-2')
+                && str_contains($body, 'corporate');
+        });
+
+        $reply = (string) $res->json('reply');
+        $this->assertStringContainsString('JZZ 8881', $reply);
+        $this->assertStringContainsString('WAA 9902', $reply);
+        $this->assertStringNotContainsString('VEH-1', $reply);
+        $this->assertStringNotContainsString('VEH-2', $reply);
+    }
+
+    public function test_redact_guest_pii_does_not_alter_booking_parser_or_session_data(): void
+    {
+        config(['services.gemini.api_key' => 'SECRET_TEST_KEY']);
+        $this->assertSame(100, config('chatbot.gemini_daily_cap_guest'));
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => 'Estimated oil change starts from RM 120.']]],
+                ]],
+            ], 200),
+        ]);
+
+        // Seed an intake session, trigger Gemini via a pricing question containing PII,
+        // and verify raw PII stays intact for the booking parser/session afterwards.
+        $this->postJson('/chatbot/reply', ['message' => 'nak book lah'])->assertStatus(200);
+        $this->postJson('/chatbot/reply', ['message' => 'My name is Zaki, plate JQR 1234, phone 012-3456789, how much?'])->assertStatus(200);
+
+        $intake = session('chatbot_intake');
+        $historyText = collect(session('chatbot_history', []))->pluck('text')->implode(' ');
+
+        $this->assertStringContainsString('JQR 1234', $historyText);
+        $this->assertStringContainsString('012-3456789', $historyText);
+        $this->assertIsArray($intake);
+
+        // Complete booking parsing turn with real contact/plate data and confirm parser extracts raw values
+        $this->postJson('/chatbot/reply', ['message' => 'Toyota Vios, brake squeak, esok, 9 pagi, JQR 1234, Zaki Hassan, 012-3456789'])->assertStatus(200);
+        $finalIntake = session('pending_chatbot_booking') ?? session('chatbot_intake');
+
+        $this->assertSame('JQR 1234', $finalIntake['plate_number'] ?? null);
+        $this->assertSame('012-345 6789', $finalIntake['phone'] ?? null);
     }
 }
