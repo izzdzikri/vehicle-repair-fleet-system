@@ -1,16 +1,17 @@
 # AI-Driven Vehicle Repair and Fleet Management System
 ### Final Year Project (PSM) — Teraju Setia Enterprise
 
-A workshop and corporate fleet management system for **Teraju Setia Enterprise**, built with **Laravel 13**, **Blade**, **Alpine.js**, **Tailwind CSS (CDN)**, and **MySQL** running on **Laravel Herd**.
+A workshop and corporate fleet management system for **Teraju Setia Enterprise**, built with **Laravel 13**, **Blade**, **Alpine.js**, **Tailwind CSS (CDN)**, and **MySQL** (run locally here via **Distrobox** + **Podman**, and compatible with **Laravel Herd** using the same code).
 
 ---
 
 ## Tech Stack
 
-- **Backend:** Laravel 13 (`^13.8`), PHP 8.3+
+- **Backend:** Laravel 13 (`^13.8`), PHP 8.3+ (PHP 8.4 in the `laravel` Distrobox)
 - **Frontend:** Blade Templates, Tailwind CSS (CDN), Alpine.js `3.14.9` (CDN), Chart.js (CDN)
-- **Database:** MySQL
-- **Local Environment:** Laravel Herd
+- **Database:** MySQL-compatible server via Podman (`teraju-db` on `127.0.0.1:3306`) or local MySQL on Herd
+- **ML Research Engine:** Python 3 with `scikit-learn`, `pandas`, `numpy`, and `joblib`
+- **Local Runtime:** Distrobox (`laravel`) + Podman (`teraju-db`), or Laravel Herd
 - **Testing & Quality:** PHPUnit, Laravel Pint
 
 ---
@@ -25,9 +26,9 @@ A workshop and corporate fleet management system for **Teraju Setia Enterprise**
 
 ---
 
-## Setup on Laravel Herd
+## Setup
 
-1. **Clone into your Herd sites folder and install PHP dependencies:**
+1. **Clone the repository and install PHP dependencies:**
    ```bash
    git clone <repository-url> vehicle-repair-fleet-system
    cd vehicle-repair-fleet-system
@@ -39,39 +40,65 @@ A workshop and corporate fleet management system for **Teraju Setia Enterprise**
    cp .env.example .env
    php artisan key:generate
    ```
-   Update `.env` with your local MySQL credentials (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
-
-3. **Migrate and seed demo data:**
-   ```bash
-   php artisan migrate:fresh --seed
-   ```
-
-4. **Run queue listener (optional, for queued mailables):**
-   ```bash
-   php artisan queue:listen --tries=1
-   ```
-   Visit the site via Laravel Herd (e.g. `http://vehicle-repair-fleet-system.test`) or run `composer dev`.
+   Update `.env` with your database credentials (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). On Laravel Herd, serve the folder via Herd and run `php artisan queue:listen --tries=1` if testing queued mailables; on this Distrobox setup, run Artisan commands inside `distrobox enter laravel`.
 
 ---
 
 ## Database Setup
 
-Ensure MySQL is running on `127.0.0.1:3306` (on Herd, start your local MySQL service; on this Linux Podman setup, start the `teraju-db` container):
+On a fresh machine using Podman, create the `teraju-db` container (replace `<your-password>` with your chosen root password):
+
+```bash
+podman run -d --name teraju-db --restart unless-stopped \
+  -e MARIADB_ROOT_PASSWORD=<your-password> \
+  -e MARIADB_DATABASE=teraju \
+  -p 3306:3306 \
+  -v teraju-db-data:/var/lib/mysql \
+  docker.io/library/mariadb:11
+```
+
+On an existing setup, start the container:
 
 ```bash
 podman start teraju-db
 ```
 
-Create the application and test databases (`teraju` and `teraju_test`, matching `.env` and `.env.testing`), then run all migrations and seeders:
+Create the application and test databases (`teraju` and `teraju_test`, matching `.env` and `.env.testing`):
+
+```bash
+podman exec teraju-db mariadb -uroot -p<your-password> -e "CREATE DATABASE IF NOT EXISTS teraju; CREATE DATABASE IF NOT EXISTS teraju_test;"
+```
+
+Run migrations and seeders, then verify the connection (inside `distrobox enter laravel`, or directly on Herd):
 
 ```bash
 php artisan migrate:fresh --seed
+php artisan app:status
 ```
 
-Verify the database connection and seeded counts:
+---
+
+## Python / ML Engine
+
+The Predictive Analytics research scripts in `storage/app/ml_engine/` require Python 3 with:
+- `scikit-learn` (verified `1.6.1`)
+- `pandas` (verified `2.3.3`)
+- `numpy` (verified `2.2.6`)
+- `joblib` (verified `1.4.2`)
+
+Configure the Python binary in `.env` (see [config/ml.php](config/ml.php)):
+
+```env
+# On Linux/macOS:
+ML_PYTHON_BIN=python3
+# On Windows (e.g. Herd on Windows), use "python" or "py":
+# ML_PYTHON_BIN=python
+```
+
+Verify the Python runtime and packages inside the `laravel` Distrobox:
 
 ```bash
-php artisan app:status
+distrobox enter laravel -- python3 -c "import sklearn, pandas, numpy, joblib; print(sklearn.__version__)"
 ```
 
 ---
@@ -94,6 +121,6 @@ All seeded accounts use the password `password`:
 ## Testing & Formatting
 
 ```bash
-php artisan test
-./vendor/bin/pint --test
+distrobox enter laravel -- php artisan test
+distrobox enter laravel -- ./vendor/bin/pint --test
 ```

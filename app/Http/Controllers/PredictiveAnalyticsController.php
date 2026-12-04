@@ -14,6 +14,7 @@ use App\Models\JobType;
 use App\Services\Prediction\DataPreprocessingService;
 use App\Services\Prediction\DatasetImportService;
 use App\Services\Prediction\InSystemTrainingPipeline;
+use App\Services\PythonRunner;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -207,7 +207,7 @@ class PredictiveAnalyticsController extends Controller
 
     // ─────────────────────────── Generate Synthetic Data ─────────────────────
 
-    public function generateSyntheticData(Request $request)
+    public function generateSyntheticData(Request $request, PythonRunner $pythonRunner)
     {
         $rows = (int) $request->input('rows', 600);
         $rows = max(100, min($rows, 2000));
@@ -231,26 +231,24 @@ class PredictiveAnalyticsController extends Controller
         $outputDir = storage_path('app/ml_datasets');
         $scriptPath = storage_path('app/ml_engine/generate_sample_datasets.py');
 
-        $result = Process::timeout(120)->run([
-            'python3', $scriptPath,
+        $run = $pythonRunner->run($scriptPath, [
             '--output_dir', $outputDir,
             '--rows', (string) $rows,
             '--noise', (string) $noise,
             '--missing', (string) $missing,
             '--bias', $bias,
             '--seed', (string) $seed,
-        ]);
+        ], 120);
 
-        if (! $result->successful()) {
-            Log::error('ML dataset generator failed', ['stderr' => $result->errorOutput()]);
-            return back()->with('error', 'Dataset generator failed: ' . Str::limit($result->errorOutput(), 200));
+        if (! $run['ok']) {
+            return back()->with('error', $run['error']);
         }
 
         $noisePct = round($noise * 100);
         $noiseLabel = "{$noisePct}% noise";
 
         // Parse the JSON output section
-        $output = $result->output();
+        $output = $run['output'];
         $jsonStart = strpos($output, '[JSON_OUTPUT]');
         if ($jsonStart !== false) {
             $jsonStr = trim(substr($output, $jsonStart + strlen('[JSON_OUTPUT]')));
@@ -1420,7 +1418,7 @@ BIBTEX;
         ]);
     }
 
-    public function runSimulatorInference(Request $request): JsonResponse
+    public function runSimulatorInference(Request $request, PythonRunner $pythonRunner): JsonResponse
     {
         $validated = $request->validate([
             'days_since_service' => 'required|numeric|min:0|max:1000',
@@ -1441,25 +1439,17 @@ BIBTEX;
         ];
 
         $scriptPath = storage_path('app/ml_engine/run_simulator_inference.py');
-        $res = null;
+        $run = $pythonRunner->run($scriptPath, ['--payload', json_encode($payload)], 30);
 
-        try {
-            $res = Process::timeout(30)->run([
-                'python3', $scriptPath, '--payload', json_encode($payload),
-            ]);
-        } catch (\Throwable $e) {
-            // Python executable unavailable or process launch failed
-        }
-
-        if ($res && $res->successful()) {
-            $result = json_decode($res->output(), true);
+        if ($run['ok']) {
+            $result = json_decode($run['output'], true);
             if ($result && isset($result['status']) && $result['status'] === 'success') {
                 return response()->json($result);
             }
         }
 
         // Seamless pure-PHP heuristic simulation engine fallback:
-        // Ensures the simulator never errors out even if Python3 is not installed or spinning up
+        // Ensures the simulator never errors out even if Python is not installed or spinning up
         return response()->json($this->simulateInferenceInPhp($validated));
     }
 
@@ -1616,7 +1606,7 @@ BIBTEX;
         ]);
     }
 
-    public function executeColabCell(Request $request): JsonResponse
+    public function executeColabCell(Request $request, PythonRunner $pythonRunner): JsonResponse
     {
         $request->validate([
             'dataset_id' => 'required|exists:ml_datasets,id',
@@ -1637,29 +1627,39 @@ BIBTEX;
             'cell_order'   => $request->cell_order ?? array_keys($request->cells),
         ];
 
-        $res = Process::timeout(180)->run([
-            'python3', $scriptPath, '--payload', json_encode($payload),
-        ]);
+        $run = $pythonRunner->run($scriptPath, ['--payload', json_encode($payload)], 180);
 
-        if (! $res->successful()) {
+        if (! $run['ok']) {
             return response()->json([
                 'status'       => 'error',
-                'stderr'       => $res->errorOutput() ?: 'Process execution failure',
+                'message'      => $run['error'],
+                'stderr'       => $run['error'],
                 'stdout'       => '',
                 'cell_results' => [],
             ], 500);
         }
 
-        $parsed = json_decode($res->output(), true);
+        $parsed = json_decode($run['output'], true);
 
-        return response()->json($parsed ?: [
-            'status' => 'error',
-            'stderr' => 'Invalid JSON output from Python execution engine',
-            'raw'    => $res->output(),
-        ]);
+        if (! is_array($parsed)) {
+            Log::error('Invalid JSON output from Python colab runner', [
+                'script' => $scriptPath,
+                'output' => Str::limit($run['output'], 1000),
+            ]);
+
+            return response()->json([
+                'status'       => 'error',
+                'message'      => PythonRunner::ERROR_MESSAGE,
+                'stderr'       => PythonRunner::ERROR_MESSAGE,
+                'stdout'       => '',
+                'cell_results' => [],
+            ], 500);
+        }
+
+        return response()->json($parsed);
     }
 
-    public function commitColabExperiment(Request $request): JsonResponse
+    public function commitColabExperiment(Request $request, PythonRunner $pythonRunner): JsonResponse
     {
         $request->validate([
             'dataset_id' => 'required|exists:ml_datasets,id',
@@ -1695,19 +1695,31 @@ BIBTEX;
         ];
 
         $scriptPath = storage_path('app/ml_engine/run_experiment.py');
-        $res = Process::timeout(300)->run([
-            'python3', $scriptPath, '--payload', json_encode($payload),
-        ]);
+        $run = $pythonRunner->run($scriptPath, ['--payload', json_encode($payload)], 300);
 
-        if (! $res->successful()) {
+        if (! $run['ok']) {
             $experiment->update([
                 'status'        => 'failed',
-                'error_message' => Str::limit($res->errorOutput(), 1000),
+                'error_message' => $run['error'],
             ]);
-            return response()->json(['status' => 'error', 'message' => 'Experiment failed'], 500);
+
+            return response()->json(['status' => 'error', 'message' => $run['error']], 500);
         }
 
-        $output = json_decode($res->output(), true);
+        $output = json_decode($run['output'], true);
+        if (! is_array($output)) {
+            Log::error('Invalid JSON output from Python experiment runner', [
+                'script' => $scriptPath,
+                'output' => Str::limit($run['output'], 1000),
+            ]);
+
+            $experiment->update([
+                'status'        => 'failed',
+                'error_message' => PythonRunner::ERROR_MESSAGE,
+            ]);
+
+            return response()->json(['status' => 'error', 'message' => PythonRunner::ERROR_MESSAGE], 500);
+        }
 
         DB::transaction(function () use ($experiment, $output) {
             $experiment->update([
