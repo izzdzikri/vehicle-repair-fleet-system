@@ -16,6 +16,7 @@ class MlExperiment extends Model
         'split_ratio',
         'cv_folds',
         'status',
+        'engine',
         'error_message',
         'summary_json',
         'hyperparams_json',

@@ -186,8 +186,10 @@ class DatasetImportService
         if (! empty($options['dataset_name'])) {
             $datasetName = $options['dataset_name'];
             $sourceType = $options['source_type'] ?? 'kaggle_benchmark';
-            $destRelativePath = 'ml_datasets/' . Str::slug($datasetName) . '_' . now()->format('Ymd_His') . '.csv';
-            $destFullPath = storage_path('app/' . $destRelativePath);
+            $filename = Str::slug($datasetName) . '_' . now()->format('Ymd_His') . '.csv';
+            $destRelativePath = 'ml_datasets/' . $filename;
+            $datasetDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+            $destFullPath = $datasetDir . DIRECTORY_SEPARATOR . $filename;
 
             @mkdir(dirname($destFullPath), 0755, true);
 

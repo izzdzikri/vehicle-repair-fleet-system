@@ -12,6 +12,7 @@ use App\Models\Notification;
 use App\Models\SalaryPayment;
 use App\Models\StaffAttendance;
 use App\Models\User;
+use App\Support\CsvSanitizer;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -281,7 +282,7 @@ class StaffManagementController extends Controller
                     $diffMins = max(0, $in->diffInMinutes($out));
                     $hours = round($diffMins / 60, 2).' hrs';
                 }
-                fputcsv($out, [
+                fputcsv($out, CsvSanitizer::sanitizeRow([
                     $r->staff->name ?? '—',
                     $r->staff->staff_role ?? ucfirst($r->staff->role ?? ''),
                     $r->date ? $r->date->format('Y-m-d') : '',
@@ -290,7 +291,7 @@ class StaffManagementController extends Controller
                     $hours,
                     ucfirst(str_replace('_', ' ', $r->status ?? '')),
                     $r->notes ?? '',
-                ]);
+                ]));
             }
             fclose($out);
         }, $filename, $headers);
@@ -595,7 +596,7 @@ class StaffManagementController extends Controller
             $out = fopen('php://output', 'w');
             fputcsv($out, ['Staff Name', 'Role', 'Completed Jobs', 'On-Time', 'Overdue', 'On-Time %', 'Avg Turnaround (hrs)', 'Attendance Rate (%)', 'Avg Rating']);
             foreach ($report as $r) {
-                fputcsv($out, [
+                fputcsv($out, CsvSanitizer::sanitizeRow([
                     $r->staff->name,
                     $r->staff->staff_role ?? ucfirst($r->staff->role),
                     $r->total_jobs,
@@ -605,7 +606,7 @@ class StaffManagementController extends Controller
                     $r->avg_hours ?? '',
                     $r->attendance_rate !== null ? $r->attendance_rate.'%' : '',
                     $r->avg_rating ?? '',
-                ]);
+                ]));
             }
             fclose($out);
         }, $filename, $headers);

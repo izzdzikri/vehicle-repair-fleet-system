@@ -11,6 +11,7 @@ use App\Models\ServiceHistory;
 use App\Models\SparePart;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Support\CsvSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -260,7 +261,7 @@ class ReportController extends Controller
      */
     protected function putCsvRow($out, array $row): void
     {
-        fputcsv($out, $row, ',', '"', '\\');
+        fputcsv($out, CsvSanitizer::sanitizeRow($row), ',', '"', '\\');
     }
 
     /**

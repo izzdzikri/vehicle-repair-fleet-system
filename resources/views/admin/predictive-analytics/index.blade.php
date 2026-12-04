@@ -760,6 +760,7 @@
                             <tr>
                                 <th class="px-5 py-3 text-left">Run Name</th>
                                 <th class="px-4 py-3 text-left">Dataset</th>
+                                <th class="px-4 py-3 text-left">Engine</th>
                                 <th class="px-4 py-3 text-left">Status</th>
                                 <th class="px-4 py-3 text-left">Best Acc.</th>
                                 <th class="px-4 py-3 text-left">Run</th>
@@ -770,6 +771,14 @@
                             <tr class="hover:bg-gray-50">
                                 <td class="px-5 py-3 font-medium text-gray-900 text-xs">{{ $exp->run_name }}</td>
                                 <td class="px-4 py-3 text-xs text-gray-500">{{ Str::limit($exp->dataset?->name ?? '—', 25) }}</td>
+                                <td class="px-4 py-3">
+                                    <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full border
+                                        @if(($exp->engine ?? 'unknown') === 'python') bg-indigo-50 text-indigo-700 border-indigo-200
+                                        @elseif(($exp->engine ?? 'unknown') === 'php') bg-amber-50 text-amber-700 border-amber-200
+                                        @else bg-gray-100 text-gray-600 border-gray-200 @endif">
+                                        {{ $exp->engine ?? 'unknown' }}
+                                    </span>
+                                </td>
                                 <td class="px-4 py-3">
                                     <span class="text-xs font-bold px-2 py-0.5 rounded-full border
                                         @if($exp->status === 'completed') badge-low

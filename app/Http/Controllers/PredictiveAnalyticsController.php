@@ -15,6 +15,7 @@ use App\Services\Prediction\DataPreprocessingService;
 use App\Services\Prediction\DatasetImportService;
 use App\Services\Prediction\InSystemTrainingPipeline;
 use App\Services\PythonRunner;
+use App\Support\CsvSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -73,28 +74,50 @@ class PredictiveAnalyticsController extends Controller
 
     // ─────────────────────────── Dataset Upload ───────────────────────────────
 
-    public function uploadDataset(Request $request)
+    public function uploadDataset(Request $request, DatasetImportService $importService)
     {
         $request->validate([
-            'dataset_file'  => 'required|file|mimes:csv,xlsx,xls|max:20480',
+            'dataset_file'  => 'required|file|mimes:csv,xlsx,xls,txt|max:20480',
             'dataset_name'  => 'required|string|max:100',
             'source_type'   => 'required|in:synthetic,kaggle_benchmark,system_live,unlabeled_test',
         ]);
 
         $file = $request->file('dataset_file');
-        $filename = Str::slug($request->dataset_name) . '_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
-        $path = $file->storeAs('ml_datasets', $filename);
+        $mime = strtolower((string) $file->getMimeType());
+        $guessed = strtolower((string) $file->guessExtension());
 
-        // Quick row count
-        $fullPath = Storage::path($path);
-        $rowCount = 0;
-        if (($handle = fopen($fullPath, 'r')) !== false) {
-            while (fgetcsv($handle) !== false) {
-                $rowCount++;
-            }
-            fclose($handle);
+        // Determine file type from server-side MIME/signature rather than trusting client filename extension.
+        $ext = match (true) {
+            in_array($mime, ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'], true) || $guessed === 'xlsx' => 'xlsx',
+            $mime === 'application/vnd.ms-excel' || $guessed === 'xls' => 'xls',
+            in_array($mime, ['text/csv', 'text/plain', 'application/csv', 'text/x-csv'], true) || in_array($guessed, ['csv', 'txt'], true) => 'csv',
+            default => null,
+        };
+
+        if ($ext === null) {
+            return back()->withErrors(['dataset_file' => 'Unsupported dataset file format. Upload a valid CSV or XLSX file.']);
         }
-        $rowCount = max(0, $rowCount - 1); // subtract header
+
+        $datasetDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+        File::ensureDirectoryExists($datasetDir);
+
+        $filename = Str::slug($request->dataset_name) . '_' . now()->format('Ymd_His') . '_' . Str::random(6) . '.' . $ext;
+        $file->move($datasetDir, $filename);
+
+        $path = 'ml_datasets/' . $filename;
+        $fullPath = $datasetDir . DIRECTORY_SEPARATOR . $filename;
+
+        try {
+            $parsed = $ext === 'csv'
+                ? $importService->readCsv($fullPath, null)
+                : $importService->readXlsx($fullPath, null);
+        } catch (\Throwable $e) {
+            File::delete($fullPath);
+
+            return back()->with('error', 'Could not parse uploaded dataset file: ' . $e->getMessage());
+        }
+
+        $rowCount = (int) ($parsed['total_rows'] ?? 0);
 
         $dataset = MlDataset::create([
             'name'        => $request->dataset_name,
@@ -185,7 +208,9 @@ class PredictiveAnalyticsController extends Controller
 
         $filename = 'system_live_export_' . now()->format('Ymd_His') . '.csv';
         $path = 'ml_datasets/' . $filename;
-        $fullPath = storage_path('app/' . $path);
+        $datasetDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+        File::ensureDirectoryExists($datasetDir);
+        $fullPath = $datasetDir . DIRECTORY_SEPARATOR . $filename;
 
         $headers = array_keys($rows->first());
         $fp = fopen($fullPath, 'w');
@@ -229,7 +254,8 @@ class PredictiveAnalyticsController extends Controller
 
         $seed = (int) $request->input('seed', 42);
 
-        $outputDir = storage_path('app/ml_datasets');
+        $outputDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+        File::ensureDirectoryExists($outputDir);
         $scriptPath = storage_path('app/ml_engine/generate_sample_datasets.py');
 
         $run = $pythonRunner->run($scriptPath, [
@@ -456,7 +482,7 @@ class PredictiveAnalyticsController extends Controller
             return back()->with('error', 'Cannot delete dataset — it has associated experiments.');
         }
 
-        Storage::delete($dataset->file_path);
+        File::delete($dataset->absolute_path);
         $dataset->delete();
 
         return back()->with('success', 'Dataset deleted.');
@@ -974,9 +1000,10 @@ class PredictiveAnalyticsController extends Controller
             // Metadata Comments
             fputcsv($fp, ['# =============================================================================='], ',', '"', "\\");
             fputcsv($fp, ['# FLEET PREDICTIVE ANALYTICS & XAI MODEL AUDIT REPORT'], ',', '"', "\\");
-            fputcsv($fp, ['# Experiment Name:', $experiment->run_name], ',', '"', "\\");
+            fputcsv($fp, CsvSanitizer::sanitizeRow(['# Experiment Name:', $experiment->run_name]), ',', '"', "\\");
             fputcsv($fp, ['# Experiment ID:', $experiment->id], ',', '"', "\\");
-            fputcsv($fp, ['# Dataset Used:', $experiment->dataset?->name ?? 'Fleet Benchmark'], ',', '"', "\\");
+            fputcsv($fp, CsvSanitizer::sanitizeRow(['# Engine:', $experiment->engine ?? 'unknown']), ',', '"', "\\");
+            fputcsv($fp, CsvSanitizer::sanitizeRow(['# Dataset Used:', $experiment->dataset?->name ?? 'Fleet Benchmark']), ',', '"', "\\");
             fputcsv($fp, ['# Generated At:', now()->toDateTimeString()], ',', '"', "\\");
             fputcsv($fp, ['# Total Predictions:', $experiment->predictions()->count()], ',', '"', "\\");
             fputcsv($fp, ['# =============================================================================='], ',', '"', "\\");
@@ -1034,6 +1061,7 @@ class PredictiveAnalyticsController extends Controller
                 'Audited By',
                 'Audited At',
                 'Staff Inspection Notes',
+                'Engine',
             ], ',', '"', "\\");
 
             $experiment->predictions()->with('verifier')->chunk(150, function ($preds) use ($fp, $experiment) {
@@ -1045,7 +1073,7 @@ class PredictiveAnalyticsController extends Controller
                     $div = $ex['divergence'] ?? [];
                     $ver = $ex['verification'] ?? [];
 
-                    fputcsv($fp, [
+                    fputcsv($fp, CsvSanitizer::sanitizeRow([
                         $p->vehicle_identifier,
                         $ex['plate_number'] ?? $p->vehicle_identifier,
                         $p->service_type,
@@ -1096,7 +1124,8 @@ class PredictiveAnalyticsController extends Controller
                         $ver['verified_by'] ?? ($p->verifier?->name ?? 'Unassigned'),
                         $ver['verified_at'] ?? ($p->verified_at?->format('Y-m-d H:i') ?? 'N/A'),
                         $p->staff_notes ?? '',
-                    ], ',', '"', "\\");
+                        $experiment->engine ?? 'unknown',
+                    ]), ',', '"', "\\");
                 }
             });
 
@@ -1126,6 +1155,8 @@ class PredictiveAnalyticsController extends Controller
             'logistic_regression' => 'Logistic Regression (softmax, gradient descent)',
             'ensemble'            => 'Majority Vote (5-model consensus)',
         ];
+
+        $engine = $experiment->engine ?? 'unknown';
 
         foreach ($algoLabels as $key => $label) {
             $m = $metrics->get($key);
@@ -1160,20 +1191,21 @@ class PredictiveAnalyticsController extends Controller
             $rec      = $recVal !== null ? round($recVal * 100, 2) : '—';
             $conf     = $avgConf !== null ? round((float) $avgConf, 2) : '—';
 
-            $rows[] = "{$label} & {$acc} & {$prec} & {$recMacro} & {$f1} & {$rec} & {$conf} \\\\";
+            $rows[] = "{$label} & {$acc} & {$prec} & {$recMacro} & {$f1} & {$rec} & {$conf} & {$engine} \\\\";
         }
 
         $rowsString = implode("\n", $rows);
         $latexTable = <<<LATEX
 % Academic Table: 5-Model Predictive Maintenance Comparison
+% Engine: {$engine}
 % Generated automatically by Teraju Setia R&D Researcher Panel
 \\begin{table}[htbp]
 \\centering
-\\caption{Comparative Performance of the 5 Predictive Maintenance Engines on Experiment #{$experiment->id} ({$experiment->dataset?->name})}
+\\caption{Comparative Performance of the 5 Predictive Maintenance Engines on Experiment #{$experiment->id} ({$experiment->dataset?->name}, engine: {$engine})}
 \\label{tab:fleet_predictive_models_exp{$experiment->id}}
-\\begin{tabular}{lcccccc}
+\\begin{tabular}{lccccccc}
 \\hline
-\\textbf{Algorithm} & \\textbf{Accuracy (\\%)} & \\textbf{Macro Precision (\\%)} & \\textbf{Macro Recall (\\%)} & \\textbf{Macro F1 (\\%)} & \\textbf{HIGH Recall (\\%)} & \\textbf{Mean Conf. (\\%)} \\\\
+\\textbf{Algorithm} & \\textbf{Accuracy (\\%)} & \\textbf{Macro Precision (\\%)} & \\textbf{Macro Recall (\\%)} & \\textbf{Macro F1 (\\%)} & \\textbf{HIGH Recall (\\%)} & \\textbf{Mean Conf. (\\%)} & \\textbf{Engine} \\\\
 \\hline
 {$rowsString}
 \\hline
@@ -1695,6 +1727,7 @@ BIBTEX;
             'split_ratio'      => 0.80,
             'cv_folds'         => 5,
             'status'           => 'running',
+            'engine'           => 'python',
             'hyperparams_json' => ['source' => 'colab_interactive_notebook'],
             'run_by'           => Auth::id(),
         ]);

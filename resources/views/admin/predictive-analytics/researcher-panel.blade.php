@@ -95,6 +95,13 @@
                 <span class="text-sm text-gray-600 font-medium">Dataset: <strong class="text-gray-900">{{ $selectedExperiment->dataset?->name ?? 'N/A' }}</strong></span>
                 <span class="text-gray-400 text-xs">·</span>
                 <span class="text-sm text-gray-600 font-mono">{{ round($selectedExperiment->split_ratio * 100) }}/{{ round((1 - $selectedExperiment->split_ratio) * 100) }} Split</span>
+                <span class="text-gray-400 text-xs">·</span>
+                <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full border
+                    @if(($selectedExperiment->engine ?? 'unknown') === 'python') bg-indigo-50 text-indigo-700 border-indigo-200
+                    @elseif(($selectedExperiment->engine ?? 'unknown') === 'php') bg-amber-50 text-amber-700 border-amber-200
+                    @else bg-gray-100 text-gray-600 border-gray-200 @endif">
+                    Engine: {{ $selectedExperiment->engine ?? 'unknown' }}
+                </span>
             </div>
             <div class="flex items-center gap-3 text-sm text-gray-600 mt-1">
                 <span>Evaluated: <strong class="text-gray-900 font-mono">{{ number_format($confStats['total_rows'] ?? 0) }}</strong> test rows</span>
@@ -113,7 +120,7 @@
                         class="text-sm font-semibold bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-700 focus:ring-2 focus:ring-indigo-300 outline-none cursor-pointer">
                     @foreach($experiments as $exp)
                     <option value="{{ $exp->id }}" {{ $selectedExperiment->id === $exp->id ? 'selected' : '' }}>
-                        {{ Str::limit($exp->run_name, 32) }}
+                        {{ Str::limit($exp->run_name, 32) }} [{{ $exp->engine ?? 'unknown' }}]
                     </option>
                     @endforeach
                 </select>

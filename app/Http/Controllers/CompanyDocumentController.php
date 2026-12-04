@@ -9,6 +9,7 @@ use App\Models\CompanyDocument;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CompanyDocumentController extends Controller
@@ -75,7 +76,7 @@ class CompanyDocumentController extends Controller
             'notes' => $request->validated('notes'),
             'file_path' => $storedPath,
             'original_name' => $file->getClientOriginalName(),
-            'mime' => $file->getClientMimeType() ?: $file->getMimeType(),
+            'mime' => $file->getMimeType() ?: 'application/octet-stream',
             'size' => $file->getSize(),
             'uploaded_by' => auth()->id(),
         ]);
@@ -112,7 +113,7 @@ class CompanyDocumentController extends Controller
         $document->update([
             'file_path' => $newPath,
             'original_name' => $file->getClientOriginalName(),
-            'mime' => $file->getClientMimeType() ?: $file->getMimeType(),
+            'mime' => $file->getMimeType() ?: 'application/octet-stream',
             'size' => $file->getSize(),
         ]);
 
@@ -142,12 +143,16 @@ class CompanyDocumentController extends Controller
             abort(404, 'File not found on secure disk.');
         }
 
+        $detectedMime = Storage::disk('private')->mimeType($document->file_path) ?: 'application/octet-stream';
+        $safeFilename = basename(str_replace(["\r", "\n", '\\', '/'], '_', (string) $document->original_name)) ?: 'document';
+        $disposition = HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_INLINE, $safeFilename, 'document');
+
         return Storage::disk('private')->response(
             $document->file_path,
-            $document->original_name,
+            $safeFilename,
             [
-                'Content-Type' => $document->mime,
-                'Content-Disposition' => 'inline; filename="'.addslashes($document->original_name).'"',
+                'Content-Type' => $detectedMime,
+                'Content-Disposition' => $disposition,
                 'X-Content-Type-Options' => 'nosniff',
             ]
         );
@@ -162,9 +167,11 @@ class CompanyDocumentController extends Controller
             abort(404, 'File not found on secure disk.');
         }
 
+        $safeFilename = basename(str_replace(["\r", "\n", '\\', '/'], '_', (string) $document->original_name)) ?: 'document';
+
         return Storage::disk('private')->download(
             $document->file_path,
-            $document->original_name,
+            $safeFilename,
             [
                 'X-Content-Type-Options' => 'nosniff',
             ]

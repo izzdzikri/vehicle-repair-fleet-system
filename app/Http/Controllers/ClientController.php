@@ -18,6 +18,7 @@ use App\Services\Prediction\LogisticRegressionPredictor;
 use App\Services\Prediction\RandomForestPredictor;
 use App\Services\Prediction\RuleBasedPredictor;
 use App\Services\Prediction\SvmPredictor;
+use App\Support\CsvSanitizer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -270,7 +271,7 @@ class ClientController extends Controller
             // Metadata Header
             fputcsv($fp, ['# ==============================================================================']);
             fputcsv($fp, ['# TERAJU SETIA ENTERPRISE — CORPORATE FLEET HEALTH REPORT']);
-            fputcsv($fp, ['# Client Company:', $company->name]);
+            fputcsv($fp, CsvSanitizer::sanitizeRow(['# Client Company:', $company->name]));
             fputcsv($fp, ['# Report Timestamp:', now()->toDateTimeString()]);
             fputcsv($fp, ['# Fleet Size:', $vehicles->count(), 'Active Unresolved Alerts:', $alerts->count()]);
             fputcsv($fp, ['# Workshop Address:', 'Kawasan Perindustrian Ringan Batu 3, Jalan Kapar, Klang, Selangor']);
@@ -299,7 +300,7 @@ class ClientController extends Controller
                 $diff = $due ? abs((int) now()->startOfDay()->diffInDays($due->startOfDay(), false)) : 0;
                 $overdueStr = $due ? ($isOverdue ? "Overdue by {$diff} days" : "Due in {$diff} days") : 'N/A';
 
-                fputcsv($fp, [
+                fputcsv($fp, CsvSanitizer::sanitizeRow([
                     $a->vehicle->plate_number ?? 'N/A',
                     trim(($a->vehicle->brand ?? '') . ' ' . ($a->vehicle->model ?? '')),
                     $a->vehicle->year ?? 'N/A',
@@ -312,7 +313,7 @@ class ClientController extends Controller
                     $overdueStr,
                     $a->plain_verification_status,
                     $a->recommendation,
-                ]);
+                ]));
             }
             fputcsv($fp, []);
 
@@ -325,7 +326,7 @@ class ClientController extends Controller
             ]);
 
             foreach ($inventoryAdvisory['advisory_items'] as $item) {
-                fputcsv($fp, [
+                fputcsv($fp, CsvSanitizer::sanitizeRow([
                     $item['part_name'],
                     $item['part_number'],
                     $item['category'],
@@ -337,7 +338,7 @@ class ClientController extends Controller
                     number_format($item['estimated_cost'], 2),
                     $item['supplier_name'],
                     $item['needs_restock'] ? 'Shortfall detected - recommend PO draft' : 'Sufficient stock',
-                ]);
+                ]));
             }
 
             fputcsv($fp, []);

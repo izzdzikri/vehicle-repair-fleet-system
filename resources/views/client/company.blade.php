@@ -268,7 +268,7 @@
         <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
             <h2 class="text-base font-bold text-gray-900 mb-2">Account Management</h2>
             <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600">
-                <p class="font-bold text-gray-900 mb-1">◎ Read-Only Access (Secondary (Viewer) PIC)</p>
+                <p class="font-bold text-gray-900 mb-1">◎ Read-Only Access: Secondary (Viewer) PIC</p>
                 <p class="text-xs text-gray-500">Corporate account modifications and PIC requests can only be performed by a designated Primary PIC.</p>
                 @php $primary = $pics->where('pic_role','primary')->first(); @endphp
                 @if($primary)
