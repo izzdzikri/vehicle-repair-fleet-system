@@ -10,7 +10,7 @@ A workshop and corporate fleet management system for **Teraju Setia Enterprise**
 - **Backend:** Laravel 13 (`^13.8`), PHP 8.3+ (PHP 8.4 in the `laravel` Distrobox)
 - **Required PHP Extensions:** `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `simplexml`, `zip` (`ext-zip`), `ctype`, `bcmath`, `curl`, `fileinfo`, `gd`
 - **Frontend:** Blade Templates, Tailwind CSS (CDN), Alpine.js `3.14.9` (CDN), Chart.js (CDN)
-- **Database:** MariaDB `11.8.9` (`11.8.9-MariaDB-ubu2404`) via Podman (`teraju-db` on `127.0.0.1:3306`), minimum supported **MySQL 8.0.16+** / **MariaDB 10.6+**, or local MySQL on Herd
+- **Database:** Tested on **MariaDB `11.8.9`** (`11.8.9-MariaDB-ubu2404`) via Podman (`teraju-db` on `127.0.0.1:3306`); MySQL 8 and other versions are untested in this environment (compatible SQLite/MySQL configuration is used on Laravel Herd if running locally).
 - **ML Research Engine:** Python 3 with `scikit-learn`, `pandas`, `numpy`, and `joblib`
 - **Local Runtime:** Distrobox (`laravel`) + Podman (`teraju-db`), or Laravel Herd
 - **Testing & Quality:** PHPUnit, Laravel Pint
