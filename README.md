@@ -42,7 +42,7 @@ A workshop and corporate fleet management system for **Teraju Setia Enterprise**
    php artisan key:generate
    php artisan storage:link
    ```
-   Update `.env` with your database credentials (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). Note that `.env.testing` is gitignored: on a fresh clone, copy `.env` to `.env.testing` and set `DB_DATABASE=teraju_test` so `php artisan test` targets the test database rather than the dev database. On Laravel Herd, serve the folder via Herd and run `php artisan queue:listen --tries=1` if testing queued mailables; on this Distrobox setup, run Artisan commands inside `distrobox enter laravel`.
+   Update `.env` with your database credentials (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). On Laravel Herd, serve the folder via Herd and run `php artisan queue:listen --tries=1` if testing queued mailables; on this Distrobox setup, run Artisan commands inside `distrobox enter laravel`.
 
 ---
 
@@ -65,11 +65,13 @@ On an existing setup, start the container:
 podman start teraju-db
 ```
 
-Create the application and test databases (`teraju` and `teraju_test`, matching `.env` and `.env.testing`):
+Create the application and test databases (`teraju` and `teraju_test`):
 
 ```bash
 podman exec teraju-db mariadb -uroot -p<your-password> -e "CREATE DATABASE IF NOT EXISTS teraju; CREATE DATABASE IF NOT EXISTS teraju_test;"
 ```
+
+Notice that [phpunit.xml](phpunit.xml) forces `DB_DATABASE=teraju_test` and `tests/TestCase.php` throws an exception unless the active database name ends with `_test`, so automated tests never touch your `teraju` development database. (If your test user/host differs from `.env`, you can copy `.env` to `.env.testing` as an optional override.)
 
 Run migrations and seeders, then verify the connection (inside `distrobox enter laravel`, or directly on Herd):
 
