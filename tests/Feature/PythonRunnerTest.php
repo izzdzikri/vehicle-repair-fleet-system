@@ -187,6 +187,34 @@ class PythonRunnerTest extends TestCase
         ]);
     }
 
+    public function test_simulator_handles_missing_trained_models_directory_gracefully(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $nonExistentModelsDir = sys_get_temp_dir().'/missing_ml_models_'.uniqid();
+        config(['ml.models_dir' => $nonExistentModelsDir]);
+
+        // Even if Python binary is configured, missing .pkl models fall back cleanly without a stack trace
+        Process::fake();
+
+        $response = $this->actingAs($admin)->postJson(route('admin.researcher-simulator.run'), [
+            'days_since_service' => 120,
+            'km_since_service' => 8000,
+            'interval_km' => 10000,
+            'interval_months' => 6,
+            'daily_km' => 50,
+            'terrain_severity' => 1.0,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'status' => 'success',
+            'engine' => 'php_fallback',
+        ]);
+        $this->assertStringContainsString('No trained model yet', $response->json('notice') ?? '');
+        $this->assertStringNotContainsString('Traceback', $response->getContent());
+        Process::assertNothingRan();
+    }
+
     public function test_colab_runner_succeeds_with_configured_tiny_fake_script(): void
     {
         [$admin, $dataset] = $this->createAdminAndDataset();

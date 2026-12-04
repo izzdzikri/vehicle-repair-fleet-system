@@ -62,6 +62,7 @@ class MlExperiment extends Model
 
     public function getModelDir(): string
     {
-        return storage_path("app/ml_models/exp_{$this->id}");
+        return rtrim((string) config('ml.models_dir', storage_path('app/ml_models')), '/\\')
+            .DIRECTORY_SEPARATOR."exp_{$this->id}";
     }
 }

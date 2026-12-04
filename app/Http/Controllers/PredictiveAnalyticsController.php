@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -1433,9 +1434,22 @@ BIBTEX;
             'owner_type'         => 'nullable|string|in:corporate,commercial,individual,government_fleet',
         ]);
 
+        $modelsBaseDir = rtrim((string) config('ml.models_dir', storage_path('app/ml_models')), '/\\');
+        $trainedPreprocessors = is_dir($modelsBaseDir)
+            ? (glob($modelsBaseDir . DIRECTORY_SEPARATOR . '*' . DIRECTORY_SEPARATOR . 'preprocessor.pkl') ?: [])
+            : [];
+
+        if (empty($trainedPreprocessors)) {
+            $fallback = $this->simulateInferenceInPhp($validated);
+            $fallback['engine'] = 'php_fallback';
+            $fallback['notice'] = 'No trained model yet. Run a Colab experiment first; using PHP fallback approximation.';
+
+            return response()->json($fallback);
+        }
+
         $payload = [
             'features'  => $validated,
-            'model_dir' => storage_path('app/ml_models/exp_1'),
+            'model_dir' => dirname($trainedPreprocessors[count($trainedPreprocessors) - 1]),
         ];
 
         $scriptPath = storage_path('app/ml_engine/run_simulator_inference.py');
@@ -1685,8 +1699,9 @@ BIBTEX;
             'run_by'           => Auth::id(),
         ]);
 
-        $outputDir = storage_path("app/ml_models/exp_{$experiment->id}");
-        @mkdir($outputDir, 0755, true);
+        $modelsBaseDir = rtrim((string) config('ml.models_dir', storage_path('app/ml_models')), '/\\');
+        $outputDir = $modelsBaseDir . DIRECTORY_SEPARATOR . "exp_{$experiment->id}";
+        File::ensureDirectoryExists($outputDir);
 
         // Run full experiment pipeline
         $payload = [

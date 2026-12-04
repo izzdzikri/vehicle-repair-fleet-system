@@ -1,0 +1,55 @@
+# System Architecture
+
+## Folder Structure
+- `app/Console/Commands/` — Artisan commands (`AppStatus`, `PredictMaintenance`, `EvaluatePredictions`, `CheckDocumentExpiry`, `ReseedCommand`, `SimulateMaintenance`).
+- `app/Http/Controllers/`, `Middleware/`, `Requests/` — Web/API controllers, role/permission middleware, and Form Requests.
+- `app/Models/` & `app/Policies/` — Eloquent models (`User`, `Company`, `Vehicle`, `Appointment`, `JobCard`, `JobCardCheckin`, `Invoice`, `SparePart`, `CompanyDocument`, `Ml*`) and authorization policies.
+- `app/Services/` & `app/Services/Prediction/` — Live rule-based maintenance scanner (`MaintenancePredictionService`), `PythonRunner`, and PHP ML predictors/training pipeline.
+- `config/`, `database/`, `routes/web.php` — App/ML configuration (`config/ml.php`, `config/prediction.php`), migrations, seeders, and route definitions.
+- `resources/views/` — Blade templates (Tailwind CSS CDN, Alpine.js `3.14.9`, Chart.js).
+- `storage/app/ml_engine/` — Python `scikit-learn` scripts (`run_experiment.py`, `run_colab_cells.py`, `run_simulator_inference.py`, `generate_sample_datasets.py`).
+- `tests/Feature/` & `tests/Unit/` — PHPUnit test suites.
+
+## Roles & Access Control
+Five user roles exist in `users.role`:
+- `admin` — Full system governance, user/company management, account-request approvals, document hub writes, reports, and predictive analytics.
+- `staff` — Workshop mechanics/sub-roles (`mechanic`, `accountant`, `inventory_manager`, `front_desk`) scoped to assigned job cards unless granted granular permissions (`inventory.manage`, `pricing.manage`, `invoice.manage`, `job_cards.manage_all`, `documents.view`).
+- `coordinator` — Workshop reception/floor assistant. Compared to `staff`, a `coordinator` can manage all appointments (`index`, `show`, `confirm`, `cancel`, `complete`), edit any active job card unconditionally via `JobCardPolicy::update`, post floor check-in notes (`POST /coordinator/job-cards/{jobCard}/checkin`), hold `inventory.manage` automatically via `User::hasPermission()`, and request daily appointment reports in the chatbot.
+- `corporate` — Fleet client accounts scoped to `company_id` via Policies.
+- `individual` — Personal vehicle owners scoped to their own vehicles, appointments, job cards, and invoices.
+
+## Corporate PIC Governance
+- Each `Company` (`companies` table) allows at most **2 Primary** PICs (`pic_role = 'primary'`), **10 Secondary (Viewer)** PICs (`pic_role = 'secondary'`), and **12 total** PICs.
+- Only **active** corporate users (`status = 'active'`) count toward these caps (`Company::countPicRoles()`).
+- Primary PICs can manage vehicles, book appointments, run batch fleet checks, and submit `account_requests`; Secondary (Viewer) PICs have read-only access.
+- `AccountRequestController::approve()` and `AdminController` (`updateUser`, `toggleStatus`, `deleteUser`) wrap corporate PIC mutations in `DB::transaction`, locking the parent `Company` row(s) with `lockForUpdate()` (in ascending `id` order when multiple companies are involved) before re-checking limits or last-active-Primary/last-active-PIC guards. Reactivating an inactive corporate user re-checks company limits inside the locked transaction.
+
+## Prediction Architecture
+- **Live Maintenance Alerts (`MaintenancePredictionService`):** Deterministic rule-based projection using `JobType` intervals, `ServiceHistory`, and `TripLog` daily-km rates (not ML). Drives dashboard alerts, `admin/predictions/proofread`, and `maintenance:predict`.
+- **ML Research & Fleet Check Models:** `RuleBasedPredictor`, `DecisionTreePredictor`, `RandomForestPredictor`, `SvmPredictor`, `LogisticRegressionPredictor`, and majority-vote `EnsemblePredictor` (`app/Services/Prediction/`).
+- **PHP vs Python Engines:**
+  - `admin.predictive-analytics.index` (`runExperiment`) and `ClientController::runFleetCheck` run the pure-PHP `InSystemTrainingPipeline` / `EnsemblePredictor` (works without Python).
+  - `admin.researcher-colab` (`executeColabCell`, `commitColabExperiment`), `generateSyntheticData`, and `admin.researcher-simulator` (`runSimulatorInference`, with automatic `simulateInferenceInPhp` fallback when Python or `.pkl` models are unavailable) invoke Python `scikit-learn` scripts via `PythonRunner` using `config('ml.python_bin')`.
+  - `admin.researcher-panel` displays stored experiment predictions/metrics, verification audit controls, CSV/LaTeX exports, and pushing predictions to live `MaintenanceAlert` records.
+
+## Chatbot Flow
+- `POST /chatbot/reply` (`ChatbotController::reply`) handles both guests (unauthenticated) and logged-in users using weighted BM/EN synonym/intent matching plus an optional Google Gemini AI fallback (`GEMINI_API_KEY`).
+- **Guest Booking Flow:** Multi-turn intake stored in session (`chatbot_intake` -> `pending_chatbot_booking`) collects vehicle brand/model, plate, symptoms, date/time slot, and contact details, rejects Saturdays (`isSaturday()`), verifies slot capacity inside a `DB::transaction`, and creates/links the `Vehicle` and `Appointment`.
+- Authenticated internal staff (`admin`, `coordinator`, `staff`) bypass customer intake and can query job cards, inventory, or invoices (with `invoice.manage` required for recording payments).
+
+## Running Locally
+- **Distrobox + Podman (current Linux setup):**
+  ```bash
+  podman start teraju-db
+  distrobox enter laravel -- php artisan migrate:fresh --seed
+  distrobox enter laravel -- php artisan serve
+  distrobox enter laravel -- php artisan test
+  ```
+- **Laravel Herd:** Compatible with the same codebase (no Node.js, npm, or Vite build step; frontend loads Tailwind CSS, Alpine.js `3.14.9`, and Chart.js via CDN). Set `ML_PYTHON_BIN` in `.env` (`python` or `py` on Windows).
+
+## Known Limitations
+- Live workshop alerts (`MaintenancePredictionService`) are rule-based projections rather than trained ML inference.
+- In-system PHP predictors (`InSystemTrainingPipeline`) approximate CART, RBF SVM, and softmax regression independently of `scikit-learn`.
+- `JobCardController::uploadPhoto` stores inspection photos on the `public` disk (`/storage/...`), so direct URLs are not gated by policy.
+- `PredictiveAnalyticsController::uploadDataset` writes to the default `local` disk (`storage/app/private/ml_datasets`) while `MlDataset::getAbsolutePathAttribute()` reads `storage/app/...` and counts rows with `fgetcsv()` even on `.xlsx`/`.xls` files.
+- Chatbot booking confirmation and Gemini per-IP daily quota capping are not yet enforced (scheduled for Phase 6).
