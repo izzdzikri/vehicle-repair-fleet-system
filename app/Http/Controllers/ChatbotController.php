@@ -19,6 +19,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -26,6 +27,8 @@ use Illuminate\Support\Str;
 
 class ChatbotController extends Controller
 {
+    private bool $geminiCapReached = false;
+
     /** Words that carry no entity-identifying meaning. */
     private const GENERIC = [
         'service', 'change', 'replacement', 'replace', 'part', 'parts', 'spare', 'price', 'cost', 'fee', 'charge', 'rate',
@@ -62,6 +65,8 @@ class ChatbotController extends Controller
 
     public function reply(Request $request)
     {
+        $this->geminiCapReached = false;
+
         $request->validate([
             'message' => 'required|string|max:500',
             'action' => 'nullable|string|max:50',
@@ -204,16 +209,16 @@ class ChatbotController extends Controller
 
         // 2e. User confirms invoice payment / mark as paid
         if ($action === 'execute_invoice_payment' || $this->isConfirmInvoicePayment($message)) {
-            $pending = session('pending_invoice_payment');
-            if ($pending) {
-                return $this->executeInvoicePayment($pending, $user, $lang);
-            }
+            return $this->executeInvoicePayment($user, $lang);
         }
 
         // 3. User cancels booking or resets intake or cancels invoice payment
         if ($action === 'cancel_booking' || $action === 'cancel_invoice_payment' || $this->isCancelIntent($message)) {
-            $hadInvoicePayment = session()->has('pending_invoice_payment');
-            session()->forget(['pending_chatbot_booking', 'chatbot_intake', 'pending_booking_time', 'pending_invoice_payment']);
+            $hadInvoicePayment = session()->has('pending_invoice_payment') || session()->has('pending_invoice_payment_token');
+            if ($token = session('pending_invoice_payment_token')) {
+                Cache::forget('chatbot_pending_action:'.$token);
+            }
+            session()->forget(['pending_chatbot_booking', 'chatbot_intake', 'pending_booking_time', 'pending_invoice_payment', 'pending_invoice_payment_token']);
             if ($hadInvoicePayment) {
                 $reply = $lang === 'ms'
                     ? 'Baik, permintaan menukar status pembayaran invois telah dibatalkan. Tiada rekod bayaran dibuat. 😊'
@@ -264,7 +269,15 @@ class ChatbotController extends Controller
             ]);
         }
 
-        // 8. Direct Invoice Search ("cari invois", "search invoice", "invois belum bayar", "INV-2026-00044")
+        // 8. Invoice Payment Status Change Request ("tukar kepada paid", "mark as paid", "set kepada paid")
+        // Checked before invoice search so explicit commands with an invoice number (e.g. "Mark invoice INV-2026-00044 as paid") trigger payment confirmation instead of search.
+        if ($this->isInvoicePaymentUpdateQuery($message)) {
+            session()->forget('chatbot_intake');
+
+            return $this->handleInvoicePaymentRequest($message, $user, $lang);
+        }
+
+        // 9. Direct Invoice Search ("cari invois", "search invoice", "invois belum bayar", "INV-2026-00044")
         if ($this->isInvoiceSearchQuery($message)) {
             session()->forget('chatbot_intake');
 
@@ -272,13 +285,6 @@ class ChatbotController extends Controller
                 'reply' => $this->handleInvoiceSearchQuery($message, $user, $lang),
                 'lang' => $lang,
             ]);
-        }
-
-        // 9. Invoice Payment Status Change Request ("tukar kepada paid", "mark as paid", "set kepada paid")
-        if ($this->isInvoicePaymentUpdateQuery($message)) {
-            session()->forget('chatbot_intake');
-
-            return $this->handleInvoicePaymentRequest($message, $user, $lang);
         }
 
         // 10. Vehicle Plate Number & Appointment Details Lookup ("JQP 1122", "temujanji JQP 1122", "status JQP 1122")
@@ -331,6 +337,12 @@ class ChatbotController extends Controller
 
         // 12. Default rule-based NLU fallback (strictly in selected language & role context)
         $response = $this->buildResponse($message, $user, $lang, $userContext);
+
+        if ($this->geminiCapReached) {
+            $response .= $lang === 'ms'
+                ? "\n\n*(Nota: Had harian pembantu AI telah dicapai — memaparkan panduan pantas bengkel.)*"
+                : "\n\n*(Note: Daily AI assistant quota reached — showing quick workshop guide.)*";
+        }
 
         return response()->json([
             'reply' => $response,
@@ -543,7 +555,10 @@ class ChatbotController extends Controller
 
     public function resetSession(Request $request)
     {
-        session()->forget(['chatbot_intake', 'pending_chatbot_booking', 'pending_booking_time', 'chatbot_lang', 'chatbot_last', 'chatbot_history']);
+        if ($token = session('pending_invoice_payment_token')) {
+            Cache::forget('chatbot_pending_action:'.$token);
+        }
+        session()->forget(['chatbot_intake', 'pending_chatbot_booking', 'pending_booking_time', 'pending_invoice_payment', 'pending_invoice_payment_token', 'chatbot_lang', 'chatbot_last', 'chatbot_history']);
 
         return response()->json(['success' => true]);
     }
@@ -2611,7 +2626,7 @@ class ChatbotController extends Controller
 
     private function isConfirmInvoicePayment(string $msg): bool
     {
-        if (! session()->has('pending_invoice_payment')) {
+        if (! session()->has('pending_invoice_payment') && ! session()->has('pending_invoice_payment_token')) {
             return false;
         }
         $lower = strtolower(trim($msg));
@@ -2693,8 +2708,28 @@ class ChatbotController extends Controller
             return response()->json(['reply' => $reply, 'invoice_url' => $jumpUrl, 'lang' => $lang]);
         }
 
-        // Store pending confirmation in session
+        // Store pending confirmation server-side bound to user_id + session_id + action_type + parameters (5-min expiry, single-use)
+        $token = Str::random(40);
+        if ($oldToken = session('pending_invoice_payment_token')) {
+            Cache::forget('chatbot_pending_action:'.$oldToken);
+        }
+
+        $pendingAction = [
+            'user_id' => (int) $user->id,
+            'session_id' => (string) session()->getId(),
+            'action_type' => 'invoice_mark_paid',
+            'parameters' => [
+                'invoice_id' => (int) $invoice->id,
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => (float) $invoice->balance,
+            ],
+            'expires_at' => now()->addMinutes(5)->timestamp,
+        ];
+
+        Cache::put('chatbot_pending_action:'.$token, $pendingAction, now()->addMinutes(5));
+
         session([
+            'pending_invoice_payment_token' => $token,
             'pending_invoice_payment' => [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
@@ -2750,7 +2785,7 @@ class ChatbotController extends Controller
         ]);
     }
 
-    private function executeInvoicePayment(array $pending, $user, string $lang)
+    private function executeInvoicePayment($user, string $lang)
     {
         if (! $user || ! $user->hasPermission('invoice.manage')) {
             return response()->json([
@@ -2761,17 +2796,40 @@ class ChatbotController extends Controller
             ]);
         }
 
-        $invoice = Invoice::with(['payments', 'jobCard.vehicle', 'jobCard.appointment.user'])->find($pending['invoice_id']);
-        if (! $invoice) {
-            session()->forget('pending_invoice_payment');
+        $token = session('pending_invoice_payment_token');
+        $pending = is_string($token) && $token !== ''
+            ? Cache::pull('chatbot_pending_action:'.$token)
+            : null;
 
+        session()->forget(['pending_invoice_payment', 'pending_invoice_payment_token']);
+
+        $valid = is_array($pending)
+            && ($pending['action_type'] ?? null) === 'invoice_mark_paid'
+            && (int) ($pending['user_id'] ?? 0) === (int) $user->id
+            && hash_equals((string) ($pending['session_id'] ?? ''), (string) session()->getId())
+            && isset($pending['expires_at'])
+            && now()->timestamp <= (int) $pending['expires_at']
+            && ! empty($pending['parameters']['invoice_id']);
+
+        if (! $valid) {
+            return response()->json([
+                'reply' => $lang === 'ms'
+                    ? '⚠️ Pengesahan bayaran invois tidak sah, telah digunakan, atau telah tamat tempoh (5 minit). Sila mulakan semula arahan bayaran invois.'
+                    : '⚠️ Invoice payment confirmation is invalid, already used, or expired (5-minute limit). Please start the invoice payment request again.',
+                'lang' => $lang,
+            ]);
+        }
+
+        $params = $pending['parameters'];
+        $invoice = Invoice::with(['payments', 'jobCard.vehicle', 'jobCard.appointment.user'])->find($params['invoice_id']);
+        if (! $invoice) {
             return response()->json([
                 'reply' => $lang === 'ms' ? '⚠️ Invois tidak dijumpai.' : '⚠️ Invoice not found.',
                 'lang' => $lang,
             ]);
         }
 
-        $amountToPay = $invoice->balance > 0 ? $invoice->balance : (float) $pending['amount'];
+        $amountToPay = $invoice->balance > 0 ? $invoice->balance : (float) $params['amount'];
 
         if ($amountToPay > 0) {
             $refNo = 'CHATBOT-REC-'.date('Ymd').'-'.strtoupper(Str::random(4));
@@ -3537,8 +3595,32 @@ class ChatbotController extends Controller
             return null;
         }
 
+        // Enforce daily Gemini call caps per guest IP (hashed) or authenticated user
+        $dateKey = now()->format('Y-m-d');
+        if ($user) {
+            $cap = (int) config('chatbot.gemini_daily_cap_auth', 150);
+            $capKey = "chatbot_gemini_cap:user:{$user->id}:{$dateKey}";
+            $actorContext = ['actor_type' => 'user', 'user_id' => $user->id];
+        } else {
+            $cap = (int) config('chatbot.gemini_daily_cap_guest', 40);
+            $ipHash = hash_hmac('sha256', (string) request()->ip(), (string) config('app.key'));
+            $capKey = "chatbot_gemini_cap:guest:{$ipHash}:{$dateKey}";
+            $actorContext = ['actor_type' => 'guest', 'ip_hash' => substr($ipHash, 0, 16)];
+        }
+
+        if ((int) Cache::get($capKey, 0) >= $cap) {
+            $this->geminiCapReached = true;
+            Log::warning('Chatbot daily Gemini cap reached', array_merge($actorContext, ['cap' => $cap]));
+
+            return null;
+        }
+
+        $ttl = now()->endOfDay();
+        Cache::add($capKey, 0, $ttl);
+        Cache::increment($capKey);
+
         $model = config('services.gemini.model', 'gemini-flash-lite-latest');
-        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
         $vehiclesList = [];
         if ($user) {
@@ -3606,34 +3688,38 @@ CRITICAL APPOINTMENT BOOKING CONSTRAINTS (NO HALLUCINATIONS):
 
 Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
 
-        // Build multi-turn conversational contents
+        // Build multi-turn conversational contents (scrub PII from guest payloads)
         $contents = [];
         $history = session('chatbot_history', []);
         $pastTurns = array_slice($history, -6);
         foreach ($pastTurns as $h) {
             if (! empty($h['text']) && ($h['role'] !== 'user' || $h['text'] !== $message)) {
+                $turnText = $user ? $h['text'] : $this->redactGuestPii((string) $h['text']);
                 $contents[] = [
                     'role' => $h['role'] === 'user' ? 'user' : 'model',
-                    'parts' => [['text' => $h['text']]],
+                    'parts' => [['text' => $turnText]],
                 ];
             }
         }
+        $userPromptText = $user ? $message : $this->redactGuestPii($message);
         $contents[] = [
             'role' => 'user',
-            'parts' => [['text' => $message]],
+            'parts' => [['text' => $userPromptText]],
         ];
 
         try {
-            $response = Http::timeout(12)->post($endpoint, [
-                'system_instruction' => [
-                    'parts' => [['text' => $systemPrompt]],
-                ],
-                'contents' => $contents,
-                'generationConfig' => [
-                    'temperature' => 0.3,
-                    'maxOutputTokens' => 450,
-                ],
-            ]);
+            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                ->timeout(12)
+                ->post($endpoint, [
+                    'system_instruction' => [
+                        'parts' => [['text' => $systemPrompt]],
+                    ],
+                    'contents' => $contents,
+                    'generationConfig' => [
+                        'temperature' => 0.3,
+                        'maxOutputTokens' => 450,
+                    ],
+                ]);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -3650,20 +3736,26 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
                     return $reply;
                 }
             } else {
-                Log::warning("Gemini API call failed [HTTP {$response->status()}]: {$response->body()}");
+                $errorType = $response->json('error.status') ?? 'http_error';
+                Log::warning('Gemini API call failed', [
+                    'status' => $response->status(),
+                    'error_type' => $errorType,
+                ]);
 
                 if ($response->status() === 404 && $model !== 'gemini-flash-latest') {
-                    $fbEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={$apiKey}";
-                    $fbResp = Http::timeout(12)->post($fbEndpoint, [
-                        'system_instruction' => [
-                            'parts' => [['text' => $systemPrompt]],
-                        ],
-                        'contents' => $contents,
-                        'generationConfig' => [
-                            'temperature' => 0.3,
-                            'maxOutputTokens' => 450,
-                        ],
-                    ]);
+                    $fbEndpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+                    $fbResp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                        ->timeout(12)
+                        ->post($fbEndpoint, [
+                            'system_instruction' => [
+                                'parts' => [['text' => $systemPrompt]],
+                            ],
+                            'contents' => $contents,
+                            'generationConfig' => [
+                                'temperature' => 0.3,
+                                'maxOutputTokens' => 450,
+                            ],
+                        ]);
                     if ($fbResp->successful()) {
                         $data = $fbResp->json();
                         $reply = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
@@ -3678,14 +3770,42 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
 
                             return $reply;
                         }
+                    } else {
+                        Log::warning('Gemini fallback API call failed', [
+                            'status' => $fbResp->status(),
+                            'error_type' => $fbResp->json('error.status') ?? 'http_error',
+                        ]);
                     }
                 }
             }
         } catch (\Throwable $e) {
-            Log::warning('Gemini API call exception: '.$e->getMessage());
+            Log::warning('Gemini API call exception', [
+                'exception' => get_class($e),
+                'message' => self::sanitizeGeminiText($e->getMessage(), $apiKey),
+            ]);
         }
 
         return null;
+    }
+
+    private function redactGuestPii(string $text): string
+    {
+        $text = preg_replace('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', '[email]', $text) ?? $text;
+        $text = preg_replace('/(?:\+?6?0)\d[\d\s\-]{6,12}\d/', '[phone]', $text) ?? $text;
+        $text = preg_replace('/\b\d{3}[\s\-]?\d{6,8}\b/', '[phone]', $text) ?? $text;
+        $text = preg_replace('/\b[A-Z]{1,3}\s?\d{1,4}(?:\s?[A-Z]{1,2})?\b/i', '[plate]', $text) ?? $text;
+        $text = preg_replace('/\b(nama(?:\s+saya)?|name(?:\s+is)?)\s*[:\-]?\s*[A-Za-z][A-Za-z\s\'\.]{1,40}/i', '$1 [name]', $text) ?? $text;
+
+        return $text;
+    }
+
+    private static function sanitizeGeminiText(string $text, ?string $apiKey): string
+    {
+        if ($apiKey !== null && $apiKey !== '') {
+            $text = str_replace($apiKey, '[REDACTED]', $text);
+        }
+
+        return preg_replace('/([?&]key=)[^&\s]+/i', '$1[REDACTED]', $text) ?? $text;
     }
 
     public function geminiStatus()
@@ -3706,23 +3826,25 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
         }
 
         $model = config('services.gemini.model', 'gemini-flash-lite-latest');
-        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
         try {
-            $response = Http::timeout(12)->post($endpoint, [
-                'contents' => [
-                    [
-                        'role' => 'user',
-                        'parts' => [
-                            ['text' => 'Hello! Test connection. Please reply with exactly: "TERAJU_GEMINI_ONLINE"'],
+            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                ->timeout(12)
+                ->post($endpoint, [
+                    'contents' => [
+                        [
+                            'role' => 'user',
+                            'parts' => [
+                                ['text' => 'Hello! Test connection. Please reply with exactly: "TERAJU_GEMINI_ONLINE"'],
+                            ],
                         ],
                     ],
-                ],
-                'generationConfig' => [
-                    'temperature' => 0.1,
-                    'maxOutputTokens' => 30,
-                ],
-            ]);
+                    'generationConfig' => [
+                        'temperature' => 0.1,
+                        'maxOutputTokens' => 30,
+                    ],
+                ]);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -3737,21 +3859,23 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
             }
 
             if ($response->status() === 404 && $model !== 'gemini-flash-latest') {
-                $fbEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={$apiKey}";
-                $fbResp = Http::timeout(12)->post($fbEndpoint, [
-                    'contents' => [
-                        [
-                            'role' => 'user',
-                            'parts' => [
-                                ['text' => 'Hello! Test connection. Please reply with exactly: "TERAJU_GEMINI_ONLINE"'],
+                $fbEndpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+                $fbResp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                    ->timeout(12)
+                    ->post($fbEndpoint, [
+                        'contents' => [
+                            [
+                                'role' => 'user',
+                                'parts' => [
+                                    ['text' => 'Hello! Test connection. Please reply with exactly: "TERAJU_GEMINI_ONLINE"'],
+                                ],
                             ],
                         ],
-                    ],
-                    'generationConfig' => [
-                        'temperature' => 0.1,
-                        'maxOutputTokens' => 30,
-                    ],
-                ]);
+                        'generationConfig' => [
+                            'temperature' => 0.1,
+                            'maxOutputTokens' => 30,
+                        ],
+                    ]);
 
                 if ($fbResp->successful()) {
                     $data = $fbResp->json();
@@ -3768,7 +3892,7 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
             }
 
             $errBody = $response->json();
-            $msg = $errBody['error']['message'] ?? $response->body();
+            $msg = self::sanitizeGeminiText((string) ($errBody['error']['message'] ?? 'Gemini request failed.'), $apiKey);
 
             return [
                 'connected' => false,
@@ -3780,7 +3904,7 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
             return [
                 'connected' => false,
                 'status' => 'network_error',
-                'error' => $e->getMessage(),
+                'error' => self::sanitizeGeminiText($e->getMessage(), $apiKey),
             ];
         }
     }

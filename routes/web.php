@@ -29,7 +29,7 @@ use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect('/login'));
-Route::post('/chatbot/reply', [ChatbotController::class, 'reply'])->middleware('throttle:60,1')->name('chatbot.reply');
+Route::post('/chatbot/reply', [ChatbotController::class, 'reply'])->middleware('throttle:chatbot')->name('chatbot.reply');
 Route::get('/chatbot/schedule-availability', [ChatbotController::class, 'scheduleAvailability'])->middleware('throttle:60,1')->name('chatbot.schedule-availability');
 Route::post('/chatbot/reset-session', [ChatbotController::class, 'resetSession'])->middleware('throttle:30,1')->name('chatbot.reset-session');
 

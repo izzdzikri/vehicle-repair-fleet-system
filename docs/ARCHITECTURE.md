@@ -35,8 +35,10 @@ Five user roles exist in `users.role`:
 
 ## Chatbot Flow
 - `POST /chatbot/reply` (`ChatbotController::reply`) handles both guests (unauthenticated) and logged-in users using weighted BM/EN synonym/intent matching plus an optional Google Gemini AI fallback (`GEMINI_API_KEY`).
+- **Rate Limits & Daily Gemini Caps (`config/chatbot.php`):** Protected by the `chatbot` named rate limiter (`CHATBOT_RATE_LIMIT_GUEST_PER_MIN=15` per IP, `CHATBOT_RATE_LIMIT_AUTH_PER_MIN=60` per user) and daily Gemini call caps (`CHATBOT_GEMINI_DAILY_CAP_GUEST=40` per HMAC-hashed IP, `CHATBOT_GEMINI_DAILY_CAP_AUTH=150` per user) that gracefully degrade to keyword fallback with a polite quota notice.
+- **Gemini Key & Payload Hygiene:** `ChatbotController::tryGemini()` and `checkConnection()` pass `GEMINI_API_KEY` via the `x-goog-api-key` header (never in URL query strings) and scrub sanitized errors in logs/responses. Guest Gemini payloads scrub obvious PII (emails, phone numbers, plate numbers, name cues) from history and current prompts.
 - **Guest Booking Flow:** Multi-turn intake stored in session (`chatbot_intake` -> `pending_chatbot_booking`) collects vehicle brand/model, plate, symptoms, date/time slot, and contact details, rejects Saturdays (`isSaturday()`), verifies slot capacity inside a `DB::transaction`, and creates/links the `Vehicle` and `Appointment`.
-- Authenticated internal staff (`admin`, `coordinator`, `staff`) bypass customer intake and can query job cards, inventory, or invoices (with `invoice.manage` required for recording payments).
+- **Invoice Mark-Paid Confirmation:** Authenticated internal staff (`admin`, `coordinator`, `staff`) require `invoice.manage` and a server-side single-use pending action in `Cache` (`chatbot_pending_action:{token}`) bound to `user_id`, `session_id`, `action_type`, parameters, and a 5-minute `expires_at`, with `invoice.manage` re-checked at confirmation time.
 
 ## Running Locally
 - **Distrobox + Podman (current Linux setup):**
@@ -53,4 +55,3 @@ Five user roles exist in `users.role`:
 - In-system PHP predictors (`InSystemTrainingPipeline`, `engine = 'php'`) approximate CART, RBF SVM, and softmax regression independently of `scikit-learn`.
 - `JobCardController::uploadPhoto` stores inspection photos on the `public` disk (`/storage/...`), so direct URLs are not gated by policy.
 - Three backend routes have no active UI caller: `admin.gemini.status` (`GET /admin/gemini/status`), `admin.predictive-analytics.experiments.predictions`, and `admin.predictive-analytics.chart-data`.
-- Chatbot booking confirmation and Gemini per-IP daily quota capping are not yet enforced (scheduled for Phase 6).

@@ -1,0 +1,363 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Appointment;
+use App\Models\Invoice;
+use App\Models\JobCard;
+use App\Models\Payment;
+use App\Models\User;
+use App\Models\Vehicle;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Tests\TestCase;
+
+class ChatbotHardeningTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 10, 0, 0));
+        Cache::flush();
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    protected function makeUnpaidInvoice(): Invoice
+    {
+        $vehicle = Vehicle::first();
+        if (! $vehicle) {
+            $owner = User::factory()->create(['role' => 'individual', 'status' => 'active']);
+            $vehicle = Vehicle::create([
+                'user_id' => $owner->id,
+                'plate_number' => 'WXX'.random_int(1000, 9999),
+                'brand' => 'Toyota',
+                'model' => 'Vios',
+                'year' => 2022,
+            ]);
+        }
+        $staff = User::where('role', 'staff')->first() ?? User::factory()->create(['role' => 'staff', 'status' => 'active']);
+        $appointment = Appointment::create([
+            'vehicle_id' => $vehicle->id,
+            'date' => today()->toDateString(),
+            'time' => '10:00:00',
+            'service_type' => 'Brake Inspection',
+            'status' => 'completed',
+            'is_walkin' => true,
+            'walkin_name' => 'Test Client',
+        ]);
+        $jobCard = JobCard::create([
+            'appointment_id' => $appointment->id,
+            'vehicle_id' => $vehicle->id,
+            'staff_id' => $staff->id,
+            'current_stage' => 'completed',
+        ]);
+
+        return Invoice::create([
+            'job_card_id' => $jobCard->id,
+            'invoice_number' => 'INV-2026-'.random_int(10000, 99999),
+            'customer_name' => 'Test Client',
+            'subtotal' => 200.00,
+            'sst_rate' => 0,
+            'sst_amount' => 0,
+            'total' => 200.00,
+            'amount_paid' => 0.00,
+            'status' => 'unpaid',
+        ]);
+    }
+
+    public function test_invoice_mark_paid_requires_confirmation_and_is_single_use(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $invoice = $this->makeUnpaidInvoice();
+
+        // Step 1: Request mark-paid -> returns summary, does NOT mutate invoice
+        $step1 = $this->actingAs($admin)->postJson('/chatbot/reply', [
+            'message' => "Mark invoice {$invoice->invoice_number} as paid",
+        ]);
+
+        $step1->assertStatus(200)->assertJson(['action' => 'confirm_invoice_payment']);
+        $this->assertEquals('unpaid', $invoice->fresh()->status);
+        $this->assertEquals(0, Payment::where('invoice_id', $invoice->id)->count());
+
+        $sessionId = $step1->getCookie(config('session.cookie'))?->getValue();
+        $this->assertNotEmpty($sessionId);
+
+        // Step 2: Confirm within same session -> executes payment once
+        $step2 = $this->actingAs($admin)
+            ->withCredentials()
+            ->withCookie(config('session.cookie'), $sessionId)
+            ->postJson('/chatbot/reply', [
+                'action' => 'execute_invoice_payment',
+                'message' => 'confirm',
+            ]);
+
+        $step2->assertStatus(200);
+        $this->assertStringContainsString('Marked as PAID', (string) $step2->json('reply'));
+        $this->assertEquals('paid', $invoice->fresh()->status);
+        $this->assertEquals(1, Payment::where('invoice_id', $invoice->id)->count());
+
+        // Step 3: Replay confirm -> single-use, must NOT execute again
+        $step3 = $this->actingAs($admin)
+            ->withCredentials()
+            ->withCookie(config('session.cookie'), $sessionId)
+            ->postJson('/chatbot/reply', [
+                'action' => 'execute_invoice_payment',
+                'message' => 'confirm',
+            ]);
+
+        $step3->assertStatus(200);
+        $this->assertStringContainsString('expired', strtolower($step3->json('reply')));
+        $this->assertEquals(1, Payment::where('invoice_id', $invoice->id)->count());
+    }
+
+    public function test_pending_invoice_confirmation_expires_after_five_minutes(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $invoice = $this->makeUnpaidInvoice();
+
+        $step1 = $this->actingAs($admin)->postJson('/chatbot/reply', [
+            'message' => "Mark invoice {$invoice->invoice_number} as paid",
+        ]);
+        $step1->assertStatus(200)->assertJson(['action' => 'confirm_invoice_payment']);
+        $sessionId = $step1->getCookie(config('session.cookie'))?->getValue();
+        $this->assertNotEmpty($sessionId);
+
+        // Advance time beyond 5-minute TTL
+        Carbon::setTestNow(Carbon::now()->addMinutes(6));
+
+        $confirm = $this->actingAs($admin)
+            ->withCredentials()
+            ->withCookie(config('session.cookie'), $sessionId)
+            ->postJson('/chatbot/reply', [
+                'action' => 'execute_invoice_payment',
+                'message' => 'confirm',
+            ]);
+
+        $confirm->assertStatus(200);
+        $this->assertStringContainsString('expired', strtolower($confirm->json('reply')));
+        $this->assertEquals('unpaid', $invoice->fresh()->status);
+    }
+
+    public function test_different_user_or_session_cannot_confirm_another_users_pending_action(): void
+    {
+        $adminA = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $adminB = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $invoice = $this->makeUnpaidInvoice();
+
+        // Admin A initiates in session S1
+        $step1 = $this->actingAs($adminA)->postJson('/chatbot/reply', [
+            'message' => "Mark invoice {$invoice->invoice_number} as paid",
+        ]);
+        $step1->assertStatus(200)->assertJson(['action' => 'confirm_invoice_payment']);
+
+        $token = session('pending_invoice_payment_token');
+        $sessionId = $step1->getCookie(config('session.cookie'))?->getValue();
+        $this->assertNotEmpty($sessionId);
+        $this->assertNotEmpty($token);
+
+        // Case 1: Different user (Admin B) even with same session cookie cannot confirm
+        $otherUserRes = $this->actingAs($adminB)
+            ->withCredentials()
+            ->withCookie(config('session.cookie'), $sessionId)
+            ->withSession(['pending_invoice_payment_token' => $token, 'pending_invoice_payment' => ['invoice_id' => $invoice->id, 'amount' => 200]])
+            ->postJson('/chatbot/reply', [
+                'action' => 'execute_invoice_payment',
+                'message' => 'confirm',
+            ]);
+
+        $otherUserRes->assertStatus(200);
+        $this->assertEquals('unpaid', $invoice->fresh()->status);
+
+        // Re-initiate by Admin A, then try confirming from a rotated/different session ID
+        $step2 = $this->actingAs($adminA)->postJson('/chatbot/reply', [
+            'message' => "Mark invoice {$invoice->invoice_number} as paid",
+        ]);
+        $step2->assertStatus(200)->assertJson(['action' => 'confirm_invoice_payment']);
+
+        $token2 = session('pending_invoice_payment_token');
+
+        $otherSessionRes = $this->actingAs($adminA)
+            ->withCredentials()
+            ->withCookie(config('session.cookie'), str_repeat('a', 40))
+            ->withSession(['pending_invoice_payment_token' => $token2, 'pending_invoice_payment' => ['invoice_id' => $invoice->id, 'amount' => 200]])
+            ->postJson('/chatbot/reply', [
+                'action' => 'execute_invoice_payment',
+                'message' => 'confirm',
+            ]);
+
+        $otherSessionRes->assertStatus(200);
+        $this->assertEquals('unpaid', $invoice->fresh()->status);
+    }
+
+    public function test_invoice_permission_is_rechecked_at_confirmation_time(): void
+    {
+        $staff = User::factory()->create([
+            'role' => 'staff',
+            'staff_role' => 'accountant',
+            'permissions' => ['invoice.manage'],
+            'status' => 'active',
+        ]);
+        $invoice = $this->makeUnpaidInvoice();
+
+        $step1 = $this->actingAs($staff)->postJson('/chatbot/reply', [
+            'message' => "Mark invoice {$invoice->invoice_number} as paid",
+        ]);
+        $step1->assertStatus(200)->assertJson(['action' => 'confirm_invoice_payment']);
+        $sessionId = $step1->getCookie(config('session.cookie'))?->getValue();
+        $this->assertNotEmpty($sessionId);
+
+        // Revoke permission before user clicks confirm
+        $staff->update(['permissions' => []]);
+
+        $confirm = $this->actingAs($staff->fresh())
+            ->withCredentials()
+            ->withCookie(config('session.cookie'), $sessionId)
+            ->postJson('/chatbot/reply', [
+                'action' => 'execute_invoice_payment',
+                'message' => 'confirm',
+            ]);
+
+        $confirm->assertStatus(200);
+        $this->assertStringContainsString('permission', strtolower($confirm->json('reply')));
+        $this->assertEquals('unpaid', $invoice->fresh()->status);
+    }
+
+    public function test_guest_throttle_is_15_per_minute_and_auth_users_have_higher_limit(): void
+    {
+        for ($i = 1; $i <= 15; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])
+                ->postJson('/chatbot/reply', ['message' => 'opening hours'])
+                ->assertStatus(200);
+        }
+
+        // 16th request from same guest IP within 1 minute hits 429
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])
+            ->postJson('/chatbot/reply', ['message' => 'opening hours'])
+            ->assertStatus(429);
+
+        // Authenticated user has 60/min limit, so 16th request passes
+        $user = User::factory()->create(['role' => 'individual', 'status' => 'active']);
+        for ($i = 1; $i <= 16; $i++) {
+            $this->actingAs($user)
+                ->withServerVariables(['REMOTE_ADDR' => '203.0.113.11'])
+                ->postJson('/chatbot/reply', ['message' => 'opening hours'])
+                ->assertStatus(200);
+        }
+    }
+
+    public function test_daily_gemini_cap_degrades_gracefully_and_hashes_guest_ip_in_logs(): void
+    {
+        config([
+            'services.gemini.api_key' => 'SECRET_GEMINI_KEY_ABC',
+            'chatbot.gemini_daily_cap_guest' => 2,
+            'chatbot.rate_limit_guest_per_minute' => 100,
+        ]);
+
+        Log::spy();
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => 'AI response here.']]],
+                ]],
+            ], 200),
+        ]);
+
+        // Calls 1 & 2 hit Gemini
+        for ($i = 1; $i <= 2; $i++) {
+            $res = $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.77'])
+                ->postJson('/chatbot/reply', ['message' => "What are your opening hours #{$i}?"]);
+            $res->assertStatus(200);
+            $this->assertEquals('AI response here.', $res->json('reply'));
+        }
+
+        Http::assertSentCount(2);
+
+        // Call 3 hits daily cap -> degrades to keyword fallback with polite note, HTTP 200
+        $res3 = $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.77'])
+            ->postJson('/chatbot/reply', ['message' => 'What are your opening hours?']);
+
+        $res3->assertStatus(200);
+        $this->assertStringContainsString('quota reached', $res3->json('reply'));
+        Http::assertSentCount(2);
+
+        Log::shouldHaveReceived('warning')->once()->withArgs(function (string $msg, array $ctx) {
+            return $msg === 'Chatbot daily Gemini cap reached'
+                && ($ctx['actor_type'] ?? '') === 'guest'
+                && ! empty($ctx['ip_hash'])
+                && ! str_contains(json_encode($ctx), '198.51.100.77');
+        });
+    }
+
+    public function test_gemini_api_key_uses_header_and_never_appears_in_logs_or_responses(): void
+    {
+        $secretKey = 'AIzaSy_SUPER_SECRET_TEST_KEY_999';
+        config(['services.gemini.api_key' => $secretKey]);
+        Log::spy();
+
+        Http::fake(function ($request) use ($secretKey) {
+            $this->assertStringNotContainsString($secretKey, $request->url());
+            $this->assertStringNotContainsString('?key=', $request->url());
+            $this->assertEquals([$secretKey], $request->header('x-goog-api-key'));
+
+            throw new ConnectionException("cURL error: failed connecting to https://generativelanguage.googleapis.com/?key={$secretKey}");
+        });
+
+        $res = $this->postJson('/chatbot/reply', ['message' => 'What are your opening hours?']);
+        $res->assertStatus(200);
+        $this->assertStringNotContainsString($secretKey, $res->getContent());
+
+        // Check admin.gemini.status as well
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $statusRes = $this->actingAs($admin)->getJson(route('admin.gemini.status'));
+        $statusRes->assertStatus(200);
+        $this->assertStringNotContainsString($secretKey, $statusRes->getContent());
+
+        Log::shouldHaveReceived('warning')->withArgs(function (string $msg, array $ctx = []) use ($secretKey) {
+            return ! str_contains($msg, $secretKey)
+                && ! str_contains(json_encode($ctx), $secretKey);
+        });
+    }
+
+    public function test_guest_gemini_payload_scrubs_personal_data(): void
+    {
+        config(['services.gemini.api_key' => 'SECRET_TEST_KEY']);
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => 'We can inspect your vehicle.']]],
+                ]],
+            ], 200),
+        ]);
+
+        // Prior turn + current question with phone, email, plate, and name
+        $this->withSession([
+            'chatbot_history' => [
+                ['role' => 'user', 'text' => 'Nama saya Ahmad, plate JQR 1234, phone 012-3456789'],
+            ],
+        ])->postJson('/chatbot/reply', [
+            'message' => 'My plate is WXY 9876, email ahmad@example.com, phone 019-8765432, why is my engine vibrating?',
+        ])->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            $body = json_encode($request->data());
+
+            return ! str_contains($body, '012-3456789')
+                && ! str_contains($body, '019-8765432')
+                && ! str_contains($body, 'ahmad@example.com')
+                && ! str_contains($body, 'JQR 1234')
+                && ! str_contains($body, 'WXY 9876');
+        });
+    }
+}
