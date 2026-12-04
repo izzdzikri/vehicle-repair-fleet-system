@@ -12,7 +12,7 @@
     <link rel="shortcut icon" href="/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer fetchpriority="low"></script>
-    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer fetchpriority="high"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" defer fetchpriority="high"></script>
     <style>
         html { scrollbar-gutter: stable; }
         h1, h2, h3 { text-wrap: balance; }
