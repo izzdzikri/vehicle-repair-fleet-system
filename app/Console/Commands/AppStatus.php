@@ -48,7 +48,7 @@ class AppStatus extends Command
         $this->newLine();
 
         if (! $dbConnected) {
-            $this->warn('Tip: If using podman/docker for MariaDB, run: podman start teraju-db');
+            $this->warn('Tip: Ensure MySQL is running, or start the local database container with: podman start teraju-db');
 
             return 1;
         }

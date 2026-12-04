@@ -54,6 +54,28 @@ A workshop and corporate fleet management system for **Teraju Setia Enterprise**
 
 ---
 
+## Database Setup
+
+Ensure MySQL is running on `127.0.0.1:3306` (on Herd, start your local MySQL service; on this Linux Podman setup, start the `teraju-db` container):
+
+```bash
+podman start teraju-db
+```
+
+Create the application and test databases (`teraju` and `teraju_test`, matching `.env` and `.env.testing`), then run all migrations and seeders:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Verify the database connection and seeded counts:
+
+```bash
+php artisan app:status
+```
+
+---
+
 ## Demo Credentials
 
 All seeded accounts use the password `password`:
