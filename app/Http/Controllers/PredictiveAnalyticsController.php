@@ -47,7 +47,8 @@ class PredictiveAnalyticsController extends Controller
 
         $predictions = collect();
         if ($latestCompleted) {
-            $predictions = MlPredictionComparison::where('experiment_id', $latestCompleted->id)
+            $predictions = MlPredictionComparison::with('verifier')
+                ->where('experiment_id', $latestCompleted->id)
                 ->latest()->paginate(50);
         }
 
@@ -724,6 +725,7 @@ class PredictiveAnalyticsController extends Controller
         $rows = collect();
 
         $vehicles = Vehicle::with(['serviceHistory.jobCard.jobType', 'tripLogs', 'owner'])->get();
+        $jobTypes = JobType::cachedIntervals();
 
         foreach ($vehicles as $vehicle) {
             $vehicleAge = $today->year - (int) $vehicle->year;
@@ -751,9 +753,6 @@ class PredictiveAnalyticsController extends Controller
                 'mountain' => 1.30, 'mixed' => 1.00
             ];
             $terrainSeverity = $terrainSeverityMap[$dominantTerrain] ?? 1.00;
-
-            // Per service type
-            $jobTypes = JobType::whereNotNull('interval_km')->orWhereNotNull('interval_months')->get();
 
             foreach ($jobTypes as $jobType) {
                 // Find last service of this type
@@ -800,15 +799,21 @@ class PredictiveAnalyticsController extends Controller
 
     private function getVerificationStats(): array
     {
-        $total = MlPredictionComparison::count();
+        $row = MlPredictionComparison::selectRaw("
+            count(*) as total,
+            coalesce(sum(case when staff_verification_status = 'verified_correct' then 1 else 0 end), 0) as verified,
+            coalesce(sum(case when staff_verification_status = 'verified_incorrect' then 1 else 0 end), 0) as incorrect
+        ")->first();
+
+        $total = (int) ($row->total ?? 0);
         if ($total === 0) {
             return ['total' => 0, 'verified' => 0, 'incorrect' => 0, 'pending' => 0, 'accuracy_rate' => null];
         }
 
-        $verified   = MlPredictionComparison::where('staff_verification_status', 'verified_correct')->count();
-        $incorrect  = MlPredictionComparison::where('staff_verification_status', 'verified_incorrect')->count();
-        $reviewed   = $verified + $incorrect;
-        $rate       = $reviewed > 0 ? round(($verified / $reviewed) * 100, 1) : null;
+        $verified  = (int) ($row->verified ?? 0);
+        $incorrect = (int) ($row->incorrect ?? 0);
+        $reviewed  = $verified + $incorrect;
+        $rate      = $reviewed > 0 ? round(($verified / $reviewed) * 100, 1) : null;
 
         return [
             'total'         => $total,
@@ -860,47 +865,38 @@ class PredictiveAnalyticsController extends Controller
 
         $metrics = $selectedExperiment->metrics->keyBy('algorithm');
 
-        // Detailed Confidence Statistics across all models
-        $allPredsQuery = $selectedExperiment->predictions();
-        $totalCount = (clone $allPredsQuery)->count();
+        // Detailed Confidence Statistics across all models in one aggregate query
+        $agg = $selectedExperiment->predictions()->selectRaw("
+            count(*) as total_rows,
+            coalesce(avg(rb_confidence), 0) as avg_rb,
+            coalesce(avg(dt_confidence), 0) as avg_dt,
+            coalesce(avg(rf_confidence), 0) as avg_rf,
+            coalesce(avg(svm_confidence), 0) as avg_svm,
+            coalesce(avg(lr_confidence), 0) as avg_lr,
+            coalesce(sum(case when rf_confidence >= 85 then 1 else 0 end), 0) as high_count,
+            coalesce(sum(case when rf_confidence >= 65 and rf_confidence <= 84.99 then 1 else 0 end), 0) as mod_count,
+            coalesce(sum(case when rf_confidence < 65 then 1 else 0 end), 0) as low_count,
+            coalesce(sum(case when agreement_rate in ('5/5', '4/4') then 1 else 0 end), 0) as unanimous_count,
+            coalesce(sum(case when agreement_rate in ('4/5', '3/5', '3/4') then 1 else 0 end), 0) as majority_count,
+            coalesce(sum(case when agreement_rate not like '5/%' and agreement_rate not like '4/%' and agreement_rate not like '3/%' then 1 else 0 end), 0) as split_count,
+            coalesce(sum(case when rb_prediction is not null and (rf_prediction != rb_prediction or dt_prediction != rb_prediction or svm_prediction != rb_prediction or lr_prediction != rb_prediction) then 1 else 0 end), 0) as ml_vs_rb_diff
+        ")->first();
 
-        $avgRbConf  = (float) (clone $allPredsQuery)->whereNotNull('rb_confidence')->avg('rb_confidence');
-        $avgDtConf  = (float) (clone $allPredsQuery)->whereNotNull('dt_confidence')->avg('dt_confidence');
-        $avgRfConf  = (float) (clone $allPredsQuery)->whereNotNull('rf_confidence')->avg('rf_confidence');
-        $avgSvmConf = (float) (clone $allPredsQuery)->whereNotNull('svm_confidence')->avg('svm_confidence');
-        $avgLrConf  = (float) (clone $allPredsQuery)->whereNotNull('lr_confidence')->avg('lr_confidence');
-
-        $activeConfs = array_filter([$avgRbConf, $avgDtConf, $avgRfConf, $avgSvmConf, $avgLrConf], fn($v) => $v > 0);
+        $totalCount     = (int) ($agg->total_rows ?? 0);
+        $avgRbConf      = (float) ($agg->avg_rb ?? 0);
+        $avgDtConf      = (float) ($agg->avg_dt ?? 0);
+        $avgRfConf      = (float) ($agg->avg_rf ?? 0);
+        $avgSvmConf     = (float) ($agg->avg_svm ?? 0);
+        $avgLrConf      = (float) ($agg->avg_lr ?? 0);
+        $activeConfs    = array_filter([$avgRbConf, $avgDtConf, $avgRfConf, $avgSvmConf, $avgLrConf], fn($v) => $v > 0);
         $overallMeanConf = count($activeConfs) ? round(array_sum($activeConfs) / count($activeConfs), 1) : 0;
-
-        // Confidence Tiers (benchmarked against ensemble/RF confidence)
-        $highConfCount = (clone $allPredsQuery)->where('rf_confidence', '>=', 85)->count();
-        $modConfCount  = (clone $allPredsQuery)->whereBetween('rf_confidence', [65, 84.99])->count();
-        $lowConfCount  = (clone $allPredsQuery)->where('rf_confidence', '<', 65)->count();
-
-        // Agreement & Consensus Breakdown (supports 5 models or 4 models)
-        $unanimousCount = (clone $allPredsQuery)->where(function($q) {
-            $q->where('agreement_rate', '5/5')->orWhere('agreement_rate', '4/4');
-        })->count();
-        $majorityCount  = (clone $allPredsQuery)->where(function($q) {
-            $q->where('agreement_rate', '4/5')
-              ->orWhere('agreement_rate', '3/5')
-              ->orWhere('agreement_rate', '3/4');
-        })->count();
-        $splitCount     = (clone $allPredsQuery)->where('agreement_rate', 'not like', '5/%')
-                                               ->where('agreement_rate', 'not like', '4/%')
-                                               ->where('agreement_rate', 'not like', '3/%')
-                                               ->count();
-
-        // Model Divergence (where ML spotted something Rule-Based didn't)
-        $mlVsRbDiffCount = (clone $allPredsQuery)
-            ->whereNotNull('rb_prediction')
-            ->where(function ($q) {
-                $q->whereColumn('rf_prediction', '!=', 'rb_prediction')
-                  ->orWhereColumn('dt_prediction', '!=', 'rb_prediction')
-                  ->orWhereColumn('svm_prediction', '!=', 'rb_prediction')
-                  ->orWhereColumn('lr_prediction', '!=', 'rb_prediction');
-            })->count();
+        $highConfCount  = (int) ($agg->high_count ?? 0);
+        $modConfCount   = (int) ($agg->mod_count ?? 0);
+        $lowConfCount   = (int) ($agg->low_count ?? 0);
+        $unanimousCount = (int) ($agg->unanimous_count ?? 0);
+        $majorityCount  = (int) ($agg->majority_count ?? 0);
+        $splitCount     = (int) ($agg->split_count ?? 0);
+        $mlVsRbDiffCount = (int) ($agg->ml_vs_rb_diff ?? 0);
 
         $confStats = [
             'total_rows'       => $totalCount,
@@ -1004,7 +1000,7 @@ class PredictiveAnalyticsController extends Controller
             $pQuery->latest();
         }
 
-        $predictions = $pQuery->paginate(50)->withQueryString();
+        $predictions = $pQuery->with('verifier')->paginate(50)->withQueryString();
 
         return view('admin.predictive-analytics.researcher-panel', [
             'experiments'        => $experiments,

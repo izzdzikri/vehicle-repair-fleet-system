@@ -65,7 +65,7 @@ class AppointmentController extends Controller
             'cancelled' => (int) ($counts->cancelled_cnt ?? 0),
         ];
 
-        $query = (clone $base)->with(['vehicle', 'user', 'jobCard']);
+        $query = (clone $base)->with(['vehicle.owner.company', 'user.company', 'jobCard']);
         if ($request->status) {
             $query->where('status', $request->status);
         }
@@ -86,7 +86,7 @@ class AppointmentController extends Controller
             $this->authorizeAppointmentAccess($appointment, $user);
         }
 
-        $appointment->load(['vehicle', 'user', 'jobCard']);
+        $appointment->load(['vehicle.owner.company', 'user.company', 'jobCard']);
 
         if (in_array($user->role, ['admin', 'coordinator'])) {
             session(['viewed_appointment_'.$appointment->id => true]);
@@ -101,7 +101,7 @@ class AppointmentController extends Controller
 
     public function queue()
     {
-        $appointments = Appointment::with(['vehicle', 'user', 'jobCard.staff'])
+        $appointments = Appointment::with(['vehicle.owner.company', 'user.company', 'jobCard.staff'])
             ->where('date', today()->toDateString())
             ->where('status', 'confirmed')
             ->get()

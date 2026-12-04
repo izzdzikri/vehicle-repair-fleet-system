@@ -42,7 +42,7 @@ class StaffManagementController extends Controller
             ->orderBy('name')
             ->get();
 
-        $jobTypes = JobType::all()->keyBy('id');
+        $jobTypes = JobType::cachedAll()->keyBy('id');
 
         // Job description dictionary describing what each position does
         $dutiesMap = [

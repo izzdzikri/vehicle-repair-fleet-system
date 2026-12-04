@@ -134,7 +134,7 @@ class AdminController extends Controller
 
         $users = $base->with('company')->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
 
-        $jobTypes = JobType::orderBy('category')->get();
+        $jobTypes = JobType::cachedAll();
 
         return view('admin.users', compact('users', 'jobTypes', 'search', 'totalUsers'));
     }
@@ -418,7 +418,7 @@ class AdminController extends Controller
     // Job Types
     public function jobTypes()
     {
-        $jobTypes = JobType::orderBy('category')->get();
+        $jobTypes = JobType::cachedAll();
 
         return view('admin.job-types', compact('jobTypes'));
     }

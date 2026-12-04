@@ -13,6 +13,7 @@ use App\Models\TripLog;
 use App\Models\User;
 use App\Models\Vehicle;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -56,35 +57,140 @@ class MaintenancePredictionService
     /** @var array<int, array{median: ?int, n: int}> */
     private array $observedCache = [];
 
+    private ?Collection $preloadedTrips = null;
+
+    private ?Collection $preloadedServices = null;
+
+    private ?Collection $preloadedServicesByVehicleType = null;
+
+    private ?Collection $preloadedAlerts = null;
+
     /**
      * @return int number of alerts created or refreshed
      */
     public function runAll(): int
     {
-        $intervalTypes = JobType::whereNotNull('interval_km')
-            ->orWhereNotNull('interval_months')
-            ->get();
+        $intervalTypes = JobType::cachedIntervals();
 
         if ($intervalTypes->isEmpty()) {
             return 0;
         }
 
         $this->observedCache = [];
+        $this->preloadObservedIntervals($intervalTypes);
         $touched = 0;
 
-        Vehicle::has('serviceHistory')->with('owner')->chunk(100, function ($vehicles) use ($intervalTypes, &$touched) {
-            foreach ($vehicles as $vehicle) {
-                $dailyRate = $this->estimateDailyKm($vehicle);
+        try {
+            Vehicle::has('serviceHistory')->with('owner')->chunk(100, function ($vehicles) use ($intervalTypes, &$touched) {
+                $this->preloadForVehicles($vehicles->pluck('id'), true);
 
-                foreach ($intervalTypes as $jobType) {
-                    if ($this->predictAndStore($vehicle, $jobType, $dailyRate)) {
-                        $touched++;
+                foreach ($vehicles as $vehicle) {
+                    $dailyRate = $this->estimateDailyKm($vehicle);
+
+                    foreach ($intervalTypes as $jobType) {
+                        if ($this->predictAndStore($vehicle, $jobType, $dailyRate)) {
+                            $touched++;
+                        }
                     }
                 }
-            }
-        });
+            });
+        } finally {
+            $this->clearPreloaded();
+        }
 
         return $touched;
+    }
+
+    private function preloadForVehicles(Collection $vehicleIds, bool $includeAlerts = false): void
+    {
+        if ($vehicleIds->isEmpty()) {
+            $this->preloadedTrips = collect();
+            $this->preloadedServices = collect();
+            $this->preloadedServicesByVehicleType = collect();
+            $this->preloadedAlerts = $includeAlerts ? collect() : null;
+
+            return;
+        }
+
+        $this->preloadedTrips = TripLog::whereIn('vehicle_id', $vehicleIds)
+            ->orderByDesc('trip_date')
+            ->get(['id', 'vehicle_id', 'trip_date', 'distance_km', 'terrain_type'])
+            ->groupBy('vehicle_id')
+            ->map->take(20);
+
+        $joinedServices = ServiceHistory::whereIn('service_history.vehicle_id', $vehicleIds)
+            ->join('job_cards', 'job_cards.id', '=', 'service_history.job_card_id')
+            ->orderBy('service_history.service_date')
+            ->get([
+                'service_history.id',
+                'service_history.vehicle_id',
+                'service_history.service_date',
+                'job_cards.job_type_id',
+            ]);
+
+        $this->preloadedServices = $joinedServices->groupBy('vehicle_id');
+        $this->preloadedServicesByVehicleType = $joinedServices->groupBy(fn ($r) => $r->vehicle_id.'_'.$r->job_type_id);
+
+        if ($includeAlerts) {
+            $this->preloadedAlerts = MaintenanceAlert::whereIn('vehicle_id', $vehicleIds)
+                ->where('source', 'predicted')
+                ->where('is_read', false)
+                ->get()
+                ->keyBy(fn ($a) => $a->vehicle_id.'_'.$a->job_type_id);
+        }
+    }
+
+    private function preloadObservedIntervals(Collection $intervalTypes): void
+    {
+        $typeIds = $intervalTypes->pluck('id');
+        if ($typeIds->isEmpty()) {
+            return;
+        }
+
+        $rowsByType = ServiceHistory::query()
+            ->join('job_cards', 'job_cards.id', '=', 'service_history.job_card_id')
+            ->whereIn('job_cards.job_type_id', $typeIds)
+            ->orderBy('service_history.vehicle_id')
+            ->orderBy('service_history.service_date')
+            ->get(['job_cards.job_type_id', 'service_history.vehicle_id', 'service_history.service_date'])
+            ->groupBy('job_type_id');
+
+        foreach ($intervalTypes as $jt) {
+            $gaps = [];
+            $typeRows = $rowsByType->get($jt->id, collect());
+            foreach ($typeRows->groupBy('vehicle_id') as $list) {
+                $prev = null;
+                foreach ($list as $r) {
+                    $d = Carbon::parse($r->service_date);
+                    if ($prev) {
+                        $g = (int) round(abs($prev->diffInDays($d)));
+                        if ($g >= 7) {
+                            $gaps[] = $g;
+                        }
+                    }
+                    $prev = $d;
+                }
+            }
+
+            $result = ['median' => null, 'n' => count($gaps)];
+            if ($gaps) {
+                sort($gaps);
+                $mid = intdiv(count($gaps), 2);
+                $result['median'] = count($gaps) % 2
+                    ? $gaps[$mid]
+                    : (int) round(($gaps[$mid - 1] + $gaps[$mid]) / 2);
+            }
+
+            $this->observedCache[$jt->id] = $result;
+        }
+    }
+
+    private function clearPreloaded(): void
+    {
+        $this->preloadedTrips = null;
+        $this->preloadedServices = null;
+        $this->preloadedServicesByVehicleType = null;
+        $this->preloadedAlerts = null;
     }
 
     public function estimateDailyKm(Vehicle $vehicle): float
@@ -99,10 +205,12 @@ class MaintenancePredictionService
      */
     public function getUsageStats(Vehicle $vehicle): array
     {
-        $trips = TripLog::where('vehicle_id', $vehicle->id)
-            ->orderByDesc('trip_date')
-            ->limit(20)
-            ->get();
+        $trips = $this->preloadedTrips !== null
+            ? $this->preloadedTrips->get($vehicle->id, collect())
+            : TripLog::where('vehicle_id', $vehicle->id)
+                ->orderByDesc('trip_date')
+                ->limit(20)
+                ->get(['id', 'vehicle_id', 'trip_date', 'distance_km', 'terrain_type']);
 
         $count = $trips->count();
         $totalKm = (float) $trips->sum('distance_km');
@@ -217,9 +325,11 @@ class MaintenancePredictionService
      */
     private function serviceHistoryOdometerRate(Vehicle $vehicle): ?array
     {
-        $services = ServiceHistory::where('vehicle_id', $vehicle->id)
-            ->orderBy('service_date')
-            ->get(['service_date']);
+        $services = $this->preloadedServices !== null
+            ? $this->preloadedServices->get($vehicle->id, collect())
+            : ServiceHistory::where('vehicle_id', $vehicle->id)
+                ->orderBy('service_date')
+                ->get(['service_date']);
 
         if ($services->count() < 2) {
             return null;
@@ -258,11 +368,13 @@ class MaintenancePredictionService
      */
     public function vehiclePersonalIntervalDays(Vehicle $vehicle, JobType $jobType): array
     {
-        $rows = ServiceHistory::where('service_history.vehicle_id', $vehicle->id)
-            ->join('job_cards', 'job_cards.id', '=', 'service_history.job_card_id')
-            ->where('job_cards.job_type_id', $jobType->id)
-            ->orderBy('service_history.service_date')
-            ->get(['service_history.service_date']);
+        $rows = $this->preloadedServicesByVehicleType !== null
+            ? $this->preloadedServicesByVehicleType->get($vehicle->id.'_'.$jobType->id, collect())
+            : ServiceHistory::where('service_history.vehicle_id', $vehicle->id)
+                ->join('job_cards', 'job_cards.id', '=', 'service_history.job_card_id')
+                ->where('job_cards.job_type_id', $jobType->id)
+                ->orderBy('service_history.service_date')
+                ->get(['service_history.service_date']);
 
         if ($rows->count() < 2) {
             return ['median' => null, 'n' => $rows->count()];
@@ -389,10 +501,12 @@ class MaintenancePredictionService
 
     private function predictAndStore(Vehicle $vehicle, JobType $jobType, float $dailyRate): bool
     {
-        $lastService = ServiceHistory::where('vehicle_id', $vehicle->id)
-            ->whereHas('jobCard', fn ($q) => $q->where('job_type_id', $jobType->id))
-            ->orderByDesc('service_date')
-            ->first();
+        $lastService = $this->preloadedServicesByVehicleType !== null
+            ? $this->preloadedServicesByVehicleType->get($vehicle->id.'_'.$jobType->id)?->last()
+            : ServiceHistory::where('vehicle_id', $vehicle->id)
+                ->whereHas('jobCard', fn ($q) => $q->where('job_type_id', $jobType->id))
+                ->orderByDesc('service_date')
+                ->first();
 
         // No baseline to project from — this projects forward from a
         // known last service, it does not guess when a never-serviced
@@ -430,11 +544,13 @@ class MaintenancePredictionService
                 $jobType->name, $predictedDueDate->format('d M Y'), $daysUntilDue, $dailyRate, $lastDate->format('d M Y')
             );
 
-        $existing = MaintenanceAlert::where('vehicle_id', $vehicle->id)
-            ->where('job_type_id', $jobType->id)
-            ->where('source', 'predicted')
-            ->where('is_read', false)
-            ->first();
+        $existing = $this->preloadedAlerts !== null
+            ? $this->preloadedAlerts->get($vehicle->id.'_'.$jobType->id)
+            : MaintenanceAlert::where('vehicle_id', $vehicle->id)
+                ->where('job_type_id', $jobType->id)
+                ->where('source', 'predicted')
+                ->where('is_read', false)
+                ->first();
 
         if ($existing) {
             $oldUrgency = $existing->urgency;
@@ -489,48 +605,50 @@ class MaintenancePredictionService
      */
     public function evaluate(): array
     {
-        $types = JobType::where(function ($q) {
-            $q->whereNotNull('interval_km')->orWhereNotNull('interval_months');
-        })->get();
+        $types = JobType::cachedIntervals();
 
         $current = [];
         $base = [];
         $byType = [];
 
-        foreach ($types as $type) {
-            Vehicle::chunk(100, function ($vehicles) use ($type, &$current, &$base, &$byType) {
+        try {
+            Vehicle::has('serviceHistory')->chunk(100, function ($vehicles) use ($types, &$current, &$base, &$byType) {
+                $this->preloadForVehicles($vehicles->pluck('id'), false);
+
                 foreach ($vehicles as $vehicle) {
-                    $history = ServiceHistory::where('service_history.vehicle_id', $vehicle->id)
-                        ->join('job_cards', 'job_cards.id', '=', 'service_history.job_card_id')
-                        ->where('job_cards.job_type_id', $type->id)
-                        ->orderBy('service_history.service_date')
-                        ->get(['service_history.service_date']);
+                    $rate = null;
 
-                    if ($history->count() < 2) {
-                        continue;
-                    }
+                    foreach ($types as $type) {
+                        $history = $this->preloadedServicesByVehicleType->get($vehicle->id.'_'.$type->id, collect());
 
-                    $rate = $this->estimateDailyKm($vehicle);
-
-                    for ($i = 0; $i < $history->count() - 1; $i++) {
-                        $from = Carbon::parse($history[$i]->service_date);
-                        $actual = Carbon::parse($history[$i + 1]->service_date);
-
-                        $p1 = $this->projectDueDate($from, $type, $rate, false);
-                        $p0 = $this->projectDueDate($from, $type, (float) self::DEFAULT_DAILY_KM, false);
-                        if (! $p1 || ! $p0) {
+                        if ($history->count() < 2) {
                             continue;
                         }
 
-                        $e1 = (int) round($actual->diffInDays($p1, false));
-                        $e0 = (int) round($actual->diffInDays($p0, false));
+                        $rate ??= $this->estimateDailyKm($vehicle);
 
-                        $current[] = $e1;
-                        $base[] = $e0;
-                        $byType[$type->name][] = $e1;
+                        for ($i = 0; $i < $history->count() - 1; $i++) {
+                            $from = Carbon::parse($history[$i]->service_date);
+                            $actual = Carbon::parse($history[$i + 1]->service_date);
+
+                            $p1 = $this->projectDueDate($from, $type, $rate, false);
+                            $p0 = $this->projectDueDate($from, $type, (float) self::DEFAULT_DAILY_KM, false);
+                            if (! $p1 || ! $p0) {
+                                continue;
+                            }
+
+                            $e1 = (int) round($actual->diffInDays($p1, false));
+                            $e0 = (int) round($actual->diffInDays($p0, false));
+
+                            $current[] = $e1;
+                            $base[] = $e0;
+                            $byType[$type->name][] = $e1;
+                        }
                     }
                 }
             });
+        } finally {
+            $this->clearPreloaded();
         }
 
         $perType = [];
@@ -644,18 +762,19 @@ class MaintenancePredictionService
         $dailyRateStats = $this->getUsageStats($vehicle);
         $dailyRate = (float) $dailyRateStats['daily_km'];
 
-        $intervalTypes = JobType::whereNotNull('interval_km')
-            ->orWhereNotNull('interval_months')
-            ->get();
+        $intervalTypes = JobType::cachedIntervals();
 
         $telemetry = [];
         $penalty = 0;
 
+        $latestByType = ServiceHistory::where('service_history.vehicle_id', $vehicle->id)
+            ->join('job_cards', 'job_cards.id', '=', 'service_history.job_card_id')
+            ->orderBy('service_history.service_date')
+            ->get(['service_history.id', 'service_history.vehicle_id', 'service_history.service_date', 'job_cards.job_type_id'])
+            ->groupBy('job_type_id');
+
         foreach ($intervalTypes as $jobType) {
-            $lastService = ServiceHistory::where('vehicle_id', $vehicle->id)
-                ->whereHas('jobCard', fn ($q) => $q->where('job_type_id', $jobType->id))
-                ->orderByDesc('service_date')
-                ->first();
+            $lastService = $latestByType->get($jobType->id)?->last();
 
             $lastDate = $lastService ? Carbon::parse($lastService->service_date) : null;
             $predictedDueDate = $lastDate ? $this->projectDueDate($lastDate, $jobType, $dailyRate, true, $vehicle) : null;
@@ -739,23 +858,32 @@ class MaintenancePredictionService
         $now = now()->startOfDay();
 
         $vehicles = Vehicle::has('serviceHistory')->with(['owner.company'])->get();
-        $intervalTypes = JobType::whereNotNull('interval_km')->orWhereNotNull('interval_months')->get();
+        $intervalTypes = JobType::cachedIntervals();
 
         $servicesDue = [];
         $partsDemand = [];
         $companySpend = [];
         $horizonCounts = ['30' => 0, '60' => 0, '90' => 0];
 
-        $allParts = SparePart::all()->keyBy('id');
+        $allParts = SparePart::get(['id', 'name', 'part_number', 'category', 'stock', 'min_stock', 'unit_price'])->keyBy('id');
 
-        // Precompute typical parts per job type once to eliminate N+1 queries in loop
+        // Precompute typical parts across all interval job types in one grouped query
+        $typeIds = $intervalTypes->pluck('id');
+        $groupedJobCardParts = $typeIds->isEmpty()
+            ? collect()
+            : JobCardPart::join('job_cards', 'job_cards.id', '=', 'job_card_parts.job_card_id')
+                ->whereIn('job_cards.job_type_id', $typeIds)
+                ->selectRaw('job_cards.job_type_id, job_card_parts.spare_part_id, count(*) as uses')
+                ->groupBy('job_cards.job_type_id', 'job_card_parts.spare_part_id')
+                ->orderByDesc('uses')
+                ->get()
+                ->groupBy('job_type_id');
+
         $typicalPartIdsByJobType = [];
         foreach ($intervalTypes as $jt) {
-            $typicalPartIds = JobCardPart::whereHas('jobCard', fn ($q) => $q->where('job_type_id', $jt->id))
+            $typicalPartIds = $groupedJobCardParts
+                ->get($jt->id, collect())
                 ->pluck('spare_part_id')
-                ->countBy()
-                ->sortDesc()
-                ->keys()
                 ->take(2);
 
             if ($typicalPartIds->isEmpty()) {
@@ -767,22 +895,19 @@ class MaintenancePredictionService
             $typicalPartIdsByJobType[$jt->id] = $typicalPartIds;
         }
 
-        // Fetch latest service histories for vehicles in a single joined query
+        // Preload trips, service history, and observed fleet intervals once for all vehicles
         $vehicleIds = $vehicles->pluck('id');
-        $serviceHistories = $vehicleIds->isEmpty()
-            ? collect()
-            : ServiceHistory::whereIn('service_history.vehicle_id', $vehicleIds)
-                ->join('job_cards', 'job_cards.id', '=', 'service_history.job_card_id')
-                ->select('service_history.id', 'service_history.vehicle_id', 'service_history.service_date', 'job_cards.job_type_id')
-                ->orderByDesc('service_history.service_date')
-                ->get()
-                ->groupBy(fn ($item) => $item->vehicle_id.'_'.$item->job_type_id);
+        $this->preloadObservedIntervals($intervalTypes);
+        $this->preloadForVehicles($vehicleIds, false);
 
-        foreach ($vehicles as $vehicle) {
-            $dailyRate = $this->estimateDailyKm($vehicle);
+        try {
+            $serviceHistories = $this->preloadedServicesByVehicleType ?? collect();
 
-            foreach ($intervalTypes as $jobType) {
-                $lastService = $serviceHistories->get($vehicle->id.'_'.$jobType->id)?->first();
+            foreach ($vehicles as $vehicle) {
+                $dailyRate = $this->estimateDailyKm($vehicle);
+
+                foreach ($intervalTypes as $jobType) {
+                    $lastService = $serviceHistories->get($vehicle->id.'_'.$jobType->id)?->last();
 
                 if (! $lastService) {
                     continue;
@@ -851,8 +976,11 @@ class MaintenancePredictionService
                             $partsDemand[$pid]['service_count'] += 1;
                         }
                     }
+                    }
                 }
             }
+        } finally {
+            $this->clearPreloaded();
         }
 
         // Calculate inventory stock shortfalls and procurement costs

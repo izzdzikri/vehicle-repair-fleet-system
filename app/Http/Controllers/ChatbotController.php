@@ -1608,13 +1608,13 @@ class ChatbotController extends Controller
 
         $candidates = [];
 
-        foreach (JobType::all() as $jt) {
+        foreach (JobType::cachedAll() as $jt) {
             $s = $this->overlap($query, $jt->name.' '.$jt->category);
             if ($s > 0) {
                 $candidates[] = ['type' => 'job', 'model' => $jt, 'score' => $s * ($serviceCue ? 1.15 : 1.0)];
             }
         }
-        foreach ($candidatesPart = SparePart::all() as $p) {
+        foreach (SparePart::get(['id', 'name', 'part_number', 'brand', 'category', 'unit_price', 'stock', 'min_stock']) as $p) {
             $s = $this->overlap($query, $p->name.' '.$p->brand.' '.$p->category);
             if ($s > 0) {
                 $candidates[] = ['type' => 'part', 'model' => $p, 'score' => $s * ($partCue ? 1.15 : 1.0)];
@@ -1742,7 +1742,7 @@ class ChatbotController extends Controller
 
     private function servicesReply(bool $withPrices = false, string $lang = 'en'): string
     {
-        $jobTypes = JobType::orderBy('category')->orderBy('name')->get();
+        $jobTypes = JobType::cachedAll();
         if ($jobTypes->isEmpty()) {
             return $lang === 'ms'
                 ? 'Kami menyediakan servis penyelenggaraan dan pembaikan kenderaan menyeluruh. Sila hubungi kaunter bengkel untuk maklumat lanjut.'
@@ -1773,7 +1773,9 @@ class ChatbotController extends Controller
 
     private function partsListReply(string $lang): string
     {
-        $grouped = SparePart::orderBy('category')->orderBy('name')->get()->groupBy('category');
+        $grouped = SparePart::orderBy('category')->orderBy('name')
+            ->get(['id', 'name', 'brand', 'category', 'unit_price', 'stock', 'min_stock'])
+            ->groupBy('category');
         $reply = $lang === 'ms' ? "🔩 **Senarai Alat Ganti & Komponen Bengkel**:\n\n" : "🔩 **Current Spare Parts & Prices**:\n\n";
 
         foreach ($grouped as $cat => $items) {
@@ -3637,7 +3639,7 @@ class ChatbotController extends Controller
 
         $pricingList = [];
         try {
-            $jobTypes = JobType::all(['name', 'base_price', 'category']);
+            $jobTypes = JobType::cachedAll();
             $pricingList = $jobTypes->map(fn ($j) => "• {$j->name} ({$j->category}): from RM ".number_format($j->base_price, 2))->toArray();
         } catch (\Throwable $e) {
         }

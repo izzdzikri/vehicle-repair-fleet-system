@@ -57,3 +57,13 @@ Five user roles exist in `users.role`:
 - In-system PHP predictors (`InSystemTrainingPipeline`, `engine = 'php'`) approximate CART, RBF SVM, and softmax regression independently of `scikit-learn`.
 - `JobCardController::uploadPhoto` stores inspection photos on the `public` disk (`/storage/...`), so direct URLs are not gated by policy.
 - Three backend routes have no active UI caller: `admin.gemini.status` (`GET /admin/gemini/status`), `admin.predictive-analytics.experiments.predictions`, and `admin.predictive-analytics.chart-data`.
+
+## Performance Notes
+- **N+1 Eager Loading & Batched Scans:** Added missing eager loads on `AppointmentController` (`vehicle.owner.company`, `user.company`), `ClientController` (`user`, `vehicle.owner`), and `PredictiveAnalyticsController` (`verifier`), preloaded chunked `TripLog`, `ServiceHistory`, and `MaintenanceAlert` lookups inside `MaintenancePredictionService`, and consolidated multi-clone metrics in `researcherPanel()` / `getVerificationStats()` into single `selectRaw` aggregate queries.
+- **Verified Before / After Query Counts (cold cache unless noted):**
+  - `/admin/dashboard` (cold cache): **407 -> 56 queries** (warm cache: `33`).
+  - `/admin/appointments`: **45 -> 17 queries**.
+  - `/admin/researcher-panel`: **29 -> 15 queries**.
+  - `/client/dashboard`: **30 -> 22 queries**.
+- **Caching & Freshness Rules:** Static workshop service types (`JobType::cachedAll()`) are cached for 10 minutes (`Cache::remember('job_types.all', 600, ...)`) and automatically invalidated via Eloquent `saved` / `deleted` model events. Inventory stock (`SparePart`) and suppliers (`Supplier`) are never cached and instead queried once per request selecting only required columns.
+- **Indexes:** Migration `2026_12_05_000001_add_phase7_performance_indexes` adds secondary indexes on `appointments` (`user_id, created_at`, `created_at`), `job_cards` (`current_stage, created_at`, `created_at`), `invoices` (`created_at`), `maintenance_alerts` (`urgency, created_at`, `created_at`), `spare_parts` (`category, name`, `stock`), `ml_prediction_comparisons` (`experiment_id, rf_confidence`, `experiment_id, created_at`), `ml_experiments` (`status, created_at`), and `users` (`company_id, role, status`).

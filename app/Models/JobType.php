@@ -3,13 +3,51 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class JobType extends Model
 {
+    private const CACHE_KEY_ALL = 'job_types.all';
+
     protected $fillable = [
         'name', 'category', 'estimated_minutes', 'base_price', 'description',
         'interval_km', 'interval_months',
     ];
+
+    protected static function booted(): void
+    {
+        $clear = static fn () => Cache::forget(self::CACHE_KEY_ALL);
+        static::saved($clear);
+        static::deleted($clear);
+    }
+
+    /**
+     * Cache static workshop service definitions & base rates for 10 minutes.
+     * Stores raw attribute arrays so cache unserialization works cleanly across all cache drivers.
+     */
+    public static function cachedAll(): Collection
+    {
+        $rows = Cache::remember(self::CACHE_KEY_ALL, 600, function () {
+            return self::orderBy('category')
+                ->orderBy('name')
+                ->get(['id', 'name', 'category', 'estimated_minutes', 'base_price', 'description', 'interval_km', 'interval_months'])
+                ->map(fn (self $jt) => $jt->getAttributes())
+                ->all();
+        });
+
+        return self::hydrate($rows);
+    }
+
+    /**
+     * Interval-tracked job types derived from the static cached reference list.
+     */
+    public static function cachedIntervals(): Collection
+    {
+        return self::cachedAll()
+            ->filter(fn (self $jt) => $jt->isIntervalTracked())
+            ->values();
+    }
 
     public function jobCards()
     {

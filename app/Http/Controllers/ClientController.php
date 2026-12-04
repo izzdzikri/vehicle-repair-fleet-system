@@ -46,7 +46,7 @@ class ClientController extends Controller
 
         // All appointments across the whole fleet
         $appointments = Appointment::whereIn('user_id', $companyUserIds)
-            ->with(['vehicle', 'jobCard'])
+            ->with(['vehicle.owner', 'user', 'jobCard'])
             ->latest()
             ->take(10)
             ->get();
