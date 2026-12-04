@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class AccountRequest extends Model
 {
     protected $fillable = [
-        'requested_by', 'company_id', 'type',
+        'requested_by', 'company_id', 'type', 'pic_role',
         'target_name', 'target_email', 'target_phone',
         'target_user_id', 'status', 'notes',
     ];

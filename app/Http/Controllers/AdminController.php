@@ -17,6 +17,7 @@ use App\Models\Vehicle;
 use App\Services\MaintenancePredictionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -167,18 +168,6 @@ class AdminController extends Controller
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        // Same PIC-safety guard as the dedicated toggle action: a plain
-        // profile-edit save can also flip status to inactive, so it needs
-        // the same protection as toggleStatus() below.
-        if ($request->status === 'inactive' && $user->status === 'active' && $user->role === 'corporate') {
-            if ($user->isLastActivePicOfCompany()) {
-                return back()->with('error', 'Cannot deactivate — this is the last active PIC for '.($user->company->name ?? 'this company').'.')->withInput();
-            }
-            if ($user->isLastActivePrimaryPicOfCompany()) {
-                return back()->with('error', 'Cannot deactivate — this is the last active Primary PIC for '.($user->company->name ?? 'this company').'. Add a new Primary PIC first.')->withInput();
-            }
-        }
-
         $data = [
             'name' => $request->name,
             'username' => $request->username,
@@ -188,13 +177,6 @@ class AdminController extends Controller
             'company_id' => $request->company_id,
         ];
 
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar) {
-                Storage::disk('public')->delete($user->avatar);
-            }
-            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
-        }
-
         if ($request->filled('password')) {
             $request->validate([
                 'password' => ['confirmed', Password::defaults()],
@@ -203,7 +185,64 @@ class AdminController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
-        $user->update($data);
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        }
+
+        // Lock parent company row(s) before checking PIC safety guards or
+        // company PIC limits so concurrent admin/account-request edits serialize.
+        $error = DB::transaction(function () use ($request, $user, $data) {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $oldCompanyId = $lockedUser->company_id ? (int) $lockedUser->company_id : null;
+            $newCompanyId = $request->filled('company_id') ? (int) $request->company_id : null;
+
+            $companyIds = collect([$oldCompanyId, $newCompanyId])
+                ->filter()
+                ->unique()
+                ->sort()
+                ->values();
+
+            $lockedCompanies = [];
+            foreach ($companyIds as $cid) {
+                $lockedCompanies[$cid] = Company::whereKey($cid)->lockForUpdate()->first();
+            }
+
+            if ($lockedUser->role === 'corporate') {
+                $leavingCompany = $oldCompanyId !== null && $oldCompanyId !== $newCompanyId;
+                $deactivating = $request->status === 'inactive' && $lockedUser->status === 'active';
+
+                if (($deactivating || ($leavingCompany && $lockedUser->status === 'active')) && $oldCompanyId !== null) {
+                    $oldName = $lockedCompanies[$oldCompanyId]->name ?? 'this company';
+                    if ($lockedUser->isLastActivePicOfCompany()) {
+                        return 'Cannot deactivate — this is the last active PIC for '.$oldName.'.';
+                    }
+                    if ($lockedUser->isLastActivePrimaryPicOfCompany()) {
+                        return 'Cannot deactivate — this is the last active Primary PIC for '.$oldName.'. Add a new Primary PIC first.';
+                    }
+                }
+
+                if ($newCompanyId !== null && $newCompanyId !== $oldCompanyId) {
+                    $targetCompany = $lockedCompanies[$newCompanyId] ?? null;
+                    if ($targetCompany) {
+                        $picRole = $lockedUser->pic_role ?? 'primary';
+                        if ($limitError = $targetCompany->picLimitViolation($picRole, 'Cannot assign company — ')) {
+                            return $limitError;
+                        }
+                    }
+                }
+            }
+
+            $lockedUser->update($data);
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error)->withInput();
+        }
 
         return back()->with('success', 'User updated successfully.');
     }
@@ -248,24 +287,33 @@ class AdminController extends Controller
             return back()->with('error', 'You cannot deactivate your own account.');
         }
 
-        $newStatus = $user->status === 'active' ? 'inactive' : 'active';
+        $result = DB::transaction(function () use ($user) {
+            if ($user->role === 'corporate' && $user->company_id) {
+                Company::whereKey($user->company_id)->lockForUpdate()->first();
+            }
 
-        // Only the active -> inactive direction can strand a company;
-        // reactivating a PIC is always safe. Same guard the
-        // account-request approval flow enforces, so a corporate user
-        // can't be silently deactivated through this direct admin
-        // action and bypass that safety check.
-        if ($newStatus === 'inactive' && $user->role === 'corporate') {
-            if ($user->isLastActivePicOfCompany()) {
-                return back()->with('error', 'Cannot deactivate — this is the last active PIC for '.($user->company->name ?? 'this company').'.');
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $newStatus = $lockedUser->status === 'active' ? 'inactive' : 'active';
+
+            if ($newStatus === 'inactive' && $lockedUser->role === 'corporate') {
+                if ($lockedUser->isLastActivePicOfCompany()) {
+                    return ['error' => 'Cannot deactivate — this is the last active PIC for '.($lockedUser->company->name ?? 'this company').'.'];
+                }
+                if ($lockedUser->isLastActivePrimaryPicOfCompany()) {
+                    return ['error' => 'Cannot deactivate — this is the last active Primary PIC for '.($lockedUser->company->name ?? 'this company').'. The company would be left with Viewer-only access. Add a new Primary PIC first.'];
+                }
             }
-            if ($user->isLastActivePrimaryPicOfCompany()) {
-                return back()->with('error', 'Cannot deactivate — this is the last active Primary PIC for '.($user->company->name ?? 'this company').'. The company would be left with Viewer-only access. Add a new Primary PIC first.');
-            }
+
+            $lockedUser->update(['status' => $newStatus]);
+
+            return ['error' => null, 'status' => $newStatus, 'user' => $lockedUser];
+        });
+
+        if ($result['error'] !== null) {
+            return back()->with('error', $result['error']);
         }
 
-        $user->update(['status' => $newStatus]);
-        ActivityLog::record('user.status_changed', "Set {$user->name}'s status to {$newStatus}", $user);
+        ActivityLog::record('user.status_changed', "Set {$result['user']->name}'s status to {$result['status']}", $result['user']);
 
         return back()->with('success', 'User status updated.');
     }
@@ -276,30 +324,45 @@ class AdminController extends Controller
             return back()->with('error', 'You cannot delete your own account.');
         }
 
-        // Same PIC-safety guard as toggleStatus() — deletion is even
-        // more permanent, so it needs it at least as much.
-        if ($user->role === 'corporate') {
-            if ($user->isLastActivePicOfCompany()) {
-                return back()->with('error', 'Cannot delete — this is the last active PIC for '.($user->company->name ?? 'this company').'.');
+        $avatarToDelete = $user->avatar;
+
+        $error = DB::transaction(function () use ($user) {
+            if ($user->role === 'corporate' && $user->company_id) {
+                Company::whereKey($user->company_id)->lockForUpdate()->first();
             }
-            if ($user->isLastActivePrimaryPicOfCompany()) {
-                return back()->with('error', 'Cannot delete — this is the last active Primary PIC for '.($user->company->name ?? 'this company').'. Add a new Primary PIC first.');
+
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedUser->role === 'corporate') {
+                if ($lockedUser->isLastActivePicOfCompany()) {
+                    return 'Cannot delete — this is the last active PIC for '.($lockedUser->company->name ?? 'this company').'.';
+                }
+                if ($lockedUser->isLastActivePrimaryPicOfCompany()) {
+                    return 'Cannot delete — this is the last active Primary PIC for '.($lockedUser->company->name ?? 'this company').'. Add a new Primary PIC first.';
+                }
             }
+
+            $userVehicleIds = Vehicle::where('user_id', $lockedUser->id)->pluck('id');
+            if (JobCard::whereIn('vehicle_id', $userVehicleIds)->where('current_stage', '!=', 'completed')->exists()) {
+                return 'Cannot delete user with vehicles currently in repair.';
+            }
+            if (Invoice::whereHas('jobCard.vehicle', fn ($q) => $q->where('user_id', $lockedUser->id))->where('status', '!=', 'paid')->exists()) {
+                return 'Cannot delete user with outstanding unpaid invoices.';
+            }
+
+            ActivityLog::record('user.deleted', "Deleted user: {$lockedUser->name} ({$lockedUser->email})", $lockedUser);
+            $lockedUser->delete();
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
         }
 
-        $userVehicleIds = Vehicle::where('user_id', $user->id)->pluck('id');
-        if (JobCard::whereIn('vehicle_id', $userVehicleIds)->where('current_stage', '!=', 'completed')->exists()) {
-            return back()->with('error', 'Cannot delete user with vehicles currently in repair.');
+        if ($avatarToDelete) {
+            Storage::disk('public')->delete($avatarToDelete);
         }
-        if (Invoice::whereHas('jobCard.vehicle', fn ($q) => $q->where('user_id', $user->id))->where('status', '!=', 'paid')->exists()) {
-            return back()->with('error', 'Cannot delete user with outstanding unpaid invoices.');
-        }
-
-        ActivityLog::record('user.deleted', "Deleted user: {$user->name} ({$user->email})", $user);
-        if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
-        }
-        $user->delete();
 
         return back()->with('success', 'User deleted.');
     }

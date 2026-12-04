@@ -23,4 +23,46 @@ class Company extends Model
     {
         return $this->hasManyThrough(Vehicle::class, User::class);
     }
+
+    /**
+     * Count corporate PIC accounts belonging to this company.
+     *
+     * @return array{primary: int, secondary: int, total: int}
+     */
+    public function countPicRoles(): array
+    {
+        $base = User::where('company_id', $this->id)
+            ->where('role', 'corporate');
+
+        $primary = (clone $base)->where('pic_role', 'primary')->count();
+        $secondary = (clone $base)->where('pic_role', 'secondary')->count();
+        $total = (clone $base)->count();
+
+        return [
+            'primary' => $primary,
+            'secondary' => $secondary,
+            'total' => $total,
+        ];
+    }
+
+    /**
+     * Return a human-readable error if adding a PIC with $picRole would exceed
+     * this company's limits (Primary <= 2, Secondary <= 10, total <= 12).
+     */
+    public function picLimitViolation(string $picRole, string $prefix = 'Cannot approve — '): ?string
+    {
+        $counts = $this->countPicRoles();
+
+        if ($counts['total'] >= 12) {
+            return $prefix.'company already has 12 PICs.';
+        }
+        if ($picRole === 'primary' && $counts['primary'] >= 2) {
+            return $prefix.'already has 2 Primary PICs.';
+        }
+        if ($picRole === 'secondary' && $counts['secondary'] >= 10) {
+            return $prefix.'already has 10 Secondary PICs.';
+        }
+
+        return null;
+    }
 }
