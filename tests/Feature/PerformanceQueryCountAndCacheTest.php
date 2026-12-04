@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Appointment;
 use App\Models\Company;
 use App\Models\JobCard;
+use App\Models\JobCardPart;
 use App\Models\JobType;
 use App\Models\ServiceHistory;
 use App\Models\SparePart;
@@ -12,6 +13,7 @@ use App\Models\TripLog;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Services\MaintenancePredictionService;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
@@ -403,5 +405,139 @@ class PerformanceQueryCountAndCacheTest extends TestCase
         });
         Artisan::call('app:reseed', ['--force' => true]);
         $this->assertFalse(Cache::has('job_types.all'), 'ReseedCommand must clear job_types.all cache.');
+    }
+
+    public function test_demand_forecast_and_savings_preserve_supplier_and_tie_break_deterministically(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 10, 0, 0));
+
+        try {
+            $staff = User::where('role', 'staff')->first() ?? User::factory()->create(['role' => 'staff', 'status' => 'active']);
+            $owner = User::factory()->create(['role' => 'individual', 'status' => 'active']);
+            $jobType = JobType::create([
+                'name' => 'Custom Precision Tune',
+                'category' => 'Engine',
+                'estimated_minutes' => 60,
+                'base_price' => 150.00,
+                'interval_km' => 10000,
+                'interval_months' => 6,
+            ]);
+
+            $partA = SparePart::create([
+                'name' => 'Spark Plug Iridium A',
+                'brand' => 'NGK',
+                'part_number' => 'TIE-A-001',
+                'category' => 'Ignition',
+                'unit_price' => 45.00,
+                'stock' => 2,
+                'min_stock' => 5,
+                'supplier_name' => 'Kluang Auto Supply Sdn Bhd',
+                'supplier_contact' => '07-771 8888',
+            ]);
+            $partB = SparePart::create([
+                'name' => 'Spark Plug Iridium B',
+                'brand' => 'Denso',
+                'part_number' => 'TIE-B-002',
+                'category' => 'Ignition',
+                'unit_price' => 46.00,
+                'stock' => 2,
+                'min_stock' => 5,
+                'supplier_name' => 'Johor Racing Distributors',
+                'supplier_contact' => '07-222 9999',
+            ]);
+            $partC = SparePart::create([
+                'name' => 'Spark Plug Iridium C',
+                'brand' => 'Bosch',
+                'part_number' => 'TIE-C-003',
+                'category' => 'Ignition',
+                'unit_price' => 47.00,
+                'stock' => 2,
+                'min_stock' => 5,
+                'supplier_name' => 'Malacca Parts Hub',
+            ]);
+
+            $vehicle = Vehicle::create([
+                'user_id' => $owner->id,
+                'plate_number' => 'TIE-9901',
+                'brand' => 'Proton',
+                'model' => 'X70',
+                'year' => 2022,
+                'mileage' => 40000,
+            ]);
+
+            // Create 1 historical service ~5.5 months ago so it falls within the 60-day forecast horizon,
+            // and record equal usage counts (3-way tie = 2 each) for partA, partB, and partC.
+            foreach ([0, 1] as $idx) {
+                $apt = Appointment::create([
+                    'user_id' => $owner->id,
+                    'vehicle_id' => $vehicle->id,
+                    'date' => Carbon::now()->subDays(165 + $idx)->toDateString(),
+                    'time' => '09:00:00',
+                    'service_type' => $jobType->name,
+                    'status' => 'completed',
+                ]);
+                $jc = JobCard::create([
+                    'appointment_id' => $apt->id,
+                    'vehicle_id' => $vehicle->id,
+                    'staff_id' => $staff->id,
+                    'job_type_id' => $jobType->id,
+                    'current_stage' => 'completed',
+                    'completed_at' => Carbon::now()->subDays(165 + $idx),
+                ]);
+                if ($idx === 0) {
+                    ServiceHistory::create([
+                        'vehicle_id' => $vehicle->id,
+                        'job_card_id' => $jc->id,
+                        'service_date' => Carbon::now()->subDays(165)->toDateString(),
+                        'description' => $jobType->name,
+                        'cost' => $jobType->base_price,
+                    ]);
+                }
+                foreach ([$partC, $partB, $partA] as $p) {
+                    JobCardPart::create([
+                        'job_card_id' => $jc->id,
+                        'spare_part_id' => $p->id,
+                        'quantity' => 1,
+                        'unit_price' => $p->unit_price,
+                    ]);
+                }
+            }
+
+            $svc = new MaintenancePredictionService();
+            $forecast1 = $svc->getDemandForecast(60);
+            $forecast2 = (new MaintenancePredictionService())->getDemandForecast(60);
+
+            $ids1 = collect($forecast1['parts_demand'])->pluck('part.id')->all();
+            $ids2 = collect($forecast2['parts_demand'])->pluck('part.id')->all();
+            $this->assertSame($ids1, $ids2, '3-way tie must select identical parts deterministically across calls.');
+            $this->assertContains($partA->id, $ids1);
+            $this->assertContains($partB->id, $ids1);
+            $this->assertNotContains($partC->id, $ids1);
+
+            $savings = $svc->getOffSeasonSavingsAnalysis($forecast1);
+            $entryA = collect($savings['analyzed_parts'])->first(fn ($x) => $x['part']->id === $partA->id);
+            $this->assertNotNull($entryA);
+            $this->assertSame('Kluang Auto Supply Sdn Bhd', $entryA['supplier_name']);
+            $this->assertSame('NGK', $entryA['part']->brand);
+            $this->assertSame('07-771 8888', $entryA['part']->supplier_contact);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_job_type_cached_intervals_preserves_id_order_without_changing_cached_all_order(): void
+    {
+        Cache::forget('job_types.all');
+
+        $all = JobType::cachedAll();
+        $intervals = JobType::cachedIntervals();
+
+        $expectedAllIds = JobType::orderBy('category')->orderBy('name')->pluck('id')->all();
+        $expectedIntervalIds = JobType::where(function ($q) {
+            $q->whereNotNull('interval_km')->orWhereNotNull('interval_months');
+        })->orderBy('id')->pluck('id')->all();
+
+        $this->assertSame($expectedAllIds, $all->pluck('id')->all());
+        $this->assertSame($expectedIntervalIds, $intervals->pluck('id')->all());
     }
 }

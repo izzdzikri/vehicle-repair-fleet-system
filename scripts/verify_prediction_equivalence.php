@@ -266,6 +266,12 @@ function normalizeValue(mixed $val): mixed
     if ($val instanceof Carbon\CarbonInterface) {
         return $val->toDateString();
     }
+    if ($val instanceof App\Models\SparePart) {
+        return $val->only([
+            'id', 'name', 'brand', 'part_number', 'category',
+            'stock', 'min_stock', 'unit_price', 'supplier_name', 'supplier_contact',
+        ]);
+    }
     if ($val instanceof Illuminate\Database\Eloquent\Model) {
         return normalizeValue($val->getAttributes());
     }

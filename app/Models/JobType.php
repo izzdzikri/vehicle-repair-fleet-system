@@ -40,12 +40,14 @@ class JobType extends Model
     }
 
     /**
-     * Interval-tracked job types derived from the static cached reference list.
+     * Interval-tracked job types derived from the static cached reference list,
+     * sorted by id to preserve pre-cache query ordering for prediction telemetry.
      */
     public static function cachedIntervals(): Collection
     {
         return self::cachedAll()
             ->filter(fn (self $jt) => $jt->isIntervalTracked())
+            ->sortBy('id')
             ->values();
     }
 

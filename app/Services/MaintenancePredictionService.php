@@ -865,7 +865,10 @@ class MaintenancePredictionService
         $companySpend = [];
         $horizonCounts = ['30' => 0, '60' => 0, '90' => 0];
 
-        $allParts = SparePart::get(['id', 'name', 'part_number', 'category', 'stock', 'min_stock', 'unit_price'])->keyBy('id');
+        $allParts = SparePart::orderBy('id')->get([
+            'id', 'name', 'brand', 'part_number', 'category', 'stock', 'min_stock',
+            'unit_price', 'supplier_name', 'supplier_contact',
+        ])->keyBy('id');
 
         // Precompute typical parts across all interval job types in one grouped query
         $typeIds = $intervalTypes->pluck('id');
@@ -876,6 +879,7 @@ class MaintenancePredictionService
                 ->selectRaw('job_cards.job_type_id, job_card_parts.spare_part_id, count(*) as uses')
                 ->groupBy('job_cards.job_type_id', 'job_card_parts.spare_part_id')
                 ->orderByDesc('uses')
+                ->orderBy('job_card_parts.spare_part_id')
                 ->get()
                 ->groupBy('job_type_id');
 
@@ -1122,8 +1126,12 @@ class MaintenancePredictionService
         if (count($analyzedParts) < 4) {
             $supplementParts = SparePart::whereNotIn('id', $seenPartIds)
                 ->orderBy('unit_price', 'desc')
+                ->orderBy('id')
                 ->take(4 - count($analyzedParts))
-                ->get();
+                ->get([
+                    'id', 'name', 'brand', 'part_number', 'category', 'stock', 'min_stock',
+                    'unit_price', 'supplier_name', 'supplier_contact',
+                ]);
 
             foreach ($supplementParts as $part) {
                 $unitSpotPrice = (float) $part->unit_price;
