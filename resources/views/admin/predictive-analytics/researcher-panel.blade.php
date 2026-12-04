@@ -47,7 +47,7 @@
         'decision_tree'       => ['icon' => 'git-branch',   'label' => 'Decision Tree (CART)',        'color' => 'sky'],
         'random_forest'       => ['icon' => 'trees',        'label' => 'Random Forest (' . config('prediction.random_forest.n_estimators', 30) . ' Trees)', 'color' => 'emerald'],
         'svm'                 => ['icon' => 'circle-dot',   'label' => 'Support Vector Machine (RBF)','color' => 'amber'],
-        'logistic_regression' => ['icon' => 'trending-up',  'label' => 'Logistic Regression (lbfgs)', 'color' => 'rose'],
+        'logistic_regression' => ['icon' => 'trending-up',  'label' => 'Logistic Regression (softmax, gradient descent)', 'color' => 'rose'],
     ];
 
     $labelBadge = [
@@ -435,7 +435,7 @@
                 <span class="w-2 h-2 rounded-full bg-violet-400"></span> 1. Baseline Heuristic Rigidity
             </h4>
             <p class="text-slate-400">
-                The deterministic formula calculates exact threshold cutoffs (d ≤ 0, d ≤ 14). Under real-world wear noise and stochastic trip patterns, fixed boundaries lead to false-positive over-servicing or missed critical urgency@if(isset($metrics['rule_based'])) (Evaluated Accuracy: {{ round($metrics['rule_based']->accuracy * 100, 1) }}%)@endif.
+                The deterministic formula calculates exact threshold cutoffs (d ≤ 0, d ≤ 14). Under real-world wear noise and stochastic trip patterns, fixed boundaries lead to false-positive over-servicing or missed critical urgency{{ isset($metrics['rule_based']) ? ' (Evaluated Accuracy: ' . round($metrics['rule_based']->accuracy * 100, 1) . '%)' : '' }}.
             </p>
         </div>
 
@@ -444,7 +444,7 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 2. Random Forest Bagging
             </h4>
             <p class="text-slate-400">
-                {{ config('prediction.random_forest.n_estimators', 30) }} decision trees trained on bootstrap samples with feature subspacing (√p) effectively average out sensor variance and capture non-linear degradation interactions between terrain severity and engine daily km without circular leakage@if(isset($metrics['random_forest'])) (Evaluated Accuracy: {{ round($metrics['random_forest']->accuracy * 100, 1) }}%, F1-Macro: {{ round($metrics['random_forest']->f1_macro * 100, 1) }}%)@else (demonstrating empirical accuracy gains over single-tree baselines)@endif.
+                {{ config('prediction.random_forest.n_estimators', 30) }} decision trees trained on bootstrap samples with feature subspacing (√p) effectively average out sensor variance and capture non-linear degradation interactions between terrain severity and engine daily km without circular leakage ({{ isset($metrics['random_forest']) ? 'Evaluated Accuracy: ' . round($metrics['random_forest']->accuracy * 100, 1) . '%, F1-Macro: ' . round($metrics['random_forest']->f1_macro * 100, 1) . '%' : 'demonstrating empirical accuracy gains over single-tree baselines' }}).
             </p>
         </div>
 
@@ -1200,7 +1200,7 @@
                                 </div>
                             </div>
                             <div class="pt-2.5 mt-2.5 border-t border-rose-100/80 text-2xs text-rose-800 flex items-center justify-between">
-                                <span>L-BFGS Numerical Optimizer</span>
+                                <span>Gradient Descent Optimizer</span>
                                 <span class="font-mono font-bold">Standardized Linear Space</span>
                             </div>
                         </div>
@@ -1452,15 +1452,48 @@
             </div>
 
             {{-- Section 1: Executive KPI Cards --}}
+            @php
+                $topAlgoAcc = null;
+                $topAlgoLabel = 'No model metrics';
+                if (!empty($summaryModels)) {
+                    $topModelLabels = [
+                        'rule_based'          => 'Rule-Based Baseline',
+                        'decision_tree'       => 'Decision Tree (CART)',
+                        'random_forest'       => 'Random Forest (' . config('prediction.random_forest.n_estimators', 30) . ' Trees)',
+                        'svm'                 => 'Support Vector Machine (RBF)',
+                        'logistic_regression' => 'Logistic Regression (softmax, gradient descent)',
+                        'ensemble'            => 'Majority Vote (5-model consensus)',
+                    ];
+                    $maxAcc = -1.0;
+                    $topWinners = [];
+                    foreach ($summaryModels as $algoKey => $algoStats) {
+                        if (!isset($algoStats['accuracy'])) {
+                            continue;
+                        }
+                        $acc = (float) $algoStats['accuracy'];
+                        $algoLabel = $topModelLabels[$algoKey] ?? ucfirst(str_replace('_', ' ', $algoKey));
+                        if ($acc > $maxAcc + 1e-9) {
+                            $maxAcc = $acc;
+                            $topWinners = [$algoLabel];
+                        } elseif (abs($acc - $maxAcc) <= 1e-9) {
+                            $topWinners[] = $algoLabel;
+                        }
+                    }
+                    if ($maxAcc >= 0) {
+                        $topAlgoAcc = $maxAcc;
+                        $topAlgoLabel = implode(' / ', $topWinners);
+                    }
+                }
+            @endphp
             <div>
                 <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">1. Executive Summary & Benchmark Scorecards</h4>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-2xs">
                         <span class="text-2xs font-bold text-gray-400 uppercase block">Top Algorithm Accuracy</span>
                         <p class="text-xl font-extrabold text-emerald-600 font-mono mt-1">
-                            {{ !empty($summaryModels) ? number_format(max(array_column($summaryModels, 'accuracy')) * 100, 1) . '%' : '94.2%' }}
+                            {{ $topAlgoAcc !== null ? number_format($topAlgoAcc * 100, 1) . '%' : '—' }}
                         </p>
-                        <span class="text-2xs text-gray-500 mt-1 block">Decision Tree / Random Forest</span>
+                        <span class="text-2xs text-gray-500 mt-1 block">{{ $topAlgoLabel }}</span>
                     </div>
 
                     <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-2xs">
@@ -1519,7 +1552,7 @@
                                     @elseif($key === 'decision_tree') CART Recursive Binary Partitioning (Gini)
                                     @elseif($key === 'random_forest') {{ config('prediction.random_forest.n_estimators', 30) }}-Tree Bootstrap Bagging Ensemble
                                     @elseif($key === 'svm') RBF Kernel Hyperplane Separation + Softmax Margins
-                                    @elseif($key === 'logistic_regression') Multinomial L-BFGS Log-Odds + Softmax
+                                    @elseif($key === 'logistic_regression') Logistic Regression (softmax, gradient descent)
                                     @endif
                                 </td>
                                 <td class="px-3 py-2.5 text-center font-bold {{ isset($m['accuracy']) && $m['accuracy'] >= 0.9 ? 'text-emerald-600' : 'text-gray-900' }}">
@@ -1539,6 +1572,32 @@
                                 </td>
                             </tr>
                             @endforeach
+                            @php
+                                $ens = $summaryModels['ensemble'] ?? [];
+                            @endphp
+                            <tr class="hover:bg-indigo-50/40 bg-indigo-50/20">
+                                <td class="px-3 py-2.5 font-bold font-sans text-indigo-950">
+                                    Majority Vote (5-model consensus)
+                                </td>
+                                <td class="px-3 py-2.5 font-sans text-gray-500">
+                                    5-Model Consensus Voting (Confidence Tie-Break)
+                                </td>
+                                <td class="px-3 py-2.5 text-center font-bold {{ isset($ens['accuracy']) && $ens['accuracy'] >= 0.9 ? 'text-emerald-600' : 'text-gray-900' }}">
+                                    {{ isset($ens['accuracy']) ? number_format($ens['accuracy'] * 100, 1) . '%' : '—' }}
+                                </td>
+                                <td class="px-3 py-2.5 text-center text-gray-700">
+                                    {{ isset($ens['precision_macro']) ? number_format($ens['precision_macro'] * 100, 1) . '%' : '—' }}
+                                </td>
+                                <td class="px-3 py-2.5 text-center text-gray-700">
+                                    {{ isset($ens['recall_macro']) ? number_format($ens['recall_macro'] * 100, 1) . '%' : '—' }}
+                                </td>
+                                <td class="px-3 py-2.5 text-center font-semibold text-indigo-700">
+                                    {{ isset($ens['f1_macro']) ? number_format($ens['f1_macro'] * 100, 1) . '%' : '—' }}
+                                </td>
+                                <td class="px-3 py-2.5 text-center font-bold {{ isset($ens['high_urgency_recall']) && $ens['high_urgency_recall'] >= 0.9 ? 'text-emerald-600' : 'text-gray-700' }}">
+                                    {{ isset($ens['high_urgency_recall']) ? number_format($ens['high_urgency_recall'] * 100, 1) . '%' : '—' }}
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

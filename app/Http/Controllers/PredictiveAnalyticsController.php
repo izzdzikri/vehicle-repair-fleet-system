@@ -969,6 +969,8 @@ class PredictiveAnalyticsController extends Controller
 
         return response()->streamDownload(function () use ($experiment) {
             $fp = fopen('php://output', 'w');
+            $nEstimators = (int) ($experiment->hyperparams_json['rf_n_estimators'] ?? config('prediction.random_forest.n_estimators', 30))
+                ?: (int) config('prediction.random_forest.n_estimators', 30);
 
             // Metadata Comments
             fputcsv($fp, ['# =============================================================================='], ',', '"', "\\");
@@ -1012,7 +1014,7 @@ class PredictiveAnalyticsController extends Controller
                 // Model 3: Random Forest
                 'Random Forest Prediction',
                 'Random Forest Confidence (%)',
-                'Random Forest Vote Count (out of 100)',
+                "Random Forest Vote Count (out of {$nEstimators})",
                 'Random Forest Reason',
                 // Model 4: SVM (RBF)
                 'SVM Prediction',
@@ -1035,8 +1037,9 @@ class PredictiveAnalyticsController extends Controller
                 'Staff Inspection Notes',
             ], ',', '"', "\\");
 
-            $experiment->predictions()->with('verifier')->chunk(150, function ($preds) use ($fp) {
+            $experiment->predictions()->with('verifier')->chunk(150, function ($preds) use ($fp, $experiment) {
                 foreach ($preds as $p) {
+                    $p->setRelation('experiment', $experiment);
                     $ex = $p->getExplainability();
                     $feat = $ex['features'] ?? [];
                     $models = $ex['models'] ?? [];
@@ -1113,48 +1116,65 @@ class PredictiveAnalyticsController extends Controller
         $preds = $experiment->predictions();
         $summaryModels = $experiment->summary_json['models'] ?? [];
 
+        $nEstimators = config('prediction.random_forest.n_estimators', 30);
+
         $rows = [];
         $algoLabels = [
             'rule_based'          => 'Rule-Based Deterministic Baseline',
             'decision_tree'       => 'Decision Tree Classifier (CART)',
-            'random_forest'       => 'Random Forest Ensemble (100 Trees)',
+            'random_forest'       => "Random Forest Ensemble ({$nEstimators} Trees)",
             'svm'                 => 'Support Vector Machine (RBF Kernel)',
-            'logistic_regression' => 'Logistic Regression (lbfgs)',
+            'logistic_regression' => 'Logistic Regression (softmax, gradient descent)',
+            'ensemble'            => 'Majority Vote (5-model consensus)',
         ];
 
         foreach ($algoLabels as $key => $label) {
             $m = $metrics->get($key);
-            $confCol = match($key) {
+            $confCol = match ($key) {
                 'rule_based'          => 'rb_confidence',
                 'decision_tree'       => 'dt_confidence',
                 'random_forest'       => 'rf_confidence',
                 'svm'                 => 'svm_confidence',
                 'logistic_regression' => 'lr_confidence',
+                default               => null,
             };
-            $avgConf = (clone $preds)->whereNotNull($confCol)->avg($confCol);
 
-            $acc = $m ? round($m->accuracy * 100, 2) : '—';
-            $f1  = $m ? round($m->f1_macro * 100, 2) : '—';
-            $rec = $m ? round($m->high_urgency_recall * 100, 2) : '—';
-            
-            $cvVal = $summaryModels[$key]['cv_accuracy'] ?? ($m?->extra_meta_json['cv_accuracy'] ?? null);
-            $cv = ($cvVal !== null && $key !== 'rule_based') ? round($cvVal * 100, 2) : 'N/A';
-            $conf = $avgConf ? round($avgConf, 2) : '—';
+            if ($confCol !== null) {
+                $avgConf = (clone $preds)->whereNotNull($confCol)->avg($confCol);
+            } else {
+                $ensConfs = (clone $preds)->get(['reasoning_json'])
+                    ->map(fn ($r) => $r->reasoning_json['confidence'] ?? null)
+                    ->filter(fn ($v) => $v !== null);
+                $avgConf = $ensConfs->isNotEmpty() ? $ensConfs->avg() : null;
+            }
 
-            $rows[] = "{$label} & {$acc} & {$f1} & {$rec} & {$cv} & {$conf} \\\\";
+            $accVal      = $m?->accuracy ?? ($summaryModels[$key]['accuracy'] ?? null);
+            $precVal     = $m?->precision_macro ?? ($summaryModels[$key]['precision_macro'] ?? null);
+            $recMacroVal = $m?->recall_macro ?? ($summaryModels[$key]['recall_macro'] ?? null);
+            $f1Val       = $m?->f1_macro ?? ($summaryModels[$key]['f1_macro'] ?? null);
+            $recVal      = $m?->high_urgency_recall ?? ($summaryModels[$key]['high_urgency_recall'] ?? null);
+
+            $acc      = $accVal !== null ? round($accVal * 100, 2) : '—';
+            $prec     = $precVal !== null ? round($precVal * 100, 2) : '—';
+            $recMacro = $recMacroVal !== null ? round($recMacroVal * 100, 2) : '—';
+            $f1       = $f1Val !== null ? round($f1Val * 100, 2) : '—';
+            $rec      = $recVal !== null ? round($recVal * 100, 2) : '—';
+            $conf     = $avgConf !== null ? round((float) $avgConf, 2) : '—';
+
+            $rows[] = "{$label} & {$acc} & {$prec} & {$recMacro} & {$f1} & {$rec} & {$conf} \\\\";
         }
 
         $rowsString = implode("\n", $rows);
         $latexTable = <<<LATEX
-% Academic Table: 4-Model Predictive Maintenance Comparison
+% Academic Table: 5-Model Predictive Maintenance Comparison
 % Generated automatically by Teraju Setia R&D Researcher Panel
 \\begin{table}[htbp]
 \\centering
-\\caption{Comparative Performance of the 4 Predictive Maintenance Engines on Experiment #{$experiment->id} ({$experiment->dataset?->name})}
+\\caption{Comparative Performance of the 5 Predictive Maintenance Engines on Experiment #{$experiment->id} ({$experiment->dataset?->name})}
 \\label{tab:fleet_predictive_models_exp{$experiment->id}}
-\\begin{tabular}{lccccc}
+\\begin{tabular}{lcccccc}
 \\hline
-\\textbf{Algorithm} & \\textbf{Accuracy (\\%)} & \\textbf{Macro F1 (\\%)} & \\textbf{HIGH Recall (\\%)} & \\textbf{5-Fold CV (\\%)} & \\textbf{Mean Conf. (\\%)} \\\\
+\\textbf{Algorithm} & \\textbf{Accuracy (\\%)} & \\textbf{Macro Precision (\\%)} & \\textbf{Macro Recall (\\%)} & \\textbf{Macro F1 (\\%)} & \\textbf{HIGH Recall (\\%)} & \\textbf{Mean Conf. (\\%)} \\\\
 \\hline
 {$rowsString}
 \\hline

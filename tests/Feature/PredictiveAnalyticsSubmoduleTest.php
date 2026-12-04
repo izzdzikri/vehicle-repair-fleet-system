@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\MaintenanceAlert;
 use App\Models\MlDataset;
 use App\Models\MlExperiment;
+use App\Models\MlModelMetric;
 use App\Models\MlPredictionComparison;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -248,6 +249,12 @@ class PredictiveAnalyticsSubmoduleTest extends TestCase
 
         $response->assertStatus(200);
         $this->assertTrue(str_contains((string) $response->headers->get('content-disposition'), 'predictive_report_exp_'));
+        $csvContent = $response->streamedContent();
+        $nEstimators = config('prediction.random_forest.n_estimators', 30);
+        $this->assertStringContainsString("Random Forest Vote Count (out of {$nEstimators})", $csvContent);
+        $this->assertStringNotContainsString('out of 100', $csvContent);
+        $this->assertStringContainsString('28 / 30 Trees', $csvContent);
+        $this->assertStringNotContainsString('/ 100 Trees', $csvContent);
     }
 
     public function test_admin_can_push_ensemble_consensus_prediction_to_maintenance_alerts(): void
@@ -431,5 +438,110 @@ class PredictiveAnalyticsSubmoduleTest extends TestCase
         $this->assertEquals(120, $latestDataset->row_count);
         $this->assertEquals(0.15, $latestDataset->feature_mapping_json['noise']);
         $this->assertEquals('mountain', $latestDataset->feature_mapping_json['bias']);
+    }
+
+    public function test_researcher_panel_leaderboard_and_latex_export_include_ensemble_and_updated_labels(): void
+    {
+        $dataset = MlDataset::create([
+            'name'        => 'LaTeX & Leaderboard Dataset',
+            'source_type' => 'synthetic',
+            'file_path'   => 'ml_datasets/dummy.csv',
+            'row_count'   => 10,
+            'uploaded_by' => $this->admin->id,
+        ]);
+
+        $experiment = MlExperiment::create([
+            'dataset_id'   => $dataset->id,
+            'run_name'     => '5-Model Consensus Run',
+            'split_ratio'  => 0.80,
+            'status'       => 'completed',
+            'summary_json' => [
+                'models' => [
+                    'rule_based' => [
+                        'accuracy'            => 0.85,
+                        'precision_macro'     => 0.84,
+                        'recall_macro'        => 0.83,
+                        'f1_macro'            => 0.835,
+                        'high_urgency_recall' => 0.88,
+                    ],
+                    'logistic_regression' => [
+                        'accuracy'            => 0.91,
+                        'precision_macro'     => 0.90,
+                        'recall_macro'        => 0.89,
+                        'f1_macro'            => 0.895,
+                        'high_urgency_recall' => 0.92,
+                    ],
+                    'ensemble' => [
+                        'accuracy'            => 0.962,
+                        'precision_macro'     => 0.954,
+                        'recall_macro'        => 0.948,
+                        'f1_macro'            => 0.951,
+                        'high_urgency_recall' => 0.975,
+                    ],
+                ],
+            ],
+        ]);
+
+        foreach ($experiment->summary_json['models'] as $algo => $mData) {
+            MlModelMetric::create(array_merge($mData, [
+                'experiment_id' => $experiment->id,
+                'algorithm'     => $algo,
+            ]));
+        }
+
+        MlPredictionComparison::create([
+            'experiment_id'             => $experiment->id,
+            'vehicle_identifier'        => 'LATEX-001',
+            'service_type'              => 'Full Engine Service',
+            'ground_truth_label'        => 'HIGH',
+            'rb_prediction'             => 'HIGH',
+            'rb_confidence'             => 91.0,
+            'dt_prediction'             => 'HIGH',
+            'dt_confidence'             => 89.0,
+            'rf_prediction'             => 'HIGH',
+            'rf_confidence'             => 94.0,
+            'svm_prediction'            => 'HIGH',
+            'svm_confidence'            => 90.0,
+            'lr_prediction'             => 'HIGH',
+            'lr_confidence'             => 88.0,
+            'consensus_label'           => 'HIGH',
+            'agreement_rate'            => '5/5',
+            'reasoning_json'            => ['confidence' => 90.4],
+            'staff_verification_status' => 'pending',
+        ]);
+
+        $panelResponse = $this->actingAs($this->admin)
+            ->get(route('admin.researcher-panel', ['experiment_id' => $experiment->id]));
+
+        $panelResponse->assertStatus(200);
+        $panelResponse->assertSee('Majority Vote (5-model consensus)');
+        $panelResponse->assertSee('96.2%');
+        $panelResponse->assertSee('95.4%');
+        $panelResponse->assertSee('94.8%');
+        $panelResponse->assertSee('95.1%');
+        $panelResponse->assertSee('97.5%');
+        $panelResponse->assertSee('Logistic Regression (softmax, gradient descent)');
+        $panelResponse->assertDontSee('Logistic Regression (lbfgs)');
+        $panelResponse->assertDontSee('Multinomial L-BFGS');
+        $panelResponse->assertDontSee('Decision Tree / Random Forest');
+
+        $latexResponse = $this->actingAs($this->admin)
+            ->getJson(route('admin.researcher-panel.export-latex', $experiment));
+
+        $latexResponse->assertStatus(200);
+        $latex = $latexResponse->json('latex_table');
+        $nEstimators = config('prediction.random_forest.n_estimators', 30);
+
+        $this->assertStringContainsString('5-Model Predictive Maintenance Comparison', $latex);
+        $this->assertStringContainsString('5 Predictive Maintenance Engines', $latex);
+        $this->assertStringNotContainsString('4-Model', $latex);
+        $this->assertStringNotContainsString('5-Fold CV', $latex);
+        $this->assertStringNotContainsString('100 Trees', $latex);
+        $this->assertStringNotContainsString('Logistic Regression (lbfgs)', $latex);
+        $this->assertStringContainsString("Random Forest Ensemble ({$nEstimators} Trees)", $latex);
+        $this->assertStringContainsString('Logistic Regression (softmax, gradient descent)', $latex);
+        $this->assertStringContainsString('Macro Precision', $latex);
+        $this->assertStringContainsString('Macro Recall', $latex);
+        $this->assertStringContainsString('Majority Vote (5-model consensus) & 96.2 & 95.4 & 94.8 & 95.1 & 97.5 & 90.4', $latex);
     }
 }
