@@ -164,7 +164,7 @@ class ChatbotBookingTest extends TestCase
 
     public function test_customer_booking_returns_direct_customer_appointment_jumplink()
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $this->actingAs($ain);
 
         $this->postJson('/chatbot/reply', [

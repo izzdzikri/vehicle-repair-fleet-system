@@ -37,29 +37,50 @@ function chatbotComponent() {
 
         async init() {
             this.checkTeaserVisibility();
+            window.addEventListener('resize', () => {
+                if (window.innerWidth < 640) {
+                    this.showTeaser = false;
+                }
+            });
             this.fetchSchedule();
+        },
+
+        teaserWouldCoverForm() {
+            const controls = document.querySelectorAll(
+                'form input:not([type="hidden"]), form select, form textarea, form button[type="submit"]'
+            );
+            const teaserLeft = window.innerWidth - 330;
+            const teaserTop = window.innerHeight - 280;
+            for (const el of controls) {
+                if (this.$el && this.$el.contains(el)) continue;
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0) continue;
+                if (r.right > teaserLeft && r.bottom > teaserTop && r.left < window.innerWidth && r.top < window.innerHeight) {
+                    return true;
+                }
+            }
+            return false;
         },
 
         checkTeaserVisibility() {
             try {
+                if (window.innerWidth < 640) {
+                    this.showTeaser = false;
+                    return;
+                }
                 @if(request()->routeIs('login') || request()->is('login') || !auth()->check())
-                    // On login page / guest landing: persistent bubble so guests notice AI assistant immediately
-                    this.showTeaser = true;
+                    // Do not auto-open teaser on /login or guest pages so forms remain unobstructed
+                    this.showTeaser = false;
                     return;
                 @else
-                    // On internal authenticated dashboards: display once every 30 days
+                    // On internal authenticated dashboards: display once every 30 days (unless covering a form)
                     const lastShown = localStorage.getItem('teraju_chatbot_teaser_last_shown');
-                    if (!lastShown) {
-                        this.showTeaser = true;
-                        localStorage.setItem('teraju_chatbot_teaser_last_shown', Date.now().toString());
-                        return;
-                    }
-                    const time = parseInt(lastShown, 10);
                     const now = Date.now();
                     const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000; // 30 days
-                    if (now - time > thirtyDaysMs) {
+                    const shouldShow = !lastShown || (now - parseInt(lastShown, 10) > thirtyDaysMs);
+                    if (shouldShow && !this.teaserWouldCoverForm()) {
                         this.showTeaser = true;
-                        localStorage.setItem('teraju_chatbot_teaser_last_shown', Date.now().toString());
+                        localStorage.setItem('teraju_chatbot_teaser_last_shown', now.toString());
                     } else {
                         this.showTeaser = false;
                     }
@@ -295,7 +316,7 @@ function chatbotComponent() {
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-95"
-        class="absolute bottom-16 right-0 mb-1.5 p-3.5 bg-white rounded-2xl shadow-2xl border border-gray-200 text-xs text-gray-800 flex items-start gap-2.5 select-none"
+        class="absolute bottom-16 right-0 mb-1.5 p-3.5 bg-white rounded-2xl shadow-2xl border border-gray-200 text-xs text-gray-800 hidden sm:flex items-start gap-2.5 select-none"
         style="width: 290px; max-width: calc(100vw - 2rem); box-shadow: 0 14px 35px -5px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.04); display: none;">
 
         {{-- Pointer triangle pointing toward the circular toggle button below --}}

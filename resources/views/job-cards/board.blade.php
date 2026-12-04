@@ -45,7 +45,7 @@
     </div>
 </div>
 
-<div class="flex gap-4 overflow-x-auto pb-6" style="min-height: 72vh;">
+<div class="flex gap-4 overflow-x-auto pb-6 items-start" style="min-height: 72vh;">
     @foreach($stages as $stage)
     <div class="flex-shrink-0 w-80 flex flex-col">
         <div class="flex items-center justify-between mb-2.5 px-2">
@@ -98,7 +98,7 @@
                 <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
                     <span class="text-xs font-mono font-semibold text-gray-400">#{{ $job->id }}</span>
                     <a href="{{ $prefix }}/job-cards/{{ $job->id }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline">
-                        {{ $canEdit ? 'Manage Card &rarr;' : 'View Details &rarr;' }}
+                        {{ $canEdit ? 'Manage Card →' : 'View Details →' }}
                     </a>
                 </div>
             </div>

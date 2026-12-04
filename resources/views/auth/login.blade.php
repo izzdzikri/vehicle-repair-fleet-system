@@ -25,7 +25,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6"
+<body class="min-h-screen flex flex-col items-center justify-center p-4 pb-24 sm:p-6"
     style="background: linear-gradient(135deg, #09132b 0%, #112352 50%, #071129 100%);">
 
     {{-- Main Container --}}

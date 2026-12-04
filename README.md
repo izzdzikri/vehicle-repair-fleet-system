@@ -50,6 +50,26 @@ An enterprise-grade workshop and corporate fleet management system developed wit
 
 ---
 
+## 📸 Screenshots
+
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+### Workshop Kanban Board
+![Workshop Kanban Board](docs/screenshots/kanban-board.png)
+
+### Predictive Maintenance Alerts
+![Predictive Maintenance Alerts](docs/screenshots/predictive-alerts.png)
+
+### Customer Portal
+![Customer Portal](docs/screenshots/customer-portal.png)
+
+### Customer Portal (Mobile View — 390px)
+![Customer Portal Mobile View](docs/screenshots/mobile-customer-dashboard.png)
+*Mobile view (`390 × 844`) of the individual customer portal.*
+
+---
+
 ## 📋 System Requirements & Prerequisites
 
 - **PHP:** 8.2 or higher (tested on PHP 8.4.21)
@@ -139,7 +159,7 @@ All seeded user accounts share the default development password: `password`
 | **Coordinator** | `/coordinator/dashboard` | `aisyah@teraju.my` | Appointment booking intake, walk-in customer reception |
 | **Corporate PIC (Primary)** | `/client/dashboard` | `hafiz@mulialogistik.com.my` | Syarikat Logistik Mulia fleet monitoring & maintenance requests |
 | **Corporate PIC (Secondary)**| `/client/dashboard` | `fifi@mulialogistik.com.my` | Fleet dispatch operations & trip logs |
-| **Individual Customer** | `/customer/dashboard`| `ain@gmail.com` | Personal vehicle service tracking & appointment history |
+| **Individual Customer** | `/customer/dashboard`| `ain@example.com` | Personal vehicle service tracking & appointment history |
 
 ---
 

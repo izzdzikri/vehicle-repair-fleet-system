@@ -20,24 +20,40 @@ class PredictiveNotificationTest extends TestCase
     {
         parent::setUp();
 
-        // Ensure Ain's vehicle (VKK 3456) has a recent enough service history to trigger predictive alerts
+        // Ensure Ain's vehicle (VKK 3456) has a single service history record at 175 days ago (medium due soon window <= 14 days)
         $vehicle = Vehicle::where('plate_number', 'VKK 3456')->first();
         if ($vehicle) {
             $jobType = JobType::where('name', 'Oil & Filter Change')->first();
-            $last = ServiceHistory::where('vehicle_id', $vehicle->id)
+            ServiceHistory::where('vehicle_id', $vehicle->id)
+                ->whereHas('jobCard', fn ($q) => $q->where('job_type_id', $jobType->id))
+                ->delete();
+
+            ServiceHistory::create([
+                'vehicle_id'   => $vehicle->id,
+                'job_card_id'  => 38,
+                'service_date' => now()->subDays(175)->toDateString(),
+                'description'  => 'Oil & Filter Change',
+                'cost'         => 164.50,
+            ]);
+        }
+
+        // Ensure Mulia Logistik's vehicle (JQP 1122) has its latest service date at 115 days ago (medium due soon window <= 14 days)
+        $corpVehicle = Vehicle::where('plate_number', 'JQP 1122')->first();
+        if ($corpVehicle) {
+            $jobType = JobType::where('name', 'Oil & Filter Change')->first();
+            $last = ServiceHistory::where('vehicle_id', $corpVehicle->id)
                 ->whereHas('jobCard', fn ($q) => $q->where('job_type_id', $jobType->id))
                 ->orderByDesc('service_date')
                 ->first();
             if ($last) {
-                // Set to 172 days ago so projected due date is ~8 days from now (within medium due soon window of <= 14 days)
-                $last->update(['service_date' => now()->subDays(172)->toDateString()]);
+                $last->update(['service_date' => now()->subDays(115)->toDateString()]);
             }
         }
     }
 
     public function test_prediction_scan_dispatches_notification_to_individual_owner(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         Notification::where('user_id', $ain->id)->delete();
         MaintenanceAlert::where('source', 'predicted')->delete();
 
@@ -82,7 +98,7 @@ class PredictiveNotificationTest extends TestCase
 
     public function test_prediction_scan_does_not_duplicate_notifications_within_7_days(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $service = app(MaintenancePredictionService::class);
 
         // First run
@@ -102,7 +118,7 @@ class PredictiveNotificationTest extends TestCase
 
     public function test_escalation_to_high_urgency_dispatches_urgent_notification(): void
     {
-        $ain = User::where('email', 'ain@gmail.com')->first();
+        $ain = User::where('email', 'ain@example.com')->first();
         $vehicle = Vehicle::where('plate_number', 'VKK 3456')->first();
         $jobType = JobType::where('name', 'Oil & Filter Change')->first();
 
@@ -249,5 +265,33 @@ class PredictiveNotificationTest extends TestCase
             ->get("/admin/maintenance-alerts/predictive-analytics/datasets/{$dataset->id}");
 
         $response->assertStatus(403);
+    }
+
+    public function test_ml_model_metrics_can_store_logistic_regression(): void
+    {
+        $dataset = \App\Models\MlDataset::first();
+        $experiment = \App\Models\MlExperiment::create([
+            'dataset_id'  => $dataset->id,
+            'run_name'    => 'Test LR Metric Run',
+            'split_ratio' => 0.8,
+            'cv_folds'    => 5,
+            'status'      => 'completed',
+            'run_by'      => User::where('role', 'admin')->first()->id,
+        ]);
+
+        $metric = \App\Models\MlModelMetric::create([
+            'experiment_id'       => $experiment->id,
+            'algorithm'           => 'logistic_regression',
+            'accuracy'            => 0.9333,
+            'precision_macro'     => 0.6208,
+            'recall_macro'        => 0.6373,
+            'f1_macro'            => 0.6288,
+            'high_urgency_recall' => 0.9250,
+        ]);
+
+        $this->assertDatabaseHas('ml_model_metrics', [
+            'id'        => $metric->id,
+            'algorithm' => 'logistic_regression',
+        ]);
     }
 }

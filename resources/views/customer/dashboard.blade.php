@@ -113,13 +113,13 @@
 
     {{-- My Vehicles List --}}
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
-        <div class="flex justify-between items-center mb-5">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">My Vehicles</h2>
                 <p class="text-xs font-medium text-gray-500 mt-0.5">{{ $vehicles->count() }} car(s) linked to your account</p>
             </div>
             <a href="/customer/vehicles/create"
-                class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
+                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Vehicle
             </a>
         </div>
@@ -166,14 +166,14 @@
 
     {{-- Recent Appointments --}}
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
-        <div class="flex justify-between items-center mb-5">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">Recent Appointments</h2>
                 <p class="text-xs font-medium text-gray-500 mt-0.5">Your workshop bookings & status</p>
             </div>
             @if(auth()->user()->status === 'active')
             <a href="/customer/appointments/create"
-                class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
+                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Book Appointment
             </a>
             @endif

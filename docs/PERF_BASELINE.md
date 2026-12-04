@@ -47,7 +47,7 @@ Measurements were taken using `DB::listen` query profiling, `hrtime(true)` high-
 ## 2. Identified Primary Bottlenecks (Ranked by Cost)
 
 ### 🔴 Critical Bottleneck #1: Admin Dashboard Demand Forecasting Loop & Autorun
-- **Location:** [`AdminController.php:33-37, 73-77`](app/Http/Controllers/AdminController.php#L33), [`MaintenancePredictionService.php:737-780`](app/Services/MaintenancePredictionService.php#L737)
+- **Location:** [`AdminController.php:33-37, 73-77`](../app/Http/Controllers/AdminController.php#L33), [`MaintenancePredictionService.php:737-780`](../app/Services/MaintenancePredictionService.php#L737)
 - **Symptoms:** 165,198 database queries executed on a single page request. Over 43 seconds of query execution time.
 - **Root Cause:**
   - `getDemandForecast(60)` performs an unconstrained `Vehicle::with(['owner.company'])->get()`, loading all 5,000 vehicles into memory.
@@ -58,7 +58,7 @@ Measurements were taken using `DB::listen` query profiling, `hrtime(true)` high-
   - Defer `runAll()` background prediction runs to an asynchronous queue job (`dispatch()`) or scheduled console command rather than executing synchronously inside web request threads.
 
 ### 🟠 Bottleneck #2: Corporate Trip Logs View N+1 Usage Stats
-- **Location:** [`TripLogController.php:68-71`](app/Http/Controllers/TripLogController.php#L68)
+- **Location:** [`TripLogController.php:68-71`](../app/Http/Controllers/TripLogController.php#L68)
 - **Symptoms:** 658 database queries.
 - **Root Cause:**
   - `TripLogController@index` iterates over all vehicles in the company's fleet and calls `$predictionService->getUsageStats($v)` on each vehicle in a `foreach` loop. Each `getUsageStats` call queries `TripLog::where('vehicle_id', ...)`.
@@ -66,7 +66,7 @@ Measurements were taken using `DB::listen` query profiling, `hrtime(true)` high-
   - Batch calculate or eager load trip metrics, or compute usage stats only for the selected vehicle instead of calculating all 50+ fleet vehicles on every page load.
 
 ### 🟠 Bottleneck #3: Admin Reports & Corporate Fleet Statements N+1 Aggregates
-- **Location:** [`ReportController.php`](app/Http/Controllers/ReportController.php), [`ClientController.php:142-156`](app/Http/Controllers/ClientController.php#L142)
+- **Location:** [`ReportController.php`](../app/Http/Controllers/ReportController.php), [`ClientController.php:142-156`](../app/Http/Controllers/ClientController.php#L142)
 - **Symptoms:** 592 queries on `/admin/reports`, 150 queries on `/client/statement`.
 - **Root Cause:**
   - Client statement maps over `$vehicles` and filters loaded collections or runs individual vehicle queries in PHP.
@@ -74,7 +74,7 @@ Measurements were taken using `DB::listen` query profiling, `hrtime(true)` high-
   - Optimize with SQL `GROUP BY vehicle_id` aggregations.
 
 ### 🟡 Bottleneck #4: Job Card List and Detail N+1 Eager Loading
-- **Location:** [`JobCardController.php:15-60`](app/Http/Controllers/JobCardController.php#L15), [`views/job-cards/index.blade.php`](resources/views/job-cards/index.blade.php)
+- **Location:** [`JobCardController.php:15-60`](../app/Http/Controllers/JobCardController.php#L15), [`views/job-cards/index.blade.php`](../resources/views/job-cards/index.blade.php)
 - **Symptoms:** 272 queries on `/admin/job-cards`, 170 queries on `/admin/job-cards/{id}`.
 - **Root Cause:**
   - Missing eager loading of relations (e.g. `vehicle.owner`, `parts.sparePart`, `appointment`, `staff`).
