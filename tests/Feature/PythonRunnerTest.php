@@ -5,7 +5,11 @@ namespace Tests\Feature;
 use App\Models\MlDataset;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Process\Exceptions\ProcessTimedOutException;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
+use Symfony\Component\Process\Exception\ProcessTimedOutException as SymfonyTimeoutException;
+use Symfony\Component\Process\Process as SymfonyProcess;
 use Tests\TestCase;
 
 class PythonRunnerTest extends TestCase
@@ -52,15 +56,18 @@ class PythonRunnerTest extends TestCase
         $this->assertStringNotContainsString('Traceback', $content);
     }
 
-    public function test_nonzero_python_exit_hides_raw_stderr_and_paths_from_browser(): void
+    public function test_nonzero_python_exit_returns_distinct_message_logs_stderr_and_hides_paths(): void
     {
         [$admin, $dataset] = $this->createAdminAndDataset();
         config(['ml.python_bin' => '/custom/venv/bin/python3']);
+        Log::spy();
+
+        $rawStderr = "Traceback (most recent call last):\n  File \"/secret/storage/app/ml_engine/run_colab_cells.py\", line 12\nModuleNotFoundError: No module named 'sklearn'";
 
         Process::fake([
             '*' => Process::result(
                 output: '',
-                errorOutput: "Traceback (most recent call last):\n  File \"/secret/storage/app/ml_engine/run_colab_cells.py\", line 12\nModuleNotFoundError: No module named 'sklearn'",
+                errorOutput: $rawStderr,
                 exitCode: 1,
             ),
         ]);
@@ -75,7 +82,8 @@ class PythonRunnerTest extends TestCase
         $response->assertStatus(500);
         $response->assertJson([
             'status' => 'error',
-            'message' => 'Python not found. Set ML_PYTHON_BIN in .env',
+            'message' => 'The ML engine failed. Check the application log.',
+            'stderr' => 'The ML engine failed. Check the application log.',
         ]);
 
         $content = $response->getContent();
@@ -83,6 +91,100 @@ class PythonRunnerTest extends TestCase
         $this->assertStringNotContainsString('/secret/storage/app/ml_engine', $content);
         $this->assertStringNotContainsString('ModuleNotFoundError', $content);
         $this->assertStringNotContainsString('/custom/venv/bin/python3', $content);
+
+        Log::shouldHaveReceived('error')->once()->withArgs(function (string $msg, array $context) use ($rawStderr) {
+            return $msg === 'Python script failed'
+                && str_contains($context['stderr'] ?? '', $rawStderr)
+                && ($context['exit_code'] ?? null) === 1;
+        });
+    }
+
+    public function test_python_timeout_returns_timeout_message_and_logs_details(): void
+    {
+        [$admin, $dataset] = $this->createAdminAndDataset();
+        config(['ml.python_bin' => '/usr/bin/python3']);
+        Log::spy();
+
+        Process::fake(function () {
+            $symfonyProcess = new SymfonyProcess(['/usr/bin/python3']);
+            $symfonyTimeout = new SymfonyTimeoutException($symfonyProcess, SymfonyTimeoutException::TYPE_GENERAL);
+
+            throw new ProcessTimedOutException($symfonyTimeout, Process::result(exitCode: 124));
+        });
+
+        $response = $this->actingAs($admin)->postJson(route('admin.researcher-colab.run'), [
+            'dataset_id' => $dataset->id,
+            'action' => 'run_single_cell',
+            'cell_key' => 'cell_1',
+            'cells' => ['cell_1' => 'import time; time.sleep(999)'],
+        ]);
+
+        $response->assertStatus(500);
+        $response->assertJson([
+            'status' => 'error',
+            'message' => 'The ML engine timed out.',
+            'stderr' => 'The ML engine timed out.',
+        ]);
+
+        Log::shouldHaveReceived('error')->once()->withArgs(function (string $msg, array $context) {
+            return $msg === 'Python execution timed out'
+                && ($context['timeout_seconds'] ?? null) === 180;
+        });
+    }
+
+    public function test_failed_colab_experiment_logs_full_stderr_via_log_error(): void
+    {
+        [$admin, $dataset] = $this->createAdminAndDataset();
+        Log::spy();
+
+        $rawStderr = 'ValueError: bad column at /var/app/storage/app/ml_engine/run_experiment.py:99';
+
+        Process::fake([
+            '*' => Process::result(
+                output: '',
+                errorOutput: $rawStderr,
+                exitCode: 1,
+            ),
+        ]);
+
+        $response = $this->actingAs($admin)->postJson(route('admin.researcher-colab.commit'), [
+            'dataset_id' => $dataset->id,
+            'cells' => ['cell_1' => 'print(1)'],
+            'run_name' => 'Failed Logging Check',
+        ]);
+
+        $response->assertStatus(500);
+        $response->assertJson([
+            'status' => 'error',
+            'message' => 'The ML engine failed. Check the application log.',
+        ]);
+        $this->assertStringNotContainsString('/var/app/storage', $response->getContent());
+
+        Log::shouldHaveReceived('error')->once()->withArgs(function (string $msg, array $context) use ($rawStderr) {
+            return $msg === 'Python script failed'
+                && str_contains($context['stderr'] ?? '', $rawStderr);
+        });
+    }
+
+    public function test_simulator_reports_php_fallback_engine_when_python_fails(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        config(['ml.python_bin' => '/nonexistent/missing-python']);
+
+        $response = $this->actingAs($admin)->postJson(route('admin.researcher-simulator.run'), [
+            'days_since_service' => 180,
+            'km_since_service' => 12000,
+            'interval_km' => 10000,
+            'interval_months' => 6,
+            'daily_km' => 65,
+            'terrain_severity' => 1.5,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'status' => 'success',
+            'engine' => 'php_fallback',
+        ]);
     }
 
     public function test_colab_runner_succeeds_with_configured_tiny_fake_script(): void

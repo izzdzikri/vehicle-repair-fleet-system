@@ -1444,13 +1444,18 @@ BIBTEX;
         if ($run['ok']) {
             $result = json_decode($run['output'], true);
             if ($result && isset($result['status']) && $result['status'] === 'success') {
+                $result['engine'] = 'python';
+
                 return response()->json($result);
             }
         }
 
         // Seamless pure-PHP heuristic simulation engine fallback:
         // Ensures the simulator never errors out even if Python is not installed or spinning up
-        return response()->json($this->simulateInferenceInPhp($validated));
+        $fallback = $this->simulateInferenceInPhp($validated);
+        $fallback['engine'] = 'php_fallback';
+
+        return response()->json($fallback);
     }
 
     /**
@@ -1649,8 +1654,8 @@ BIBTEX;
 
             return response()->json([
                 'status'       => 'error',
-                'message'      => PythonRunner::ERROR_MESSAGE,
-                'stderr'       => PythonRunner::ERROR_MESSAGE,
+                'message'      => PythonRunner::ERROR_EXECUTION_FAILED,
+                'stderr'       => PythonRunner::ERROR_EXECUTION_FAILED,
                 'stdout'       => '',
                 'cell_results' => [],
             ], 500);
@@ -1715,10 +1720,10 @@ BIBTEX;
 
             $experiment->update([
                 'status'        => 'failed',
-                'error_message' => PythonRunner::ERROR_MESSAGE,
+                'error_message' => PythonRunner::ERROR_EXECUTION_FAILED,
             ]);
 
-            return response()->json(['status' => 'error', 'message' => PythonRunner::ERROR_MESSAGE], 500);
+            return response()->json(['status' => 'error', 'message' => PythonRunner::ERROR_EXECUTION_FAILED], 500);
         }
 
         DB::transaction(function () use ($experiment, $output) {

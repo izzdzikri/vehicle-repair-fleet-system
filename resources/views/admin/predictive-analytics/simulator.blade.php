@@ -356,6 +356,11 @@
 
                         <span class="text-xs md:text-sm font-bold px-3 py-1 rounded-full border bg-white shadow-2xs text-gray-700"
                               x-text="inferenceResult?.consensus?.status_text"></span>
+                        <span class="text-xs md:text-sm font-bold px-3 py-1 rounded-full border shadow-2xs"
+                              :class="inferenceResult?.engine === 'python'
+                                  ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+                                  : 'bg-amber-100 text-amber-900 border-amber-300'"
+                              x-text="inferenceResult?.engine === 'python' ? 'Python engine' : 'PHP fallback (approximation)'"></span>
                         <span class="text-xs md:text-sm font-mono text-gray-500 font-semibold"
                               x-text="'Kernel Runtime: ' + inferenceResult?.execution_time_ms + 'ms'"></span>
                     </div>
