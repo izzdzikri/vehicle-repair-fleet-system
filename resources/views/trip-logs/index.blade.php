@@ -192,7 +192,7 @@
     {{-- Secondary PIC Notice --}}
     <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 flex items-center gap-3">
         <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0"></i>
-        <p>You are logged in as a <strong>Secondary PIC (Viewer)</strong>. You have read-only access to fleet trip logs. Please contact your company's Primary PIC to record new journeys.</p>
+        <p>You are logged in as a <strong>Secondary (Viewer) PIC</strong>. You have read-only access to fleet trip logs. Please contact your company's Primary PIC to record new journeys.</p>
     </div>
     @endif
 

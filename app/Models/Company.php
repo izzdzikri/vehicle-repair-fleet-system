@@ -25,14 +25,15 @@ class Company extends Model
     }
 
     /**
-     * Count corporate PIC accounts belonging to this company.
+     * Count active corporate PIC accounts belonging to this company.
      *
      * @return array{primary: int, secondary: int, total: int}
      */
     public function countPicRoles(): array
     {
         $base = User::where('company_id', $this->id)
-            ->where('role', 'corporate');
+            ->where('role', 'corporate')
+            ->where('status', 'active');
 
         $primary = (clone $base)->where('pic_role', 'primary')->count();
         $secondary = (clone $base)->where('pic_role', 'secondary')->count();
@@ -60,7 +61,7 @@ class Company extends Model
             return $prefix.'already has 2 Primary PICs.';
         }
         if ($picRole === 'secondary' && $counts['secondary'] >= 10) {
-            return $prefix.'already has 10 Secondary PICs.';
+            return $prefix.'already has 10 Secondary (Viewer) PICs.';
         }
 
         return null;

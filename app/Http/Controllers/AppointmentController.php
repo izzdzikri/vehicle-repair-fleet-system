@@ -166,7 +166,7 @@ class AppointmentController extends Controller
 
         if ($user->isSecondaryPic()) {
             return redirect()->back()->with('error',
-                'Secondary PIC (Viewer) cannot make bookings. Contact your Primary PIC.');
+                'Secondary (Viewer) PIC cannot make bookings. Contact your Primary PIC.');
         }
         if ($user->status === 'inactive') {
             return redirect()->back()->with('error',

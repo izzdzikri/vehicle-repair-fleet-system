@@ -387,7 +387,7 @@ class ClientController extends Controller
 
         // Enforce PIC authorization policy: Primary PIC only
         if (! $user->isPrimaryPic()) {
-            abort(403, 'Unauthorized: Only a Primary PIC can execute batch fleet predictions. Secondary and Viewer PICs have read-only access.');
+            abort(403, 'Unauthorized: Only a Primary PIC can execute batch fleet predictions. Secondary (Viewer) PICs have read-only access.');
         }
 
         $companyId = $user->company_id;

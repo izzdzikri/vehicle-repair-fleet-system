@@ -88,7 +88,7 @@ class VehicleController extends Controller
     public function store(Request $request)
     {
         if (auth()->user()->role === 'corporate' && auth()->user()->isSecondaryPic()) {
-            return back()->with('error', 'Secondary PIC (Viewer) cannot add vehicles. Contact your Primary PIC.');
+            return back()->with('error', 'Secondary (Viewer) PIC cannot add vehicles. Contact your Primary PIC.');
         }
 
         $request->validate([
@@ -137,7 +137,7 @@ class VehicleController extends Controller
         abort_unless(auth()->user()->can('update', $vehicle), 403, 'You do not have permission to update this vehicle.');
 
         if (auth()->user()->role === 'corporate' && auth()->user()->isSecondaryPic()) {
-            return back()->with('error', 'Secondary PIC (Viewer) cannot edit vehicles. Contact your Primary PIC.');
+            return back()->with('error', 'Secondary (Viewer) PIC cannot edit vehicles. Contact your Primary PIC.');
         }
 
         $request->validate([
@@ -170,7 +170,7 @@ class VehicleController extends Controller
         abort_unless(auth()->user()->can('delete', $vehicle), 403, 'You do not have permission to delete this vehicle.');
 
         if (auth()->user()->role === 'corporate' && auth()->user()->isSecondaryPic()) {
-            return back()->with('error', 'Secondary PIC (Viewer) cannot delete vehicles. Contact your Primary PIC.');
+            return back()->with('error', 'Secondary (Viewer) PIC cannot delete vehicles. Contact your Primary PIC.');
         }
 
         if ($vehicle->jobCards()->where('current_stage', '!=', 'completed')->exists()) {

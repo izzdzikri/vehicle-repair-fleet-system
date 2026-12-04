@@ -205,17 +205,22 @@ class AdminController extends Controller
                 ->sort()
                 ->values();
 
-            $lockedCompanies = [];
-            foreach ($companyIds as $cid) {
-                $lockedCompanies[$cid] = Company::whereKey($cid)->lockForUpdate()->first();
-            }
+            // Lock all involved Company rows in ascending id order in one query
+            // to prevent AB-BA deadlocks when concurrent requests touch the same pair.
+            $lockedCompanies = $companyIds->isEmpty()
+                ? collect()
+                : Company::whereIn('id', $companyIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
 
             if ($lockedUser->role === 'corporate') {
                 $leavingCompany = $oldCompanyId !== null && $oldCompanyId !== $newCompanyId;
                 $deactivating = $request->status === 'inactive' && $lockedUser->status === 'active';
 
                 if (($deactivating || ($leavingCompany && $lockedUser->status === 'active')) && $oldCompanyId !== null) {
-                    $oldName = $lockedCompanies[$oldCompanyId]->name ?? 'this company';
+                    $oldName = $lockedCompanies->get($oldCompanyId)?->name ?? 'this company';
                     if ($lockedUser->isLastActivePicOfCompany()) {
                         return 'Cannot deactivate — this is the last active PIC for '.$oldName.'.';
                     }
@@ -224,11 +229,16 @@ class AdminController extends Controller
                     }
                 }
 
-                if ($newCompanyId !== null && $newCompanyId !== $oldCompanyId) {
-                    $targetCompany = $lockedCompanies[$newCompanyId] ?? null;
+                $enteringOrReactivating = $request->status === 'active'
+                    && $newCompanyId !== null
+                    && ($newCompanyId !== $oldCompanyId || $lockedUser->status !== 'active');
+
+                if ($enteringOrReactivating) {
+                    $targetCompany = $lockedCompanies->get($newCompanyId);
                     if ($targetCompany) {
                         $picRole = $lockedUser->pic_role ?? 'primary';
-                        if ($limitError = $targetCompany->picLimitViolation($picRole, 'Cannot assign company — ')) {
+                        $prefix = $newCompanyId !== $oldCompanyId ? 'Cannot assign company — ' : 'Cannot activate — ';
+                        if ($limitError = $targetCompany->picLimitViolation($picRole, $prefix)) {
                             return $limitError;
                         }
                     }
@@ -288,8 +298,9 @@ class AdminController extends Controller
         }
 
         $result = DB::transaction(function () use ($user) {
+            $lockedCompany = null;
             if ($user->role === 'corporate' && $user->company_id) {
-                Company::whereKey($user->company_id)->lockForUpdate()->first();
+                $lockedCompany = Company::whereKey($user->company_id)->lockForUpdate()->first();
             }
 
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
@@ -300,7 +311,14 @@ class AdminController extends Controller
                     return ['error' => 'Cannot deactivate — this is the last active PIC for '.($lockedUser->company->name ?? 'this company').'.'];
                 }
                 if ($lockedUser->isLastActivePrimaryPicOfCompany()) {
-                    return ['error' => 'Cannot deactivate — this is the last active Primary PIC for '.($lockedUser->company->name ?? 'this company').'. The company would be left with Viewer-only access. Add a new Primary PIC first.'];
+                    return ['error' => 'Cannot deactivate — this is the last active Primary PIC for '.($lockedUser->company->name ?? 'this company').'. The company would be left with Secondary (Viewer) access only. Add a new Primary PIC first.'];
+                }
+            }
+
+            if ($newStatus === 'active' && $lockedUser->role === 'corporate' && $lockedCompany) {
+                $picRole = $lockedUser->pic_role ?? 'primary';
+                if ($limitError = $lockedCompany->picLimitViolation($picRole, 'Cannot activate — ')) {
+                    return ['error' => $limitError];
                 }
             }
 

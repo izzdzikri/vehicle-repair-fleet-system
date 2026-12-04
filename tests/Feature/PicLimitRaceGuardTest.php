@@ -259,4 +259,98 @@ class PicLimitRaceGuardTest extends TestCase
         $response->assertSessionHas('error');
         $this->assertEquals($otherCompany->id, $movable->fresh()->company_id);
     }
+
+    public function test_deactivated_primary_frees_a_primary_slot(): void
+    {
+        $company = $this->makeCompany('FREEP');
+        $activePrimary = User::factory()->create([
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+            'status' => 'active',
+        ]);
+        User::factory()->create([
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+            'status' => 'inactive',
+        ]);
+
+        // Submission and approval must succeed because only 1 active Primary exists
+        $this->actingAs($activePrimary)->post(route('client.account-requests.store'), [
+            'type' => 'add_pic',
+            'pic_role' => 'primary',
+            'target_name' => 'Replacement Primary',
+            'target_email' => 'replacement.primary@example.com',
+        ])->assertSessionHas('success');
+
+        $req = AccountRequest::where('company_id', $company->id)->latest('id')->first();
+        $this->actingAs($this->admin)
+            ->patch(route('admin.account-requests.approve', $req))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'replacement.primary@example.com',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_reactivating_pic_into_full_company_is_refused(): void
+    {
+        $company = $this->makeCompany('REACTFULL');
+        User::factory()->count(2)->create([
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+            'status' => 'active',
+        ]);
+        $inactivePrimary = User::factory()->create([
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+            'status' => 'inactive',
+        ]);
+
+        // Refused via toggleStatus
+        $this->actingAs($this->admin)
+            ->patch(route('admin.users.toggle', $inactivePrimary))
+            ->assertSessionHas('error');
+        $this->assertEquals('inactive', $inactivePrimary->fresh()->status);
+
+        // Refused via updateUser
+        $this->actingAs($this->admin)
+            ->post(route('admin.users.update', $inactivePrimary), [
+                'name' => $inactivePrimary->name,
+                'email' => $inactivePrimary->email,
+                'status' => 'active',
+                'company_id' => $company->id,
+            ])
+            ->assertSessionHas('error');
+        $this->assertEquals('inactive', $inactivePrimary->fresh()->status);
+    }
+
+    public function test_reactivating_pic_when_slot_is_free_succeeds(): void
+    {
+        $company = $this->makeCompany('REACTFREE');
+        User::factory()->create([
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+            'status' => 'active',
+        ]);
+        $inactivePrimary = User::factory()->create([
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+            'status' => 'inactive',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->patch(route('admin.users.toggle', $inactivePrimary))
+            ->assertSessionHas('success');
+
+        $this->assertEquals('active', $inactivePrimary->fresh()->status);
+    }
 }

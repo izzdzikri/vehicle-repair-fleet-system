@@ -42,12 +42,13 @@
                     <h2 class="text-base font-bold text-gray-900">Persons In Charge</h2>
                     <p class="text-xs font-medium text-gray-500">Authorized corporate accounts</p>
                 </div>
+                @php $activePics = $pics->where('status', 'active'); @endphp
                 <div class="flex gap-1.5 text-xs flex-wrap">
                     <span class="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md font-bold">
-                        Primary: {{ $pics->where('pic_role','primary')->count() }}/2
+                        Primary: {{ $activePics->where('pic_role','primary')->count() }}/2
                     </span>
                     <span class="bg-gray-100 text-gray-700 border border-gray-200 px-2 py-0.5 rounded-md font-bold">
-                        Viewer: {{ $pics->where('pic_role','secondary')->count() }}/10
+                        Viewer: {{ $activePics->where('pic_role','secondary')->count() }}/10
                     </span>
                 </div>
             </div>
@@ -96,7 +97,7 @@
                     Full access to book appointments, manage fleet vehicles, and submit requests.
                 </p>
                 <p>
-                    <span class="font-bold text-gray-700">◎ Viewer / Secondary (Max 10):</span>
+                    <span class="font-bold text-gray-700">◎ Secondary (Viewer) (Max 10):</span>
                     Read-only monitoring access to fleet statistics, schedules, and alerts.
                 </p>
             </div>
@@ -134,11 +135,11 @@
             {{-- Add PIC Form --}}
             <div x-show="tab==='add'">
                 @php
-                    $primaryCount   = $pics->where('pic_role','primary')->count();
-                    $secondaryCount = $pics->where('pic_role','secondary')->count();
+                    $primaryCount   = $activePics->where('pic_role','primary')->count();
+                    $secondaryCount = $activePics->where('pic_role','secondary')->count();
                 @endphp
 
-                @if($pics->count() >= 12)
+                @if($activePics->count() >= 12)
                 <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-sm font-medium text-rose-700">
                     Maximum limit of 12 Persons In Charge reached. You must remove an existing member before adding a new one.
                 </div>
@@ -178,7 +179,7 @@
                             <option value="primary">★ Primary — Full access ({{ $primaryCount }}/2 assigned)</option>
                             @endif
                             @if($secondaryCount < 10)
-                            <option value="secondary">◎ Viewer — View only ({{ $secondaryCount }}/10 assigned)</option>
+                            <option value="secondary">◎ Secondary (Viewer) — View only ({{ $secondaryCount }}/10 assigned)</option>
                             @endif
                         </select>
                     </div>
@@ -267,7 +268,7 @@
         <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
             <h2 class="text-base font-bold text-gray-900 mb-2">Account Management</h2>
             <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600">
-                <p class="font-bold text-gray-900 mb-1">◎ Read-Only Access (Viewer PIC)</p>
+                <p class="font-bold text-gray-900 mb-1">◎ Read-Only Access (Secondary (Viewer) PIC)</p>
                 <p class="text-xs text-gray-500">Corporate account modifications and PIC requests can only be performed by a designated Primary PIC.</p>
                 @php $primary = $pics->where('pic_role','primary')->first(); @endphp
                 @if($primary)

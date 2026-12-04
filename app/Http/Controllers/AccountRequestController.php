@@ -32,10 +32,10 @@ class AccountRequestController extends Controller
     {
         $user = auth()->user();
 
-        // Secondary PIC cannot submit account management requests
+        // Secondary (Viewer) PIC cannot submit account management requests
         if ($user->pic_role === 'secondary') {
             return back()->with('error',
-                'Secondary PIC cannot submit account requests. Please contact your Primary PIC.');
+                'Secondary (Viewer) PIC cannot submit account requests. Please contact your Primary PIC.');
         }
 
         // Validation including pic_role. target_user_id is scoped to the
@@ -58,27 +58,18 @@ class AccountRequestController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
-        // Enforce PIC limits before submitting add_pic request
+        // Enforce active PIC limits before submitting add_pic request
         if ($request->type === 'add_pic') {
-            $companyId = $user->company_id;
+            $company = Company::find($user->company_id);
+            $counts = $company ? $company->countPicRoles() : ['primary' => 0, 'secondary' => 0, 'total' => 0];
 
-            $currentPrimary = User::where('company_id', $companyId)
-                ->where('role', 'corporate')
-                ->where('pic_role', 'primary')
-                ->count();
-            $currentSecondary = User::where('company_id', $companyId)
-                ->where('role', 'corporate')
-                ->where('pic_role', 'secondary')
-                ->count();
-            $total = $currentPrimary + $currentSecondary;
-
-            if ($total >= 12) {
+            if ($counts['total'] >= 12) {
                 return back()->with('error', 'Maximum 12 PICs reached for this company.');
             }
-            if ($request->pic_role === 'primary' && $currentPrimary >= 2) {
+            if ($request->pic_role === 'primary' && $counts['primary'] >= 2) {
                 return back()->with('error', 'Maximum 2 Primary PICs allowed per company.');
             }
-            if ($request->pic_role === 'secondary' && $currentSecondary >= 10) {
+            if ($request->pic_role === 'secondary' && $counts['secondary'] >= 10) {
                 return back()->with('error', 'Maximum 10 Secondary (Viewer) PICs allowed per company.');
             }
         }

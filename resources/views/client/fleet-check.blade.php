@@ -53,7 +53,7 @@
         <div class="text-xs">
             <span class="font-bold text-amber-900 block text-sm">Corporate Viewer Mode (Read-Only)</span>
             <p class="text-amber-700 mt-0.5 leading-relaxed">
-                As a <strong>{{ ucfirst(auth()->user()->pic_role ?? 'Viewer') }} PIC</strong>, you have read-only access to view fleet projections, active maintenance alerts, and inventory restock demand. Under multi-PIC corporate governance rules, only Primary PICs (maximum 2 per company) are authorized to execute batch algorithmic scans.
+                As a <strong>{{ auth()->user()->isSecondaryPic() ? 'Secondary (Viewer)' : ucfirst(auth()->user()->pic_role ?? 'Secondary (Viewer)') }} PIC</strong>, you have read-only access to view fleet projections, active maintenance alerts, and inventory restock demand. Under multi-PIC corporate governance rules, only Primary PICs (maximum 2 per company) are authorized to execute batch algorithmic scans.
             </p>
         </div>
     </div>
