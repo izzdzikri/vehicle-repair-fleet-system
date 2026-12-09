@@ -50,7 +50,7 @@
             </div>
 
             <a href="/admin/users" class="bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-                <i data-lucide="user-plus" class="w-4 h-4 text-gray-500"></i>
+                <i data-lucide="user-plus" class="w-4 h-4 text-gray-500" aria-hidden="true"></i>
                 <span>Manage Users & Roles</span>
             </a>
         </div>
@@ -62,7 +62,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Workshop Mechanics</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <i data-lucide="wrench" class="w-4 h-4"></i>
+                    <i data-lucide="wrench" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <div>
@@ -75,7 +75,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Service Coordinators</span>
                 <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
-                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                    <i data-lucide="clipboard-check" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <div>
@@ -88,7 +88,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Monthly Team Payroll</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <i data-lucide="wallet" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <div>
@@ -101,7 +101,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Annual Projection</span>
                 <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center">
-                    <i data-lucide="calendar" class="w-4 h-4"></i>
+                    <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <div>
@@ -136,7 +136,7 @@
                             </div>
 
                             <p class="text-xs font-bold text-blue-700 mt-0.5 flex items-center gap-1.5">
-                                <i data-lucide="badge-check" class="w-3.5 h-3.5 text-blue-600"></i>
+                                <i data-lucide="badge-check" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true"></i>
                                 <span>{{ $s->staff_role ?? 'Workshop Technician' }}</span>
                             </p>
 
@@ -221,13 +221,13 @@
                     <a href="/admin/job-cards?staff_id={{ $s->id }}"
                         class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1">
                         <span>View Job Cards</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     </a>
                     @else
                     <a href="/admin/users/{{ $s->id }}"
                         class="text-xs font-semibold text-gray-600 hover:text-gray-900 flex items-center gap-1">
                         <span>User Profile</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     </a>
                     @endif
                 </div>

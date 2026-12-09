@@ -5,7 +5,7 @@
 
 <div class="mb-5 p-4 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center gap-3 text-sm text-blue-800">
     <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0 text-blue-700">
-        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+        <i data-lucide="calendar-clock" class="w-4 h-4" aria-hidden="true"></i>
     </div>
     <div class="leading-relaxed">
         <strong class="font-bold">Earliest Deadline First (EDF) Dispatch:</strong> In-flight repair work orders sorted dynamically by nearest estimated completion time so urgent service commitments remain on schedule.
@@ -26,14 +26,14 @@
     <table class="w-full text-left">
         <thead>
             <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                <th class="px-5 py-3.5 w-12 text-center">Rank</th>
-                <th class="px-5 py-3.5">Vehicle</th>
-                <th class="px-5 py-3.5">Job Type</th>
-                <th class="px-5 py-3.5">Assigned Mechanic</th>
-                <th class="px-5 py-3.5">Current Stage</th>
-                <th class="px-5 py-3.5">Target Deadline</th>
-                <th class="px-5 py-3.5">Activity Health</th>
-                <th class="px-5 py-3.5 text-right">Action</th>
+                <th scope="col" class="px-5 py-3.5 w-12 text-center">Rank</th>
+                <th scope="col" class="px-5 py-3.5">Vehicle</th>
+                <th scope="col" class="px-5 py-3.5">Job Type</th>
+                <th scope="col" class="px-5 py-3.5">Assigned Mechanic</th>
+                <th scope="col" class="px-5 py-3.5">Current Stage</th>
+                <th scope="col" class="px-5 py-3.5">Target Deadline</th>
+                <th scope="col" class="px-5 py-3.5">Activity Health</th>
+                <th scope="col" class="px-5 py-3.5 text-right">Action</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -91,7 +91,7 @@
                 <td class="px-5 py-4">
                     @if($job->is_stale)
                     <span class="inline-flex items-center gap-1.5 text-xs bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-full font-bold">
-                        <i data-lucide="alarm-clock" class="w-3.5 h-3.5 text-rose-500 animate-pulse"></i> {{ $job->hours_since_update }}h inactive
+                        <i data-lucide="alarm-clock" class="w-3.5 h-3.5 text-rose-500 animate-pulse" aria-hidden="true"></i> {{ $job->hours_since_update }}h inactive
                     </span>
                     @else
                     <span class="text-xs font-medium text-gray-500">Updated {{ $job->hours_since_update }}h ago</span>

@@ -71,7 +71,7 @@
             <p class="text-[11px] text-gray-400 mt-0.5">Fleet alert backlog</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-600">
-            <i data-lucide="bell" class="w-5 h-5"></i>
+            <i data-lucide="bell" class="w-5 h-5" aria-hidden="true"></i>
         </div>
     </div>
 
@@ -82,7 +82,7 @@
             <p class="text-[11px] text-gray-400 mt-0.5">Awaiting staff review</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
-            <i data-lucide="inbox" class="w-5 h-5"></i>
+            <i data-lucide="inbox" class="w-5 h-5" aria-hidden="true"></i>
         </div>
     </div>
 
@@ -93,7 +93,7 @@
             <p class="text-[11px] text-gray-400 mt-0.5">Requires prompt action</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
-            <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+            <i data-lucide="alert-octagon" class="w-5 h-5" aria-hidden="true"></i>
         </div>
     </div>
 
@@ -104,7 +104,7 @@
             <p class="text-[11px] text-gray-400 mt-0.5">Multi-model consensus</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
-            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i>
         </div>
     </div>
 </div>
@@ -124,7 +124,7 @@
             @csrf
             <button type="submit"
                 class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Run Scanner
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" aria-hidden="true"></i> Run Scanner
             </button>
         </form>
     </div>
@@ -184,7 +184,7 @@
         <div class="md:col-span-2 pt-1">
             <button type="submit"
                 class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i> Create Alert
+                <i data-lucide="plus-circle" class="w-4 h-4" aria-hidden="true"></i> Create Alert
             </button>
         </div>
     </form>
@@ -330,7 +330,7 @@
             <button type="button" onclick="window.print()"
                 class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-gray-300 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-100 transition shadow-sm"
                 title="Print this sheet for mechanic/workshop field validation">
-                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-600"></i>
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-600" aria-hidden="true"></i>
                 <span>Print Validation Sheet</span>
             </button>
         </div>
@@ -389,7 +389,7 @@
         <button type="button" @click="filter='predicted'"
             :class="filter==='predicted' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500"></i>
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500" aria-hidden="true"></i>
             <span>Projected</span>
             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='predicted' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
@@ -399,7 +399,7 @@
         <button type="button" @click="filter='verified'"
             :class="filter==='verified' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
-            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500" aria-hidden="true"></i>
             <span>Verified</span>
             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='verified' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
@@ -416,7 +416,7 @@
             <thead class="bg-gray-50/90 border-b border-gray-200 text-gray-600 uppercase text-[10px] tracking-wider font-bold select-none">
                 <tr>
                     {{-- 1. Vehicle --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('vehicle')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('vehicle')">
                         <div class="flex items-center gap-1.5">
                             <span>Vehicle</span>
                             <span class="text-gray-400" :class="sortCol === 'vehicle' ? 'text-indigo-600 font-bold' : ''">
@@ -428,7 +428,7 @@
                     </th>
 
                     {{-- 2. Issue --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('issue')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('issue')">
                         <div class="flex items-center gap-1.5">
                             <span>Issue / Service</span>
                             <span class="text-gray-400" :class="sortCol === 'issue' ? 'text-indigo-600 font-bold' : ''">
@@ -440,7 +440,7 @@
                     </th>
 
                     {{-- 3. Urgency Badge --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('urgency')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('urgency')">
                         <div class="flex items-center gap-1.5">
                             <span>Urgency</span>
                             <span class="text-gray-400" :class="sortCol === 'urgency' ? 'text-indigo-600 font-bold' : ''">
@@ -452,7 +452,7 @@
                     </th>
 
                     {{-- 4. Confidence & Agreement --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('confidence')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('confidence')">
                         <div class="flex items-center gap-1.5">
                             <span>Confidence & Agreement</span>
                             <span class="text-gray-400" :class="sortCol === 'confidence' ? 'text-indigo-600 font-bold' : ''">
@@ -464,7 +464,7 @@
                     </th>
 
                     {{-- 5. Predicted Due Date --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('due_date')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('due_date')">
                         <div class="flex items-center gap-1.5">
                             <span>Predicted Due Date</span>
                             <span class="text-gray-400" :class="sortCol === 'due_date' ? 'text-indigo-600 font-bold' : ''">
@@ -476,7 +476,7 @@
                     </th>
 
                     {{-- 6. Verified Status --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('status')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('status')">
                         <div class="flex items-center gap-1.5">
                             <span>Verified Status</span>
                             <span class="text-gray-400" :class="sortCol === 'status' ? 'text-indigo-600 font-bold' : ''">
@@ -488,10 +488,10 @@
                     </th>
 
                     {{-- Expert Verification for Print Form --}}
-                    <th class="py-3 px-4 print:table-cell hidden">Mechanic Validation</th>
+                    <th scope="col" class="py-3 px-4 print:table-cell hidden">Mechanic Validation</th>
 
                     {{-- 7. Actions --}}
-                    <th class="py-3 px-4 text-right no-print">Action</th>
+                    <th scope="col" class="py-3 px-4 text-right no-print">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -614,7 +614,7 @@
                                 <a :href="item.book_url"
                                    class="inline-flex items-center gap-1 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg shadow-sm transition"
                                    title="Book appointment for this vehicle and service">
-                                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                     <span>Book Now</span>
                                 </a>
 
@@ -649,7 +649,7 @@
         {{-- Empty Table State --}}
         <template x-if="sortedAlerts.length === 0">
             <div class="py-12 text-center text-gray-400">
-                <i data-lucide="filter-x" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+                <i data-lucide="filter-x" class="w-8 h-8 mx-auto mb-2 opacity-40" aria-hidden="true"></i>
                 <p class="text-xs font-semibold text-gray-700">No maintenance alerts match the selected criteria.</p>
                 <button type="button" @click="filter = 'all'; search = ''" class="mt-2 text-xs text-indigo-600 font-bold hover:underline">
                     Reset Filter & Search
@@ -705,7 +705,7 @@
 
                         <template x-if="item.predicted_due_date">
                             <p class="text-xs text-indigo-700 mt-1.5 font-medium flex items-center gap-1">
-                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-500"></i>
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-500" aria-hidden="true"></i>
                                 <span x-text="'Predicted Target: ' + item.predicted_due_date"></span>
                             </p>
                         </template>
@@ -714,7 +714,7 @@
                     <div class="flex flex-col gap-2 items-end shrink-0">
                         <a :href="item.book_url"
                            class="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg shadow-sm transition">
-                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
                             <span>Book Now</span>
                         </a>
 
@@ -733,7 +733,7 @@
 
         <template x-if="sortedAlerts.length === 0">
             <div class="py-12 text-center text-gray-400">
-                <i data-lucide="bell-off" class="w-12 h-12 text-gray-200 mx-auto mb-3"></i>
+                <i data-lucide="bell-off" class="w-12 h-12 text-gray-200 mx-auto mb-3" aria-hidden="true"></i>
                 <p class="text-gray-400">No maintenance alerts match the selected criteria.</p>
             </div>
         </template>

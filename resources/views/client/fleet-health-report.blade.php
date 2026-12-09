@@ -31,19 +31,19 @@
         {{-- Bulk Fleet Check Link --}}
         <a href="{{ route('client.fleet-check') }}"
             class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition inline-flex items-center gap-1.5">
-            <i data-lucide="cpu" class="w-3.5 h-3.5 text-blue-600"></i> Run Bulk Fleet Check
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true"></i> Run Bulk Fleet Check
         </a>
 
         {{-- Export CSV --}}
         <a href="{{ route('client.fleet-health-report.csv') }}"
             class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition inline-flex items-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5 text-gray-600"></i> Download CSV
+            <i data-lucide="download" class="w-3.5 h-3.5 text-gray-600" aria-hidden="true"></i> Download CSV
         </a>
 
         {{-- Print Statement Button --}}
         <button type="button" onclick="window.print()"
             class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition inline-flex items-center gap-1.5">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Official Report
+            <i data-lucide="printer" class="w-3.5 h-3.5" aria-hidden="true"></i> Print Official Report
         </button>
     </div>
 </div>
@@ -165,7 +165,7 @@
 
         @if($topRiskAlerts->isEmpty())
         <div class="p-8 text-center bg-emerald-50/50 rounded-xl border border-emerald-200">
-            <i data-lucide="check-circle-2" class="w-10 h-10 text-emerald-600 mx-auto mb-2"></i>
+            <i data-lucide="check-circle-2" class="w-10 h-10 text-emerald-600 mx-auto mb-2" aria-hidden="true"></i>
             <h4 class="text-sm font-bold text-emerald-900">All Fleet Vehicles In Healthy Operating Condition</h4>
             <p class="text-xs text-emerald-700 mt-1 max-w-md mx-auto">
                 No high or medium urgency predictive warnings are currently flagged. All vehicles are within standard wear-and-tear thresholds.
@@ -176,13 +176,13 @@
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="bg-gray-100 text-gray-600 uppercase font-bold tracking-wider border-b border-gray-200">
-                        <th class="py-2.5 px-3">Vehicle</th>
-                        <th class="py-2.5 px-3">Identified Service</th>
-                        <th class="py-2.5 px-3 text-center">Urgency</th>
-                        <th class="py-2.5 px-3">Confidence & Consensus</th>
-                        <th class="py-2.5 px-3">Due Timeline</th>
-                        <th class="py-2.5 px-3">Verified Status</th>
-                        <th class="py-2.5 px-3">Recommended Action</th>
+                        <th scope="col" class="py-2.5 px-3">Vehicle</th>
+                        <th scope="col" class="py-2.5 px-3">Identified Service</th>
+                        <th scope="col" class="py-2.5 px-3 text-center">Urgency</th>
+                        <th scope="col" class="py-2.5 px-3">Confidence & Consensus</th>
+                        <th scope="col" class="py-2.5 px-3">Due Timeline</th>
+                        <th scope="col" class="py-2.5 px-3">Verified Status</th>
+                        <th scope="col" class="py-2.5 px-3">Recommended Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -261,7 +261,7 @@
     {{-- Section 3: Recommended Actions in Plain Wording --}}
     <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/80">
         <div class="flex items-center gap-2 mb-3">
-            <i data-lucide="clipboard-check" class="w-4 h-4 text-slate-700"></i>
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-slate-700" aria-hidden="true"></i>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">3. Operational Fleet Action Guidelines</h3>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
@@ -310,7 +310,7 @@
 
         {{-- Advisory Notification Callout --}}
         <div class="mb-4 p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 text-xs text-blue-900 flex items-start gap-2.5">
-            <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+            <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" aria-hidden="true"></i>
             <div>
                 <strong class="font-bold">Inventory Planning Guideline:</strong>
                 {{ $inventoryAdvisory['disclaimer'] }}
@@ -326,15 +326,15 @@
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="bg-gray-100 text-gray-600 uppercase font-bold tracking-wider border-b border-gray-200">
-                        <th class="py-2.5 px-3">Part Details</th>
-                        <th class="py-2.5 px-3">Category</th>
-                        <th class="py-2.5 px-3 text-center">Projected Qty</th>
-                        <th class="py-2.5 px-3 text-center">Current Stock</th>
-                        <th class="py-2.5 px-3 text-center">Min Stock</th>
-                        <th class="py-2.5 px-3 text-center">Shortfall</th>
-                        <th class="py-2.5 px-3 text-right">Unit Price</th>
-                        <th class="py-2.5 px-3 text-right">Est. Budget</th>
-                        <th class="py-2.5 px-3">Preferred Supplier</th>
+                        <th scope="col" class="py-2.5 px-3">Part Details</th>
+                        <th scope="col" class="py-2.5 px-3">Category</th>
+                        <th scope="col" class="py-2.5 px-3 text-center">Projected Qty</th>
+                        <th scope="col" class="py-2.5 px-3 text-center">Current Stock</th>
+                        <th scope="col" class="py-2.5 px-3 text-center">Min Stock</th>
+                        <th scope="col" class="py-2.5 px-3 text-center">Shortfall</th>
+                        <th scope="col" class="py-2.5 px-3 text-right">Unit Price</th>
+                        <th scope="col" class="py-2.5 px-3 text-right">Est. Budget</th>
+                        <th scope="col" class="py-2.5 px-3">Preferred Supplier</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">

@@ -6,45 +6,45 @@
 @include('partials.greeting')
 
 {{-- Stat Cards --}}
-<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-6">
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4 mb-6">
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2">
-            <i data-lucide="car" class="w-5 h-5"></i>
+            <i data-lucide="car" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Total Vehicles</p>
         <p class="text-3xl font-extrabold text-blue-600 tracking-tight">{{ $totalVehicles }}</p>
     </div>
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-2">
-            <i data-lucide="users" class="w-5 h-5"></i>
+            <i data-lucide="users" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Total Users</p>
         <p class="text-3xl font-extrabold text-purple-600 tracking-tight">{{ $totalUsers }}</p>
     </div>
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-yellow-50 text-yellow-600 flex items-center justify-center mx-auto mb-2">
-            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+            <i data-lucide="clipboard-list" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Pending Jobs</p>
         <p class="text-3xl font-extrabold text-yellow-600 tracking-tight">{{ $pendingJobs }}</p>
     </div>
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-2">
-            <i data-lucide="package" class="w-5 h-5"></i>
+            <i data-lucide="package" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Low Stock</p>
         <p class="text-3xl font-extrabold text-red-600 tracking-tight">{{ $lowStock }}</p>
     </div>
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2">
-            <i data-lucide="calendar" class="w-5 h-5"></i>
+            <i data-lucide="calendar" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Today's Apts</p>
         <p class="text-3xl font-extrabold text-emerald-600 tracking-tight">{{ $todayAppointments }}</p>
     </div>
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-2">
-            <i data-lucide="clock" class="w-5 h-5"></i>
+            <i data-lucide="clock" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Pending Apts</p>
         <p class="text-3xl font-extrabold text-amber-600 tracking-tight">{{ $pendingAppts }}</p>
@@ -54,7 +54,7 @@
     </div>
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg {{ $staleJobs > 0 ? 'bg-rose-50 text-rose-600' : 'bg-gray-50 text-gray-400' }} flex items-center justify-center mx-auto mb-2">
-            <i data-lucide="alarm-clock" class="w-5 h-5"></i>
+            <i data-lucide="alarm-clock" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Needs Update</p>
         <p class="text-3xl font-extrabold {{ $staleJobs > 0 ? 'text-rose-600' : 'text-gray-400' }} tracking-tight">{{ $staleJobs }}</p>
@@ -71,7 +71,7 @@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-gray-100">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 text-blue-600">
-                <i data-lucide="activity" class="w-5 h-5"></i>
+                <i data-lucide="activity" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -91,11 +91,11 @@
                 @csrf
                 <button type="submit"
                     class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Run Scanner
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5" aria-hidden="true"></i> Run Scanner
                 </button>
             </form>
             <a href="/admin/maintenance" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
-                View all alerts <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                View all alerts <i data-lucide="arrow-right" class="w-3 h-3" aria-hidden="true"></i>
             </a>
         </div>
     </div>
@@ -121,7 +121,7 @@
                 <p class="text-xs font-semibold text-gray-800 mt-0.5">
                     {{ $fleetHealthScore >= 80 ? 'Optimal' : ($fleetHealthScore >= 60 ? 'Moderate Attention' : 'High Risk') }}
                 </p>
-                <p class="text-[11px] text-gray-400 mt-1">
+                <p class="text-xs text-gray-600 mt-1">
                     {{ $totalVehicles - $vehiclesAtRisk }} of {{ $totalVehicles }} vehicles on track
                 </p>
             </div>
@@ -133,7 +133,7 @@
                 <span class="text-xs uppercase tracking-wider text-rose-700 font-bold flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-rose-500"></span> Overdue Services
                 </span>
-                <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-500"></i>
+                <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-500" aria-hidden="true"></i>
             </div>
             <p class="text-2xl font-black text-rose-700 mt-2">{{ $urgentAlerts }}</p>
             <p class="text-[11px] text-rose-600/80 mt-1">Immediate workshop intake needed</p>
@@ -143,9 +143,9 @@
         <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-4">
             <div class="flex items-center justify-between">
                 <span class="text-xs uppercase tracking-wider text-amber-700 font-bold flex items-center gap-1.5">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500"></i> Due in &le;14 Days
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500" aria-hidden="true"></i> Due in &le;14 Days
                 </span>
-                <i data-lucide="calendar" class="w-4 h-4 text-amber-500"></i>
+                <i data-lucide="calendar" class="w-4 h-4 text-amber-500" aria-hidden="true"></i>
             </div>
             <p class="text-2xl font-black text-amber-700 mt-2">{{ $mediumAlerts }}</p>
             <p class="text-[11px] text-amber-600/80 mt-1">Schedule within next two weeks</p>
@@ -155,9 +155,9 @@
         <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4">
             <div class="flex items-center justify-between">
                 <span class="text-xs uppercase tracking-wider text-emerald-700 font-bold flex items-center gap-1.5">
-                    <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-500"></i> Healthy Fleet
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-500" aria-hidden="true"></i> Healthy Fleet
                 </span>
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500" aria-hidden="true"></i>
             </div>
             <p class="text-2xl font-black text-emerald-700 mt-2">{{ max(0, $totalVehicles - $vehiclesAtRisk) }}</p>
             <p class="text-[11px] text-emerald-600/80 mt-1">Running within interval bounds</p>
@@ -209,7 +209,7 @@
 
                 <a href="/admin/predictions/proofread?filter=all"
                     class="bg-white hover:bg-slate-100 text-slate-900 px-4 py-3 rounded-xl text-xs font-bold shadow-lg transition flex items-center gap-2 whitespace-nowrap shrink-0">
-                    <i data-lucide="trending-down" class="w-4 h-4"></i>
+                    <i data-lucide="trending-down" class="w-4 h-4" aria-hidden="true"></i>
                     <span>Review Savings &amp; Draft PO</span>
                 </a>
             </div>
@@ -224,7 +224,7 @@
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse"></span>
                 <h3 class="font-bold text-xs sm:text-sm text-rose-950 uppercase tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
+                    <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600" aria-hidden="true"></i>
                     Top High-Urgency Fleet Alerts (Immediate Action Required)
                 </h3>
             </div>
@@ -238,12 +238,12 @@
             <table class="w-full text-left text-xs min-w-[720px]">
                 <thead class="bg-rose-50/50 border-b border-rose-200/80 text-rose-900 uppercase text-[10px] tracking-wider font-bold">
                     <tr>
-                        <th class="py-2.5 px-3.5">Vehicle</th>
-                        <th class="py-2.5 px-3.5">Predicted Service Issue</th>
-                        <th class="py-2.5 px-3.5">Target Due Date</th>
-                        <th class="py-2.5 px-3.5">Confidence & Agreement</th>
-                        <th class="py-2.5 px-3.5">Verification</th>
-                        <th class="py-2.5 px-3.5 text-right">Action</th>
+                        <th scope="col" class="py-2.5 px-3.5">Vehicle</th>
+                        <th scope="col" class="py-2.5 px-3.5">Predicted Service Issue</th>
+                        <th scope="col" class="py-2.5 px-3.5">Target Due Date</th>
+                        <th scope="col" class="py-2.5 px-3.5">Confidence & Agreement</th>
+                        <th scope="col" class="py-2.5 px-3.5">Verification</th>
+                        <th scope="col" class="py-2.5 px-3.5 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-rose-100/60">
@@ -285,7 +285,7 @@
                         <td class="py-3 px-3.5 whitespace-nowrap">
                             <div class="space-y-0.5">
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                    <i data-lucide="shield-check" class="w-3 h-3 text-emerald-600"></i>
+                                    <i data-lucide="shield-check" class="w-3 h-3 text-emerald-600" aria-hidden="true"></i>
                                     {{ $alert->plain_confidence }}
                                 </span>
                                 @if($alert->plain_agreement_rate)
@@ -298,11 +298,11 @@
                         <td class="py-3 px-3.5 whitespace-nowrap">
                             @if($alert->is_verified || $alert->ml_staff_verified === 'verified')
                             <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                                <i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-600"></i> Verified
+                                <i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-600" aria-hidden="true"></i> Verified
                             </span>
                             @elseif($alert->ml_staff_verified === 'rejected')
                             <span class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
-                                <i data-lucide="x-circle" class="w-3 h-3 text-rose-600"></i> Flagged
+                                <i data-lucide="x-circle" class="w-3 h-3 text-rose-600" aria-hidden="true"></i> Flagged
                             </span>
                             @else
                             <span class="inline-flex items-center gap-1 text-[10px] font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
@@ -314,7 +314,7 @@
                             <a href="/admin/appointments/walkin?plate_number={{ urlencode($alert->vehicle->plate_number ?? '') }}&service_type={{ urlencode($alert->alert_type) }}"
                                class="inline-flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow-sm transition">
                                 <span>Schedule</span>
-                                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                                <i data-lucide="arrow-right" class="w-3 h-3" aria-hidden="true"></i>
                             </a>
                         </td>
                     </tr>
@@ -330,7 +330,7 @@
     <div class="mt-4" x-data="{ viewMode: 'table' }">
         <div class="flex items-center justify-between mb-3">
             <p class="text-xs font-semibold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="list" class="w-4 h-4 text-gray-500"></i>
+                <i data-lucide="list" class="w-4 h-4 text-gray-500" aria-hidden="true"></i>
                 Actionable Fleet Projections (Glance View)
             </p>
             <div class="flex items-center gap-1 bg-gray-100 p-0.5 rounded-lg text-xs">
@@ -352,12 +352,12 @@
             <table class="w-full text-left text-xs min-w-[720px]">
                 <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase text-[10px] tracking-wider font-semibold">
                     <tr>
-                        <th class="py-3 px-4">Vehicle</th>
-                        <th class="py-3 px-4">Predicted Service</th>
-                        <th class="py-3 px-4">Target Due Date</th>
-                        <th class="py-3 px-4">Status & Countdown</th>
-                        <th class="py-3 px-4">Confidence / Urgency</th>
-                        <th class="py-3 px-4 text-right">Quick Action</th>
+                        <th scope="col" class="py-3 px-4">Vehicle</th>
+                        <th scope="col" class="py-3 px-4">Predicted Service</th>
+                        <th scope="col" class="py-3 px-4">Target Due Date</th>
+                        <th scope="col" class="py-3 px-4">Status & Countdown</th>
+                        <th scope="col" class="py-3 px-4">Confidence / Urgency</th>
+                        <th scope="col" class="py-3 px-4 text-right">Quick Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -397,7 +397,7 @@
                                 </span>
                                 @else
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                    <i data-lucide="clock" class="w-3 h-3 text-amber-500"></i> In ~{{ $daysDiff }}d
+                                    <i data-lucide="clock" class="w-3 h-3 text-amber-500" aria-hidden="true"></i> In ~{{ $daysDiff }}d
                                 </span>
                                 @endif
                             @else
@@ -423,7 +423,7 @@
                         <td class="py-3 px-4 text-right">
                             <a href="/admin/appointments?search={{ $alert->vehicle->plate_number ?? '' }}"
                                 class="inline-flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 text-white font-medium px-3 py-1.5 rounded-lg shadow-sm transition">
-                                Action <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                Action <i data-lucide="chevron-right" class="w-3 h-3" aria-hidden="true"></i>
                             </a>
                         </td>
                     </tr>
@@ -495,7 +495,7 @@
     </div>
     @else
     <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 text-center text-gray-600">
-        <i data-lucide="check-circle" class="w-8 h-8 text-emerald-500 mx-auto mb-2"></i>
+        <i data-lucide="check-circle" class="w-8 h-8 text-emerald-500 mx-auto mb-2" aria-hidden="true"></i>
         <p class="text-sm font-semibold text-gray-900">All Clear! No Pending Predictive Alerts</p>
         <p class="text-xs text-gray-500 mt-1">The system continuously evaluates trip logs and service gaps to project upcoming needs.</p>
     </div>
@@ -519,11 +519,11 @@
             <table class="w-full text-left">
                 <thead>
                     <tr class="text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100 bg-gray-50/60">
-                        <th class="py-2.5 px-3 rounded-l">ID</th>
-                        <th class="py-2.5 px-3">Vehicle Plate</th>
-                        <th class="py-2.5 px-3">Assigned Staff</th>
-                        <th class="py-2.5 px-3">Stage</th>
-                        <th class="py-2.5 px-3 text-right rounded-r">Action</th>
+                        <th scope="col" class="py-2.5 px-3 rounded-l">ID</th>
+                        <th scope="col" class="py-2.5 px-3">Vehicle Plate</th>
+                        <th scope="col" class="py-2.5 px-3">Assigned Staff</th>
+                        <th scope="col" class="py-2.5 px-3">Stage</th>
+                        <th scope="col" class="py-2.5 px-3 text-right rounded-r">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -613,37 +613,37 @@
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <a href="/admin/appointments/queue" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-blue-400 hover:shadow-sm hover:bg-blue-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition">
-                <i data-lucide="clock" class="w-5 h-5"></i>
+                <i data-lucide="clock" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-blue-700">Today's Queue</span>
         </a>
         <a href="/admin/job-cards/schedule" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-purple-400 hover:shadow-sm hover:bg-purple-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition">
-                <i data-lucide="list-ordered" class="w-5 h-5"></i>
+                <i data-lucide="list-ordered" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-purple-700">Job Schedule</span>
         </a>
         <a href="/admin/invoices" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-emerald-400 hover:shadow-sm hover:bg-emerald-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition">
-                <i data-lucide="receipt" class="w-5 h-5"></i>
+                <i data-lucide="receipt" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-emerald-700">Invoices</span>
         </a>
         <a href="/admin/purchase-orders" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-amber-400 hover:shadow-sm hover:bg-amber-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition">
-                <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                <i data-lucide="shopping-cart" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-amber-700">Purchase Orders</span>
         </a>
         <a href="/admin/suppliers" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-cyan-400 hover:shadow-sm hover:bg-cyan-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600 group-hover:bg-cyan-600 group-hover:text-white transition">
-                <i data-lucide="truck" class="w-5 h-5"></i>
+                <i data-lucide="truck" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-cyan-700">Suppliers</span>
         </a>
         <a href="/admin/staff-management/attendance" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-rose-400 hover:shadow-sm hover:bg-rose-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition">
-                <i data-lucide="user-cog" class="w-5 h-5"></i>
+                <i data-lucide="user-cog" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-rose-700">Staff Mgmt</span>
         </a>

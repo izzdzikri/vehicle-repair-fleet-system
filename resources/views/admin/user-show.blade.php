@@ -6,12 +6,12 @@
 
     <a href="/admin/users"
         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to User Directory
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to User Directory
     </a>
 
     @if(session('success'))
     <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-semibold flex items-center gap-2">
-        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
         <span>{{ session('success') }}</span>
     </div>
     @endif
@@ -46,7 +46,7 @@
                 </div>
                 @if($user->company)
                 <p class="text-xs font-semibold text-gray-600 mt-2 flex items-center gap-1.5">
-                    <i data-lucide="building" class="w-3.5 h-3.5 text-gray-400"></i>
+                    <i data-lucide="building" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                     <span>{{ $user->company->name }}</span>
                 </p>
                 @endif
@@ -137,7 +137,7 @@
             <div class="pt-3">
                 <button type="submit"
                     class="w-full bg-slate-900 text-white py-3 rounded-xl hover:bg-slate-800 text-xs font-bold uppercase tracking-wider shadow-sm transition flex items-center justify-center gap-2">
-                    <i data-lucide="check" class="w-4 h-4"></i> Save User Profile Changes
+                    <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Save User Profile Changes
                 </button>
             </div>
         </form>
@@ -177,7 +177,7 @@
             <div class="pt-2">
                 <button type="submit"
                     class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition inline-flex items-center gap-2">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i> Save Role & Permissions
+                    <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i> Save Role & Permissions
                 </button>
             </div>
         </form>
@@ -196,11 +196,11 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50/75 border-b border-gray-200">
                     <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        <th class="py-3 px-4">Plate No</th>
-                        <th class="py-3 px-4">Brand</th>
-                        <th class="py-3 px-4">Model</th>
-                        <th class="py-3 px-4">Year</th>
-                        <th class="py-3 px-4 text-right">Mileage</th>
+                        <th scope="col" class="py-3 px-4">Plate No</th>
+                        <th scope="col" class="py-3 px-4">Brand</th>
+                        <th scope="col" class="py-3 px-4">Model</th>
+                        <th scope="col" class="py-3 px-4">Year</th>
+                        <th scope="col" class="py-3 px-4 text-right">Mileage</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -239,11 +239,11 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50/75 border-b border-gray-200">
                     <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        <th class="py-3 px-4">Job ID</th>
-                        <th class="py-3 px-4">Vehicle</th>
-                        <th class="py-3 px-4">Service Required</th>
-                        <th class="py-3 px-4">Current Stage</th>
-                        <th class="py-3 px-4 text-right">Date</th>
+                        <th scope="col" class="py-3 px-4">Job ID</th>
+                        <th scope="col" class="py-3 px-4">Vehicle</th>
+                        <th scope="col" class="py-3 px-4">Service Required</th>
+                        <th scope="col" class="py-3 px-4">Current Stage</th>
+                        <th scope="col" class="py-3 px-4 text-right">Date</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">

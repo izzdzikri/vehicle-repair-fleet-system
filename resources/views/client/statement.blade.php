@@ -40,13 +40,13 @@
         {{-- Export PDF --}}
         <a href="{{ route('client.statement', ['month' => $month, 'format' => 'pdf']) }}"
             class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition inline-flex items-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5 text-gray-500"></i> Download PDF
+            <i data-lucide="download" class="w-3.5 h-3.5 text-gray-500" aria-hidden="true"></i> Download PDF
         </a>
 
         {{-- Print Statement Button (Uniform Primary CTA styling) --}}
         <button type="button" onclick="window.print()"
             class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition inline-flex items-center gap-1.5">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Statement
+            <i data-lucide="printer" class="w-3.5 h-3.5" aria-hidden="true"></i> Print Statement
         </button>
     </div>
 </div>
@@ -138,13 +138,13 @@
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="bg-gray-100/80 text-gray-600 uppercase font-bold tracking-wider border-b border-gray-200">
-                        <th class="py-2.5 px-3">Vehicle Plate</th>
-                        <th class="py-2.5 px-3">Make & Model</th>
-                        <th class="py-2.5 px-3">Current Odometer</th>
-                        <th class="py-2.5 px-3 text-center">Services Logged</th>
-                        <th class="py-2.5 px-3">Last Service Date</th>
-                        <th class="py-2.5 px-3 text-right">Total Incurred</th>
-                        <th class="py-2.5 px-3 text-right">% of Fleet Cost</th>
+                        <th scope="col" class="py-2.5 px-3">Vehicle Plate</th>
+                        <th scope="col" class="py-2.5 px-3">Make & Model</th>
+                        <th scope="col" class="py-2.5 px-3">Current Odometer</th>
+                        <th scope="col" class="py-2.5 px-3 text-center">Services Logged</th>
+                        <th scope="col" class="py-2.5 px-3">Last Service Date</th>
+                        <th scope="col" class="py-2.5 px-3 text-right">Total Incurred</th>
+                        <th scope="col" class="py-2.5 px-3 text-right">% of Fleet Cost</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -205,11 +205,11 @@
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="bg-gray-100/80 text-gray-600 uppercase font-bold tracking-wider border-b border-gray-200">
-                        <th class="py-2.5 px-3">Date</th>
-                        <th class="py-2.5 px-3">Vehicle</th>
-                        <th class="py-2.5 px-3">Service Description</th>
-                        <th class="py-2.5 px-3 text-center">Ref Job #</th>
-                        <th class="py-2.5 px-3 text-right">Cost (RM)</th>
+                        <th scope="col" class="py-2.5 px-3">Date</th>
+                        <th scope="col" class="py-2.5 px-3">Vehicle</th>
+                        <th scope="col" class="py-2.5 px-3">Service Description</th>
+                        <th scope="col" class="py-2.5 px-3 text-center">Ref Job #</th>
+                        <th scope="col" class="py-2.5 px-3 text-right">Cost (RM)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">

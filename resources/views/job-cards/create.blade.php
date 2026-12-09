@@ -5,13 +5,13 @@
 <div class="max-w-2xl mx-auto">
     <a href="/admin/appointments"
         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm mb-4 transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Appointments
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Appointments
     </a>
 
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-7">
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
             <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
-                <i data-lucide="wrench" class="w-5 h-5"></i>
+                <i data-lucide="wrench" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <div>
                 <h2 class="text-xl font-extrabold text-gray-900 tracking-tight">Create & Assign Job Card</h2>
@@ -22,7 +22,7 @@
         @if($appointments->isEmpty())
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 text-sm font-medium text-amber-900 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600"></i>
+                <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600" aria-hidden="true"></i>
                 <span>No confirmed appointments available for job card dispatch.</span>
             </div>
             <a href="/admin/appointments" class="text-xs font-bold text-amber-800 hover:underline">
@@ -250,7 +250,7 @@
             <div class="pt-3">
                 <button type="submit"
                     class="w-full bg-slate-900 text-white py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
-                    <i data-lucide="check-circle" class="w-4 h-4"></i> Dispatch & Create Job Card
+                    <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i> Dispatch & Create Job Card
                 </button>
             </div>
         </form>

@@ -45,12 +45,12 @@
             @if(auth()->user()->role === 'admin')
             <a href="/admin/purchase-orders"
                 class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-2">
-                <i data-lucide="shopping-cart" class="w-4 h-4 text-purple-600"></i> Purchase Orders
+                <i data-lucide="shopping-cart" class="w-4 h-4 text-purple-600" aria-hidden="true"></i> Purchase Orders
             </a>
             @endif
             <button @click="showAdd = true"
                 class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
-                <i data-lucide="plus" class="w-4 h-4"></i> Add New Part
+                <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add New Part
             </button>
         </div>
         @endif
@@ -59,7 +59,7 @@
     {{-- Search + Barcode Scan --}}
     <form method="GET" id="inventory-search-form" class="mb-5 flex gap-2 flex-wrap items-center">
         <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
             <input type="text" name="search" id="search-input" value="{{ $search }}"
                 placeholder="Search by name, part number, or brand..."
                 class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
@@ -70,7 +70,7 @@
         <button type="button" @click="openScanner('search')"
             class="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 shadow-sm transition"
             title="Scan barcode / QR code">
-            <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-600"></i>
+            <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
             <span>Scan Barcode</span>
         </button>
         @if($search)
@@ -84,13 +84,13 @@
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="px-5 py-3.5">Part Specification</th>
-                    <th class="px-5 py-3.5">Category</th>
-                    <th class="px-5 py-3.5">SKU / Part No.</th>
-                    <th class="px-5 py-3.5">Unit Price</th>
-                    <th class="px-5 py-3.5">Stock Level</th>
+                    <th scope="col" class="px-5 py-3.5">Part Specification</th>
+                    <th scope="col" class="px-5 py-3.5">Category</th>
+                    <th scope="col" class="px-5 py-3.5">SKU / Part No.</th>
+                    <th scope="col" class="px-5 py-3.5">Unit Price</th>
+                    <th scope="col" class="px-5 py-3.5">Stock Level</th>
                     @if(auth()->user()->hasPermission('inventory.manage'))
-                    <th class="px-5 py-3.5 text-right">Actions</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
                     @endif
                 </tr>
             </thead>
@@ -145,7 +145,7 @@
                                     min_stock:    '{{ $part->min_stock }}'
                                 })"
                                 class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400"></i>
+                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                                 <span>Edit</span>
                             </button>
                             <form method="POST" action="/inventory/spare-parts/{{ $part->id }}" class="inline"
@@ -153,7 +153,7 @@
                                 @csrf @method('DELETE')
                                 <button type="submit"
                                     class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i>
                                     <span>Delete</span>
                                 </button>
                             </form>
@@ -186,12 +186,12 @@
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="package-plus" class="w-4 h-4"></i>
+                        <i data-lucide="package-plus" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Add New Part</h3>
                 </div>
                 <button @click="showAdd = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <form method="POST" action="/inventory/spare-parts" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -218,7 +218,7 @@
                             required>
                         <button type="button" @click="openScanner('add-part')" title="Scan barcode for part number"
                             class="border border-gray-300 text-slate-700 px-3 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
-                            <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                            <i data-lucide="scan-barcode" class="w-4 h-4" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -277,12 +277,12 @@
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Edit Part</h3>
                 </div>
                 <button @click="showEdit = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -366,13 +366,13 @@
             <div class="flex items-center justify-between px-5 py-4 border-b">
                 <div>
                     <h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
-                        <i data-lucide="scan-barcode" class="w-5 h-5 text-blue-600"></i>
+                        <i data-lucide="scan-barcode" class="w-5 h-5 text-blue-600" aria-hidden="true"></i>
                         Barcode / QR Scanner
                     </h3>
                     <p class="text-xs text-gray-500 mt-0.5">Point your camera at a barcode or QR code</p>
                 </div>
                 <button @click="closeScanner()" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <div id="barcode-scanner-container" class="w-full bg-black" style="height: 280px;"></div>

@@ -28,19 +28,22 @@
     <div class="flex items-center gap-2">
         <a href="{{ $prefix }}/job-cards"
             class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
-            <i data-lucide="list" class="w-4 h-4 text-gray-500"></i> Table View
+            <i data-lucide="list" class="w-4 h-4 text-gray-500" aria-hidden="true"></i> Table View
         </a>
     </div>
 </div>
 
 <div class="mb-5 p-4 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center gap-3 text-sm text-blue-800">
     <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0 text-blue-700">
-        <i data-lucide="info" class="w-4 h-4"></i>
+        <i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i>
     </div>
     <div class="leading-relaxed">
         <strong class="font-bold">Interactive Kanban:</strong> Drag any job card across stage columns or use the stage selector on each card to update its status.
         @if($user->role === 'staff' && !$user->hasPermission('job_cards.manage_all'))
-        <span class="block text-xs text-blue-700 mt-0.5">Cards marked with 🔒 belong to fellow mechanics and are view-only.</span>
+        <span class="block text-xs text-blue-700 mt-0.5 flex items-center gap-1">
+            <i data-lucide="lock" class="w-3 h-3 shrink-0" aria-hidden="true"></i>
+            <span>Locked cards belong to fellow mechanics and are view-only.</span>
+        </span>
         @endif
     </div>
 </div>
@@ -75,10 +78,16 @@
                     </span>
                     <div class="flex items-center gap-1.5">
                         @if(!$canEdit)
-                        <span class="text-xs text-gray-400" title="Assigned to {{ $job->staff->name ?? 'another mechanic' }} — view only">🔒</span>
+                        <span class="inline-flex items-center text-xs text-gray-500" title="Assigned to {{ $job->staff->name ?? 'another mechanic' }} — view only">
+                            <i data-lucide="lock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span class="sr-only">View only</span>
+                        </span>
                         @endif
                         @if($job->is_stale && $stage !== 'completed')
-                        <span class="text-xs text-amber-500 font-bold" title="No update in {{ $job->hours_since_update }}h">⏰ Stale</span>
+                        <span class="inline-flex items-center gap-1 text-xs text-amber-600 font-bold" title="No update in {{ $job->hours_since_update }}h">
+                            <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>Stale</span>
+                        </span>
                         @endif
                     </div>
                 </div>
@@ -87,7 +96,7 @@
                 
                 <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs">
                     <span class="font-medium text-gray-600 flex items-center gap-1">
-                        <i data-lucide="user" class="w-3.5 h-3.5 text-gray-400"></i>
+                        <i data-lucide="user" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                         {{ $job->staff->name ?? 'Unassigned' }}
                     </span>
                     @if($job->estimated_completion)

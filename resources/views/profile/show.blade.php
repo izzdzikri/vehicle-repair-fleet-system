@@ -104,7 +104,7 @@
             <div class="pt-3">
                 <button type="submit"
                     class="w-full bg-slate-900 text-white py-3 rounded-xl hover:bg-slate-800 text-xs font-bold uppercase tracking-wider shadow-sm transition flex items-center justify-center gap-2">
-                    <i data-lucide="check" class="w-4 h-4"></i> Save Profile Changes
+                    <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Save Profile Changes
                 </button>
             </div>
         </form>
@@ -130,7 +130,7 @@
         @if(session('two_factor_recovery_codes'))
         <div class="mb-4 p-4 bg-amber-50/70 border border-amber-200 rounded-xl">
             <p class="text-xs font-bold text-amber-900 mb-1.5 flex items-center gap-1.5">
-                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600" aria-hidden="true"></i>
                 Save these emergency recovery codes now — they will not be shown again
             </p>
             <p class="text-xs text-amber-800 mb-3">
@@ -230,7 +230,7 @@
             <form method="POST" action="/profile/two-factor/enable" class="pt-2">
                 @csrf
                 <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition inline-flex items-center gap-2">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i> Enable Two-Factor Authentication
+                    <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i> Enable Two-Factor Authentication
                 </button>
             </form>
         @endif

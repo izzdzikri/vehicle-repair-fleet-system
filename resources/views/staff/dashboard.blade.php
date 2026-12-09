@@ -11,7 +11,7 @@
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">My Active Jobs</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                <i data-lucide="clipboard-list" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -24,7 +24,7 @@
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Today's Schedule</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <i data-lucide="calendar" class="w-4 h-4"></i>
+                <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -37,7 +37,7 @@
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">In Progress (Repairing)</span>
             <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                <i data-lucide="wrench" class="w-4 h-4"></i>
+                <i data-lucide="wrench" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -51,7 +51,7 @@
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-center items-center text-center">
         <a href="/staff/appointments/walkin"
             class="bg-slate-900 text-white px-4 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold flex items-center gap-2 transition shadow-sm">
-            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i>
             New Walk-in Intake
         </a>
         <p class="text-xs text-gray-500 mt-2">Fast check-in for arriving drivers</p>
@@ -113,7 +113,7 @@
 
             @if($job->is_stale)
             <div class="mb-2 inline-flex items-center gap-1.5 text-xs bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-full font-bold animate-pulse">
-                <i data-lucide="alarm-clock" class="w-3.5 h-3.5 text-rose-500"></i>
+                <i data-lucide="alarm-clock" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i>
                 No update in {{ $job->hours_since_update }}h — please update stage
             </div>
             @endif
@@ -216,31 +216,31 @@
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         <a href="/staff/appointments/queue" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition">
-                <i data-lucide="clock" class="w-5 h-5"></i>
+                <i data-lucide="clock" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-blue-700">Today's Queue</span>
         </a>
         <a href="/staff/job-cards/schedule" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 hover:border-purple-400 hover:bg-purple-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white flex items-center justify-center transition">
-                <i data-lucide="list-ordered" class="w-5 h-5"></i>
+                <i data-lucide="list-ordered" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-purple-700">Job Schedule</span>
         </a>
         <a href="/staff/invoices" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 hover:border-emerald-400 hover:bg-emerald-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition">
-                <i data-lucide="receipt" class="w-5 h-5"></i>
+                <i data-lucide="receipt" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-emerald-700">Invoices</span>
         </a>
         <a href="/staff/staff-management/attendance" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 hover:border-amber-400 hover:bg-amber-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center transition">
-                <i data-lucide="clock-4" class="w-5 h-5"></i>
+                <i data-lucide="clock-4" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-amber-700">My Attendance</span>
         </a>
         <a href="/staff/staff-management/leave" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 hover:border-rose-400 hover:bg-rose-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white flex items-center justify-center transition">
-                <i data-lucide="calendar-off" class="w-5 h-5"></i>
+                <i data-lucide="calendar-off" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-rose-700">Leave Requests</span>
         </a>

@@ -12,23 +12,23 @@
     @endphp
     <div class="flex justify-between items-center no-print flex-wrap gap-3">
         <a href="{{ $backPrefix }}/invoices" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Invoices
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Invoices
         </a>
         <div class="flex items-center gap-2">
             @if(in_array(auth()->user()->role, ['admin','staff']))
             <form method="POST" action="{{ $backPrefix }}/invoices/{{ $invoice->id }}/resend">
                 @csrf
                 <button type="submit" class="flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 transition shadow-sm">
-                    <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email Invoice
+                    <i data-lucide="mail" class="w-3.5 h-3.5" aria-hidden="true"></i> Email Invoice
                 </button>
             </form>
             @endif
             <a href="{{ $backPrefix }}/invoices/{{ $invoice->id }}/pdf"
                 class="flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition shadow-sm">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF
+                <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> Download PDF
             </a>
             <button onclick="window.print()" class="flex items-center gap-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl hover:bg-gray-50 transition shadow-sm">
-                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-500"></i> Print
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-500" aria-hidden="true"></i> Print
             </button>
         </div>
     </div>
@@ -86,10 +86,10 @@
             <table class="w-full text-left">
                 <thead>
                     <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                        <th class="py-3 px-3">Item / Service Description</th>
-                        <th class="py-3 px-3 text-right">Qty</th>
-                        <th class="py-3 px-3 text-right">Unit Price</th>
-                        <th class="py-3 px-3 text-right">Amount</th>
+                        <th scope="col" class="py-3 px-3">Item / Service Description</th>
+                        <th scope="col" class="py-3 px-3 text-right">Qty</th>
+                        <th scope="col" class="py-3 px-3 text-right">Unit Price</th>
+                        <th scope="col" class="py-3 px-3 text-right">Amount</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 text-sm">
@@ -206,7 +206,7 @@
             </div>
             <button type="submit"
                 class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-emerald-700 transition shadow-sm flex items-center gap-1.5">
-                <i data-lucide="check" class="w-3.5 h-3.5"></i> Record Payment
+                <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i> Record Payment
             </button>
         </form>
         @endif

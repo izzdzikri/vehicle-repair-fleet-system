@@ -36,7 +36,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Monthly Budget</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <i data-lucide="wallet" class="w-4 h-4"></i>
+                <i data-lucide="wallet" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -49,7 +49,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Disbursed ({{ $currentCarbon->format('M Y') }})</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <i data-lucide="check" class="w-4 h-4"></i>
+                <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -62,7 +62,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Pending Payout</span>
             <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-                <i data-lucide="clock" class="w-4 h-4"></i>
+                <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -75,7 +75,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Payout Progress</span>
             <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center">
-                <i data-lucide="percent" class="w-4 h-4"></i>
+                <i data-lucide="percent" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -198,7 +198,7 @@
         <div class="flex justify-end pt-2">
             <button type="submit"
                 class="bg-slate-900 text-white px-6 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
-                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
                 <span>Log Salary Disbursement & Issue Payslip</span>
             </button>
         </div>
@@ -228,13 +228,13 @@
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="px-5 py-3.5">Voucher #</th>
-                    <th class="px-5 py-3.5">Staff Recipient</th>
-                    <th class="px-5 py-3.5">Payroll Month</th>
-                    <th class="px-5 py-3.5">Breakdown (Base + Allow - Deduct)</th>
-                    <th class="px-5 py-3.5">Net Disbursed</th>
-                    <th class="px-5 py-3.5">Method & Date</th>
-                    <th class="px-5 py-3.5 text-right">Payslip</th>
+                    <th scope="col" class="px-5 py-3.5">Voucher #</th>
+                    <th scope="col" class="px-5 py-3.5">Staff Recipient</th>
+                    <th scope="col" class="px-5 py-3.5">Payroll Month</th>
+                    <th scope="col" class="px-5 py-3.5">Breakdown (Base + Allow - Deduct)</th>
+                    <th scope="col" class="px-5 py-3.5">Net Disbursed</th>
+                    <th scope="col" class="px-5 py-3.5">Method & Date</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Payslip</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -287,7 +287,7 @@
                     <td class="px-5 py-4 text-right">
                         <a href="/staff-management/salary/{{ $p->id }}/payslip"
                             class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">
-                            <i data-lucide="printer" class="w-3.5 h-3.5 text-blue-600"></i>
+                            <i data-lucide="printer" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true"></i>
                             <span>View Payslip</span>
                         </a>
                     </td>

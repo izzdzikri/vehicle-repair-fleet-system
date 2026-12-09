@@ -12,7 +12,7 @@
             <div>
                 <div class="flex items-center gap-2 mb-2 flex-wrap">
                     <span class="bg-indigo-500/10 text-indigo-800 text-xs md:text-sm font-bold uppercase tracking-wider px-3 py-1 rounded-lg border border-indigo-500/20 flex items-center gap-1.5">
-                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                         Interactive Simulator
                     </span>
                     <span class="text-sm text-gray-500 font-mono">What-If Inference Studio</span>
@@ -32,17 +32,17 @@
             <div class="flex items-center gap-2.5 flex-wrap shrink-0">
                 <a href="{{ route('admin.researcher-panel') }}"
                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
-                    <i data-lucide="microscope" class="w-4 h-4 text-gray-600"></i>
+                    <i data-lucide="microscope" class="w-4 h-4 text-gray-600" aria-hidden="true"></i>
                     <span>Researcher Panel</span>
                 </a>
                 <a href="{{ route('admin.researcher-colab') }}"
                    class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition shadow-sm">
-                    <i data-lucide="terminal" class="w-4 h-4 text-amber-400"></i>
+                    <i data-lucide="terminal" class="w-4 h-4 text-amber-400" aria-hidden="true"></i>
                     <span>ML Colab Lab</span>
                 </a>
                 <a href="{{ route('admin.predictive-analytics.index') }}"
                    class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
-                    <i data-lucide="cpu" class="w-4 h-4 text-indigo-600"></i>
+                    <i data-lucide="cpu" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                     <span>ML Training</span>
                 </a>
             </div>
@@ -57,26 +57,26 @@
         <div class="bg-gray-50/80 border-b border-gray-200 px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
             <div class="flex items-center gap-3 flex-wrap">
                 <span class="text-sm md:text-base font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i>
+                    <i data-lucide="database" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                     <span>Step 1: Pick & Choose Data:</span>
                 </span>
                 <div class="flex items-center bg-white p-1 rounded-xl border border-gray-200 text-sm font-semibold shadow-sm">
                     <button type="button" @click="dataPickerTab = 'vehicle'"
                             :class="dataPickerTab === 'vehicle' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                             class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2">
-                        <i data-lucide="car" class="w-4 h-4"></i>
+                        <i data-lucide="car" class="w-4 h-4" aria-hidden="true"></i>
                         <span>Fleet Vehicle</span>
                     </button>
                     <button type="button" @click="dataPickerTab = 'preset'"
                             :class="dataPickerTab === 'preset' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                             class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
                         <span>Benchmark Scenarios</span>
                     </button>
                     <button type="button" @click="dataPickerTab = 'custom'"
                             :class="dataPickerTab === 'custom' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                             class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2">
-                        <i data-lucide="sliders" class="w-4 h-4"></i>
+                        <i data-lucide="sliders" class="w-4 h-4" aria-hidden="true"></i>
                         <span>Custom What-If</span>
                     </button>
                 </div>
@@ -150,7 +150,7 @@
                 </div>
                 <button type="button" @click="resetToDefaultTelemetry()"
                         class="text-sm text-gray-600 hover:text-indigo-600 font-semibold flex items-center gap-1.5 transition cursor-pointer">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
                     <span>Reset Values</span>
                 </button>
             </div>
@@ -162,7 +162,7 @@
                 <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                            <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
+                            <i data-lucide="calendar" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                             <span>Days Since Service</span>
                         </label>
                         <span class="text-base font-mono font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-lg"
@@ -181,7 +181,7 @@
                 <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                            <i data-lucide="gauge" class="w-4 h-4 text-purple-600"></i>
+                            <i data-lucide="gauge" class="w-4 h-4 text-purple-600" aria-hidden="true"></i>
                             <span>KM Since Service</span>
                         </label>
                         <span class="text-base font-mono font-extrabold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg"
@@ -200,7 +200,7 @@
                 <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                            <i data-lucide="mountain" class="w-4 h-4 text-amber-600"></i>
+                            <i data-lucide="mountain" class="w-4 h-4 text-amber-600" aria-hidden="true"></i>
                             <span>Terrain Severity Factor</span>
                         </label>
                         <span class="text-base font-mono font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg"
@@ -220,7 +220,7 @@
                 <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
+                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
                             <span>Daily Usage Rate</span>
                         </label>
                         <span class="text-base font-mono font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg"
@@ -313,7 +313,7 @@
                 <div class="flex items-center gap-3 shrink-0">
                     <button type="button" @click="runInference()" :disabled="isLoading"
                             class="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 disabled:opacity-50 text-white font-extrabold px-7 py-3.5 rounded-xl text-base flex items-center gap-2.5 shadow-md transition cursor-pointer">
-                        <i data-lucide="zap" class="w-5 h-5 text-amber-300" x-show="!isLoading"></i>
+                        <i data-lucide="zap" class="w-5 h-5 text-amber-300" x-show="!isLoading" aria-hidden="true"></i>
                         <svg x-show="isLoading" class="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -398,7 +398,7 @@
         <div>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-base font-extrabold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+                    <i data-lucide="layers" class="w-5 h-5 text-indigo-600" aria-hidden="true"></i>
                     <span>Side-by-Side Model Predictions (N = 5):</span>
                 </h3>
                 <span class="text-sm text-gray-500 font-mono">Real-time classification outputs</span>
@@ -589,7 +589,7 @@
         <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-gray-100 flex-wrap gap-2">
                 <h4 class="text-base md:text-lg font-extrabold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600"></i>
+                    <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600" aria-hidden="true"></i>
                     <span>Explainable AI (XAI) Causal Factors & Decision Reasoning</span>
                 </h4>
                 <span class="text-xs md:text-sm text-indigo-700 font-bold bg-indigo-50 px-3 py-1 rounded-lg border border-indigo-200">
@@ -651,7 +651,7 @@
         <div class="px-6 py-4 bg-gray-50/80 border-b border-gray-200 flex items-center justify-between">
             <div>
                 <h3 class="font-extrabold text-base text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="history" class="w-5 h-5 text-indigo-600"></i>
+                    <i data-lucide="history" class="w-5 h-5 text-indigo-600" aria-hidden="true"></i>
                     <span>Recent Test Scenarios Log (<span x-text="sessionHistory.length"></span>)</span>
                 </h3>
                 <p class="text-sm text-gray-500 mt-0.5">Audit history of scenarios simulated during this session</p>
@@ -666,16 +666,16 @@
             <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 border-b border-gray-200 font-bold text-gray-700 uppercase tracking-wider text-xs md:text-sm">
                     <tr>
-                        <th class="px-4 py-3.5">Time</th>
-                        <th class="px-4 py-3.5">Scenario / Vehicle</th>
-                        <th class="px-4 py-3.5">Telemetry Inputs</th>
-                        <th class="px-4 py-3.5">1. Rule</th>
-                        <th class="px-4 py-3.5">2. Tree</th>
-                        <th class="px-4 py-3.5">3. Forest</th>
-                        <th class="px-4 py-3.5">4. SVM</th>
-                        <th class="px-4 py-3.5">5. LogReg</th>
-                        <th class="px-4 py-3.5">Consensus</th>
-                        <th class="px-4 py-3.5 text-right">Action</th>
+                        <th scope="col" class="px-4 py-3.5">Time</th>
+                        <th scope="col" class="px-4 py-3.5">Scenario / Vehicle</th>
+                        <th scope="col" class="px-4 py-3.5">Telemetry Inputs</th>
+                        <th scope="col" class="px-4 py-3.5">1. Rule</th>
+                        <th scope="col" class="px-4 py-3.5">2. Tree</th>
+                        <th scope="col" class="px-4 py-3.5">3. Forest</th>
+                        <th scope="col" class="px-4 py-3.5">4. SVM</th>
+                        <th scope="col" class="px-4 py-3.5">5. LogReg</th>
+                        <th scope="col" class="px-4 py-3.5">Consensus</th>
+                        <th scope="col" class="px-4 py-3.5 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 font-mono">

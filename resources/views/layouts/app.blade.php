@@ -454,7 +454,7 @@
                         <div x-show="open" x-transition
                             class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-lg border py-2 z-30"
                             style="display:none">
-                            <p class="px-4 py-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wide">Needs Attention</p>
+                            <p class="px-4 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Needs Attention</p>
                             @if(!empty($sidebarCounts['pending_appts']))
                             <a href="/admin/appointments?status=pending" class="flex justify-between items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
                                 <span>Pending appointments</span>
@@ -498,13 +498,13 @@
                             </a>
                             @endif
                             @if($totalAlerts === 0)
-                            <p class="px-4 py-3 text-sm text-gray-400">You're all caught up 🎉</p>
+                            <p class="px-4 py-3 text-sm text-gray-500">You're all caught up.</p>
                             @endif
 
                             @if($adminNotifications->isNotEmpty())
                             <div class="border-t border-gray-100 my-1 pt-1">
                                 <div class="flex justify-between items-center px-4 py-1.5">
-                                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Notifications</p>
+                                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Notifications</p>
                                     @if($adminUnreadNotifications > 0)
                                     <form method="POST" action="/notifications/read-all">
                                         @csrf
@@ -519,7 +519,7 @@
                                         <div class="min-w-0">
                                             <p class="text-xs font-medium text-gray-800 truncate">{{ $n->title }}</p>
                                             <p class="text-[11px] text-gray-500 mt-0.5 line-clamp-1">{{ $n->message }}</p>
-                                            <p class="text-[10px] text-gray-400 mt-0.5">{{ $n->created_at->diffForHumans() }}</p>
+                                            <p class="text-[10px] text-gray-500 mt-0.5">{{ $n->created_at->diffForHumans() }}</p>
                                         </div>
                                     </div>
                                 </a>
@@ -552,7 +552,7 @@
                             class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-lg border py-2 z-30"
                             style="display:none">
                             <div class="flex justify-between items-center px-4 py-1.5">
-                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Notifications</p>
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Notifications</p>
                                 @if($myUnreadCount > 0)
                                 <form method="POST" action="/notifications/read-all">
                                     @csrf
@@ -567,12 +567,12 @@
                                     <div class="min-w-0">
                                         <p class="text-sm font-medium text-gray-800 truncate">{{ $n->title }}</p>
                                         <p class="text-xs text-gray-500 mt-0.5 line-clamp-2">{{ $n->message }}</p>
-                                        <p class="text-[11px] text-gray-400 mt-1">{{ $n->created_at->diffForHumans() }}</p>
+                                        <p class="text-[11px] text-gray-500 mt-1">{{ $n->created_at->diffForHumans() }}</p>
                                     </div>
                                 </div>
                             </a>
                             @empty
-                            <p class="px-4 py-3 text-sm text-gray-400">No notifications yet.</p>
+                            <p class="px-4 py-3 text-sm text-gray-500">No notifications yet.</p>
                             @endforelse
                         </div>
                     </div>
@@ -597,7 +597,7 @@
                             style="display:none">
                             <div class="px-4 py-2 border-b">
                                 <p class="text-sm font-semibold text-gray-800 truncate">{{ auth()->user()->name }}</p>
-                                <p class="text-xs text-gray-400 truncate">{{ auth()->user()->email }}</p>
+                                <p class="text-xs text-gray-500 truncate">{{ auth()->user()->email }}</p>
                             </div>
                             <a href="/profile" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
                                 <i data-lucide="user" class="w-4 h-4 text-gray-400" aria-hidden="true"></i> My Profile

@@ -18,10 +18,10 @@
             <div>
                 <nav class="flex items-center gap-2 text-xs text-gray-500 mb-2">
                     <a href="{{ route('admin.predictive-analytics.index', ['tab' => 'data']) }}" class="hover:text-indigo-600 transition flex items-center gap-1">
-                        <i data-lucide="database" class="w-3.5 h-3.5 text-indigo-500"></i>
+                        <i data-lucide="database" class="w-3.5 h-3.5 text-indigo-500" aria-hidden="true"></i>
                         <span>ML Data Hub</span>
                     </a>
-                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-gray-400"></i>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                     <span class="text-gray-800 font-semibold truncate max-w-xs">{{ $dataset->name }}</span>
                 </nav>
                 <div class="flex items-center gap-3 flex-wrap">
@@ -51,19 +51,19 @@
             <div class="flex items-center gap-2.5 flex-wrap">
                 <a href="{{ route('admin.predictive-analytics.datasets.download', $dataset) }}"
                    class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-sm">
-                    <i data-lucide="download" class="w-4 h-4 text-gray-500"></i>
+                    <i data-lucide="download" class="w-4 h-4 text-gray-500" aria-hidden="true"></i>
                     <span>Export CSV</span>
                 </a>
 
                 <a href="{{ route('admin.predictive-analytics.index', ['tab' => 'train', 'dataset_id' => $dataset->id]) }}"
                    class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-sm">
-                    <i data-lucide="cpu" class="w-4 h-4 text-indigo-200"></i>
+                    <i data-lucide="cpu" class="w-4 h-4 text-indigo-200" aria-hidden="true"></i>
                     <span>Train Models with this Data →</span>
                 </a>
 
                 <a href="{{ route('admin.predictive-analytics.index', ['tab' => 'data']) }}"
                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-2.5 rounded-xl transition">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
@@ -76,7 +76,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Records</span>
                 <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="database" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </span>
             </div>
             <div class="text-2xl font-black text-gray-900">{{ number_format($stats['total_rows']) }}</div>
@@ -88,7 +88,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-rose-700 uppercase tracking-wider">High Urgency</span>
                 <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </span>
             </div>
             <div class="flex items-baseline gap-2">
@@ -105,7 +105,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">Medium Urgency</span>
                 <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </span>
             </div>
             <div class="flex items-baseline gap-2">
@@ -122,7 +122,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Low / Normal</span>
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </span>
             </div>
             <div class="flex items-baseline gap-2">
@@ -139,7 +139,7 @@
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Fleet Averages</span>
                 <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-                    <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="activity" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </span>
             </div>
             <div class="text-sm font-bold text-gray-900">
@@ -157,7 +157,7 @@
             <div class="flex items-center gap-2 flex-1 flex-wrap sm:flex-nowrap">
                 {{-- Search Box --}}
                 <div class="relative flex-1 min-w-[200px]">
-                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
                     <input type="text" name="search" value="{{ $search }}"
                            placeholder="Search plate, vehicle ID, service type..."
                            class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-300 outline-none">
@@ -229,7 +229,7 @@
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
             <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
-                <i data-lucide="table-properties" class="w-4 h-4 text-indigo-600"></i>
+                <i data-lucide="table-properties" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                 Dataset Records Table
             </h3>
             <span class="text-xs text-gray-500 font-medium">
@@ -239,7 +239,7 @@
 
         @if($paginated->isEmpty())
         <div class="py-16 text-center text-gray-400">
-            <i data-lucide="filter-x" class="w-10 h-10 mx-auto mb-2 opacity-30"></i>
+            <i data-lucide="filter-x" class="w-10 h-10 mx-auto mb-2 opacity-30" aria-hidden="true"></i>
             <p class="text-sm font-medium">No records match your search / filter criteria.</p>
             <a href="{{ route('admin.predictive-analytics.datasets.show', $dataset) }}"
                class="inline-block mt-3 text-xs text-indigo-600 font-bold hover:underline">
@@ -251,22 +251,22 @@
             <table class="w-full text-xs text-left border-collapse">
                 <thead class="bg-slate-900 text-white font-bold uppercase tracking-wider sticky top-0 z-10 shadow-sm">
                     <tr>
-                        <th class="px-3.5 py-3 text-center w-12">#</th>
-                        <th class="px-3 py-3">Vehicle ID</th>
-                        <th class="px-3 py-3">Plate No</th>
-                        <th class="px-3.5 py-3">Service Type</th>
-                        <th class="px-3 py-3 text-center">Urgency Target</th>
-                        <th class="px-3 py-3 text-right">Km Since Service</th>
-                        <th class="px-3 py-3 text-right">Days Since</th>
-                        <th class="px-3 py-3 text-right">Interval Km</th>
-                        <th class="px-3 py-3 text-right">Interval Mo.</th>
-                        <th class="px-3 py-3 text-right">Daily Km</th>
-                        <th class="px-3 py-3 text-right">Terrain Factor</th>
-                        <th class="px-3 py-3 text-right">Total Mileage</th>
-                        <th class="px-3 py-3 text-center">Vehicle Age</th>
-                        <th class="px-3 py-3 text-center">Fuel</th>
-                        <th class="px-3 py-3 text-center">Owner</th>
-                        <th class="px-3 py-3 text-center">Scan Date</th>
+                        <th scope="col" class="px-3.5 py-3 text-center w-12">#</th>
+                        <th scope="col" class="px-3 py-3">Vehicle ID</th>
+                        <th scope="col" class="px-3 py-3">Plate No</th>
+                        <th scope="col" class="px-3.5 py-3">Service Type</th>
+                        <th scope="col" class="px-3 py-3 text-center">Urgency Target</th>
+                        <th scope="col" class="px-3 py-3 text-right">Km Since Service</th>
+                        <th scope="col" class="px-3 py-3 text-right">Days Since</th>
+                        <th scope="col" class="px-3 py-3 text-right">Interval Km</th>
+                        <th scope="col" class="px-3 py-3 text-right">Interval Mo.</th>
+                        <th scope="col" class="px-3 py-3 text-right">Daily Km</th>
+                        <th scope="col" class="px-3 py-3 text-right">Terrain Factor</th>
+                        <th scope="col" class="px-3 py-3 text-right">Total Mileage</th>
+                        <th scope="col" class="px-3 py-3 text-center">Vehicle Age</th>
+                        <th scope="col" class="px-3 py-3 text-center">Fuel</th>
+                        <th scope="col" class="px-3 py-3 text-center">Owner</th>
+                        <th scope="col" class="px-3 py-3 text-center">Scan Date</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 font-mono">

@@ -12,22 +12,22 @@
         <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div class="flex items-start gap-4">
                 <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
-                    <i data-lucide="building-2" class="w-6 h-6"></i>
+                    <i data-lucide="building-2" class="w-6 h-6" aria-hidden="true"></i>
                 </div>
                 <div class="min-w-0">
                     <h2 class="text-lg font-bold text-gray-900 truncate">{{ $company->name ?? '—' }}</h2>
                     <p class="text-xs font-semibold text-gray-500 mt-0.5">Reg No: {{ $company->registration_no ?? '—' }}</p>
                     <p class="text-xs text-gray-600 mt-2 flex items-start gap-1.5">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5"></i>
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" aria-hidden="true"></i>
                         <span>{{ $company->address ?? 'No physical address specified' }}</span>
                     </p>
                     <div class="mt-3 pt-3 border-t border-gray-100 space-y-1">
                         <p class="text-xs text-gray-600 flex items-center gap-1.5">
-                            <i data-lucide="mail" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+                            <i data-lucide="mail" class="w-3.5 h-3.5 text-gray-400 shrink-0" aria-hidden="true"></i>
                             <span>{{ $company->contact_email ?? '—' }}</span>
                         </p>
                         <p class="text-xs text-gray-600 flex items-center gap-1.5">
-                            <i data-lucide="phone" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-gray-400 shrink-0" aria-hidden="true"></i>
                             <span class="font-mono">{{ $company->contact_phone ?? '—' }}</span>
                         </p>
                     </div>
@@ -240,7 +240,7 @@
             <div x-show="tab==='close'" style="display:none">
                 <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl mb-4">
                     <p class="text-sm font-bold text-rose-800 flex items-center gap-1.5">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> Account Closure Warning
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600" aria-hidden="true"></i> Account Closure Warning
                     </p>
                     <p class="text-xs text-rose-700 mt-1">
                         Submitting this request will deactivate access for all {{ $pics->count() }} corporate member(s) under {{ $company->name ?? 'your organization' }}.
@@ -295,7 +295,7 @@
 
             @if($requests->isEmpty())
             <div class="text-center py-8">
-                <i data-lucide="history" class="w-8 h-8 text-gray-300 mx-auto mb-2"></i>
+                <i data-lucide="history" class="w-8 h-8 text-gray-300 mx-auto mb-2" aria-hidden="true"></i>
                 <p class="text-sm font-medium text-gray-500">No account requests submitted yet.</p>
             </div>
             @else
@@ -360,7 +360,7 @@
                     @endif
                     @if($req->status === 'pending')
                     <p class="text-xs text-amber-700 font-bold mt-2 flex items-center gap-1">
-                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> Awaiting administrator approval
+                        <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i> Awaiting administrator approval
                     </p>
                     @endif
                     @if($req->status === 'approved' && $req->type === 'add_pic')

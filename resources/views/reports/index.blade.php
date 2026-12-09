@@ -8,7 +8,7 @@
     <div>
         <div class="flex items-center gap-2">
             <span class="inline-flex items-center justify-center p-1.5 bg-blue-50 text-blue-700 rounded-lg border border-blue-200">
-                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
             </span>
             <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">Workshop Intelligence & Analytics</h2>
         </div>
@@ -44,10 +44,12 @@
         <div class="relative" x-data="{ open: false }" @click.outside="open = false">
             <button @click="open = !open"
                     type="button"
+                    :aria-expanded="open.toString()"
+                    aria-haspopup="true"
                     class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
-                <i data-lucide="download" class="w-4 h-4"></i>
+                <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
                 <span>Export CSV</span>
-                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80" :class="{ 'rotate-180': open }"></i>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80" :class="{ 'rotate-180': open }" aria-hidden="true"></i>
             </button>
 
             <div x-show="open"
@@ -59,14 +61,14 @@
                  x-transition:leave-end="transform opacity-0 scale-95"
                  class="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 text-left"
                  style="display: none;">
-                <div class="px-3 py-1.5 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                <div class="px-3 py-1.5 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-500">
                     Workshop Data Exports (UTF-8 Excel)
                 </div>
 
                 <a href="{{ route('admin.reports.export', ['type' => 'summary', 'period' => $period]) }}"
                    class="flex items-start gap-3 px-4 py-2.5 hover:bg-gray-50 transition group">
                     <span class="p-2 rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-100 transition mt-0.5">
-                        <i data-lucide="file-bar-chart" class="w-4 h-4"></i>
+                        <i data-lucide="file-bar-chart" class="w-4 h-4" aria-hidden="true"></i>
                     </span>
                     <div>
                         <div class="text-xs font-bold text-gray-900">Executive Summary CSV</div>
@@ -77,7 +79,7 @@
                 <a href="{{ route('admin.reports.export', ['type' => 'invoices', 'period' => $period]) }}"
                    class="flex items-start gap-3 px-4 py-2.5 hover:bg-gray-50 transition group">
                     <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100 transition mt-0.5">
-                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                        <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
                     </span>
                     <div>
                         <div class="text-xs font-bold text-gray-900">Invoices & Financial Ledger CSV</div>
@@ -88,7 +90,7 @@
                 <a href="{{ route('admin.reports.export', ['type' => 'jobs', 'period' => $period]) }}"
                    class="flex items-start gap-3 px-4 py-2.5 hover:bg-gray-50 transition group">
                     <span class="p-2 rounded-lg bg-purple-50 text-purple-600 group-hover:bg-purple-100 transition mt-0.5">
-                        <i data-lucide="wrench" class="w-4 h-4"></i>
+                        <i data-lucide="wrench" class="w-4 h-4" aria-hidden="true"></i>
                     </span>
                     <div>
                         <div class="text-xs font-bold text-gray-900">Work Orders & Job Cards CSV</div>
@@ -99,7 +101,7 @@
                 <a href="{{ route('admin.reports.export', ['type' => 'inventory']) }}"
                    class="flex items-start gap-3 px-4 py-2.5 hover:bg-gray-50 transition group">
                     <span class="p-2 rounded-lg bg-amber-50 text-amber-600 group-hover:bg-amber-100 transition mt-0.5">
-                        <i data-lucide="package" class="w-4 h-4"></i>
+                        <i data-lucide="package" class="w-4 h-4" aria-hidden="true"></i>
                     </span>
                     <div>
                         <div class="text-xs font-bold text-gray-900">Spare Parts Inventory & Valuation CSV</div>
@@ -110,7 +112,7 @@
                 <a href="{{ route('admin.reports.export', ['type' => 'fleet', 'period' => $period]) }}"
                    class="flex items-start gap-3 px-4 py-2.5 hover:bg-gray-50 transition group">
                     <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 transition mt-0.5">
-                        <i data-lucide="truck" class="w-4 h-4"></i>
+                        <i data-lucide="truck" class="w-4 h-4" aria-hidden="true"></i>
                     </span>
                     <div>
                         <div class="text-xs font-bold text-gray-900">Fleet Maintenance History CSV</div>
@@ -128,7 +130,7 @@
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Gross Revenue</span>
-            <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="dollar-sign" class="w-4 h-4"></i></span>
+            <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="dollar-sign" class="w-4 h-4" aria-hidden="true"></i></span>
         </div>
         <div>
             <div class="text-2xl font-extrabold text-gray-900 tracking-tight">RM {{ number_format($totalRevenue, 2) }}</div>
@@ -142,7 +144,7 @@
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Collection Rate</span>
-            <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="check-check" class="w-4 h-4"></i></span>
+            <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="check-check" class="w-4 h-4" aria-hidden="true"></i></span>
         </div>
         <div>
             <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $collectionRate }}%</div>
@@ -157,7 +159,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Outstanding</span>
             <span class="p-1.5 {{ $totalOutstanding > 0 ? 'bg-amber-50 text-amber-600' : 'bg-gray-50 text-gray-400' }} rounded-lg">
-                <i data-lucide="clock" class="w-4 h-4"></i>
+                <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
             </span>
         </div>
         <div>
@@ -174,7 +176,7 @@
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Completed Jobs</span>
-            <span class="p-1.5 bg-purple-50 text-purple-600 rounded-lg"><i data-lucide="wrench" class="w-4 h-4"></i></span>
+            <span class="p-1.5 bg-purple-50 text-purple-600 rounded-lg"><i data-lucide="wrench" class="w-4 h-4" aria-hidden="true"></i></span>
         </div>
         <div>
             <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $completedJobs }}</div>
@@ -188,7 +190,7 @@
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Average Ticket</span>
-            <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="tag" class="w-4 h-4"></i></span>
+            <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="tag" class="w-4 h-4" aria-hidden="true"></i></span>
         </div>
         <div>
             <div class="text-2xl font-extrabold text-gray-900 tracking-tight">RM {{ number_format($avgJobValue, 2) }}</div>
@@ -200,7 +202,7 @@
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Avg Turnaround</span>
-            <span class="p-1.5 bg-cyan-50 text-cyan-600 rounded-lg"><i data-lucide="timer" class="w-4 h-4"></i></span>
+            <span class="p-1.5 bg-cyan-50 text-cyan-600 rounded-lg"><i data-lucide="timer" class="w-4 h-4" aria-hidden="true"></i></span>
         </div>
         <div>
             <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $avgTurnaroundHours }} hrs</div>
@@ -228,7 +230,7 @@
             </div>
         </div>
         <div class="relative h-64 w-full">
-            <canvas id="revenueChart"></canvas>
+            <canvas id="revenueChart" role="img" aria-label="Monthly revenue and work orders trend chart"></canvas>
         </div>
     </div>
 
@@ -275,7 +277,7 @@
                 </div>
             </div>
             @empty
-            <div class="text-center py-6 text-gray-400 text-xs">No completed category data in this period.</div>
+            <div class="text-center py-6 text-gray-500 text-xs">No completed category data in this period.</div>
             @endforelse
         </div>
 
@@ -300,19 +302,19 @@
             </span>
         </div>
         <div class="relative h-48 w-full mb-3">
-            <canvas id="stageChart"></canvas>
+            <canvas id="stageChart" role="img" aria-label="Live work orders by workflow stage chart"></canvas>
         </div>
         <div class="grid grid-cols-3 gap-2 pt-3 border-t border-gray-100 text-center">
             <div class="p-2 rounded-lg bg-gray-50">
-                <p class="text-[10px] font-bold uppercase text-gray-400">Intake / Diag</p>
+                <p class="text-[10px] font-bold uppercase text-gray-500">Intake / Diag</p>
                 <p class="text-sm font-extrabold text-blue-600">{{ ($stageCounts['received'] ?? 0) + ($stageCounts['diagnosing'] ?? 0) }}</p>
             </div>
             <div class="p-2 rounded-lg bg-gray-50">
-                <p class="text-[10px] font-bold uppercase text-gray-400">Under Repair</p>
+                <p class="text-[10px] font-bold uppercase text-gray-500">Under Repair</p>
                 <p class="text-sm font-extrabold text-purple-600">{{ ($stageCounts['waiting_parts'] ?? 0) + ($stageCounts['repairing'] ?? 0) }}</p>
             </div>
             <div class="p-2 rounded-lg bg-gray-50">
-                <p class="text-[10px] font-bold uppercase text-gray-400">QC / Delivered</p>
+                <p class="text-[10px] font-bold uppercase text-gray-500">QC / Delivered</p>
                 <p class="text-sm font-extrabold text-emerald-600">{{ ($stageCounts['quality_check'] ?? 0) + ($stageCounts['completed'] ?? 0) }}</p>
             </div>
         </div>
@@ -328,7 +330,7 @@
                 </div>
             </div>
             <div class="relative h-44 w-full mb-3">
-                <canvas id="walkinChart"></canvas>
+                <canvas id="walkinChart" role="img" aria-label="Walk-in versus pre-booked appointment intake split chart"></canvas>
             </div>
         </div>
 
@@ -380,7 +382,7 @@
                 </div>
                 @empty
                 <div class="py-8 text-center text-emerald-700 text-xs font-semibold">
-                    <i data-lucide="check-circle" class="w-6 h-6 mx-auto mb-1 text-emerald-500"></i>
+                    <i data-lucide="check-circle" class="w-6 h-6 mx-auto mb-1 text-emerald-500" aria-hidden="true"></i>
                     All parts are sufficiently stocked.
                 </div>
                 @endforelse
@@ -428,12 +430,12 @@
                     </div>
                     <div class="min-w-20">
                         <p class="font-extrabold text-emerald-700 text-sm">RM {{ number_format($tech->revenue_generated ?? 0, 2) }}</p>
-                        <p class="text-[10px] text-gray-400 uppercase">Revenue</p>
+                        <p class="text-[10px] text-gray-500 uppercase">Revenue</p>
                     </div>
                 </div>
             </div>
             @empty
-            <div class="py-6 text-center text-gray-400 text-xs">No technician records found.</div>
+            <div class="py-6 text-center text-gray-500 text-xs">No technician records found.</div>
             @endforelse
         </div>
     </div>
@@ -458,7 +460,7 @@
                     <p class="text-[11px] text-gray-500 flex items-center gap-2 mt-0.5">
                         <span>PIC: {{ $fleet->person_in_charge }}</span>
                         <span>&bull;</span>
-                        <span class="font-mono text-gray-400">{{ $fleet->phone }}</span>
+                        <span class="font-mono text-gray-500">{{ $fleet->phone }}</span>
                     </p>
                 </div>
 
@@ -469,12 +471,12 @@
                     </div>
                     <div class="min-w-24">
                         <p class="font-extrabold text-indigo-900 text-sm">RM {{ number_format($fleet->total_spend, 2) }}</p>
-                        <p class="text-[10px] text-gray-400 uppercase">Total Spend</p>
+                        <p class="text-[10px] text-gray-500 uppercase">Total Spend</p>
                     </div>
                 </div>
             </div>
             @empty
-            <div class="py-6 text-center text-gray-400 text-xs">No fleet accounts registered.</div>
+            <div class="py-6 text-center text-gray-500 text-xs">No fleet accounts registered.</div>
             @endforelse
         </div>
     </div>
@@ -489,7 +491,7 @@
         </div>
         <a href="{{ route('admin.reports.export', ['type' => 'jobs', 'period' => $period]) }}"
            class="text-xs font-semibold text-blue-600 hover:text-blue-800 transition flex items-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Full Jobs Ledger
+            <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> Export Full Jobs Ledger
         </a>
     </div>
 
@@ -497,14 +499,14 @@
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="py-3 px-3">Job ID</th>
-                    <th class="py-3 px-3">Vehicle Plate</th>
-                    <th class="py-3 px-3">Client / Owner</th>
-                    <th class="py-3 px-3">Service Type</th>
-                    <th class="py-3 px-3">Lead Mechanic</th>
-                    <th class="py-3 px-3">Total Amount</th>
-                    <th class="py-3 px-3">Payment</th>
-                    <th class="py-3 px-3 text-right">Completed On</th>
+                    <th scope="col" class="py-3 px-3">Job ID</th>
+                    <th scope="col" class="py-3 px-3">Vehicle Plate</th>
+                    <th scope="col" class="py-3 px-3">Client / Owner</th>
+                    <th scope="col" class="py-3 px-3">Service Type</th>
+                    <th scope="col" class="py-3 px-3">Lead Mechanic</th>
+                    <th scope="col" class="py-3 px-3">Total Amount</th>
+                    <th scope="col" class="py-3 px-3">Payment</th>
+                    <th scope="col" class="py-3 px-3 text-right">Completed On</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -523,11 +525,11 @@
                     </td>
                     <td class="py-3 px-3">
                         <p class="font-semibold text-xs text-gray-900">{{ $job->vehicle?->owner?->company?->name ?? $job->vehicle?->owner?->name ?? 'Walk-in' }}</p>
-                        <p class="text-[10px] text-gray-400">{{ $job->vehicle?->isFleet() ? 'Corporate Fleet' : 'Retail Customer' }}</p>
+                        <p class="text-[10px] text-gray-500">{{ $job->vehicle?->isFleet() ? 'Corporate Fleet' : 'Retail Customer' }}</p>
                     </td>
                     <td class="py-3 px-3">
                         <span class="font-semibold text-xs text-gray-800">{{ $job->jobType->name ?? '—' }}</span>
-                        <span class="block text-[10px] text-gray-400">{{ $job->jobType->category ?? '' }}</span>
+                        <span class="block text-[10px] text-gray-500">{{ $job->jobType->category ?? '' }}</span>
                     </td>
                     <td class="py-3 px-3 text-xs text-gray-700 font-medium">{{ $job->staff->name ?? '—' }}</td>
                     <td class="py-3 px-3 font-bold text-gray-900 text-xs">
@@ -543,7 +545,7 @@
                                 {{ $job->invoice->status }}
                             </span>
                         @else
-                            <span class="text-gray-400 text-[10px]">No invoice</span>
+                            <span class="text-gray-500 text-[10px]">No invoice</span>
                         @endif
                     </td>
                     <td class="py-3 px-3 text-right text-xs font-medium text-gray-500">
@@ -551,7 +553,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="8" class="py-8 text-center text-gray-400 text-xs">No completed jobs yet.</td></tr>
+                <tr><td colspan="8" class="py-8 text-center text-gray-500 text-xs">No completed jobs yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

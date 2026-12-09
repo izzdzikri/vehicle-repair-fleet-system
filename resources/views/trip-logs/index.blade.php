@@ -15,7 +15,7 @@
         @if(!$isSecondaryPic)
         <a href="#log-trip-card"
             class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition shrink-0">
-            <i data-lucide="plus" class="w-4 h-4"></i> Record New Trip
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Record New Trip
         </a>
         @endif
     </div>
@@ -26,7 +26,7 @@
             <div class="flex items-center justify-between mb-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Total Trips</p>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <i data-lucide="route" class="w-4 h-4"></i>
+                    <i data-lucide="route" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ number_format($totalTrips) }}</p>
@@ -37,7 +37,7 @@
             <div class="flex items-center justify-between mb-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Total Distance</p>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="gauge" class="w-4 h-4"></i>
+                    <i data-lucide="gauge" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-3xl font-extrabold text-emerald-700 tracking-tight">{{ number_format($totalDistance, 1) }} <span class="text-sm font-semibold text-gray-500">km</span></p>
@@ -48,7 +48,7 @@
             <div class="flex items-center justify-between mb-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Active Rate</p>
                 <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                    <i data-lucide="activity" class="w-4 h-4"></i>
+                    <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             @if($activeUsageStats)
@@ -68,7 +68,7 @@
             <div class="flex items-center justify-between mb-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Heuristic Engine</p>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-xl font-bold text-gray-900 mt-1">Hybrid Rule-Based</p>
@@ -78,7 +78,7 @@
 
     {{-- Explainer Banner: Rule-Based Predictive Maintenance --}}
     <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-900 flex items-start gap-3">
-        <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+        <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" aria-hidden="true"></i>
         <div class="space-y-1">
             <p class="font-semibold text-blue-950">How Trip Logs Drive Predictive Maintenance</p>
             <p class="text-xs text-blue-800 leading-relaxed">
@@ -96,7 +96,7 @@
         <div class="flex items-center justify-between pb-4 mb-4 border-b">
             <div>
                 <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
-                    <i data-lucide="map-pin" class="w-5 h-5 text-blue-600"></i> Record a Journey
+                    <i data-lucide="map-pin" class="w-5 h-5 text-blue-600" aria-hidden="true"></i> Record a Journey
                 </h3>
                 <p class="text-xs text-gray-500 mt-0.5">Enter trip details to automatically advance vehicle mileage and refresh predictions.</p>
             </div>
@@ -183,7 +183,7 @@
 
                 <button type="submit"
                     class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
-                    <i data-lucide="check" class="w-4 h-4"></i> Save Trip & Refresh Predictions
+                    <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Save Trip & Refresh Predictions
                 </button>
             </div>
         </form>
@@ -191,7 +191,7 @@
     @else
     {{-- Secondary PIC Notice --}}
     <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 flex items-center gap-3">
-        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0"></i>
+        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0" aria-hidden="true"></i>
         <p>You are logged in as a <strong>Secondary (Viewer) PIC</strong>. You have read-only access to fleet trip logs. Please contact your company's Primary PIC to record new journeys.</p>
     </div>
     @endif
@@ -242,12 +242,12 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-gray-100 bg-gray-50/80 text-gray-500 text-xs uppercase tracking-wider font-semibold">
-                        <th class="py-3.5 px-4">Date</th>
-                        <th class="py-3.5 px-4">Vehicle</th>
-                        <th class="py-3.5 px-4">Distance</th>
-                        <th class="py-3.5 px-4">Terrain Profile</th>
-                        <th class="py-3.5 px-4">Notes</th>
-                        <th class="py-3.5 px-4 text-right">Actions</th>
+                        <th scope="col" class="py-3.5 px-4">Date</th>
+                        <th scope="col" class="py-3.5 px-4">Vehicle</th>
+                        <th scope="col" class="py-3.5 px-4">Distance</th>
+                        <th scope="col" class="py-3.5 px-4">Terrain Profile</th>
+                        <th scope="col" class="py-3.5 px-4">Notes</th>
+                        <th scope="col" class="py-3.5 px-4 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 text-sm">
@@ -293,7 +293,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-gray-400 hover:text-rose-600 p-1.5 rounded-lg border border-transparent hover:border-gray-200 transition" title="Delete trip">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
                                 </button>
                             </form>
                             @else

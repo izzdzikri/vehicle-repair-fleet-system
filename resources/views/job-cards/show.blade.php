@@ -20,13 +20,13 @@
     <div>
         <a href="{{ $backHref }}"
             class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Job Cards
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Job Cards
         </a>
     </div>
 
     @if(!$canEdit)
     <div class="p-4 bg-gray-100 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 flex items-center gap-2.5">
-        <i data-lucide="lock" class="w-4 h-4 shrink-0 text-gray-500"></i>
+        <i data-lucide="lock" class="w-4 h-4 shrink-0 text-gray-500" aria-hidden="true"></i>
         <span>This job card is assigned to <strong>{{ $jobCard->staff->name ?? 'another staff member' }}</strong>. You are in read-only mode.</span>
     </div>
     @endif
@@ -50,12 +50,12 @@
                     @if($jobCard->vehicle)
                         @if($jobCard->vehicle->isFleet())
                             <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
-                                <i data-lucide="building-2" class="w-3 h-3 text-amber-600"></i>
+                                <i data-lucide="building-2" class="w-3 h-3 text-amber-600" aria-hidden="true"></i>
                                 Fleet: {{ $jobCard->vehicle->company->name ?? ($jobCard->vehicle->owner->company->name ?? 'Corporate') }}
                             </span>
                         @else
                             <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
-                                <i data-lucide="user" class="w-3 h-3 text-emerald-600"></i> Individual
+                                <i data-lucide="user" class="w-3 h-3 text-emerald-600" aria-hidden="true"></i> Individual
                             </span>
                         @endif
                     @endif
@@ -364,7 +364,7 @@
                     <button type="submit"
                         class="bg-white/90 hover:bg-red-50 text-red-500 rounded-full p-1.5 shadow"
                         title="Delete photo">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     </button>
                 </form>
                 @endif
@@ -385,7 +385,7 @@
             @if($canEdit)
             <button type="button" @click="openScanner()"
                 class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-500 text-blue-700 rounded-lg text-xs font-semibold hover:bg-blue-100 transition shadow-sm">
-                <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-600"></i>
+                <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
                 <span>Scan Part Barcode / QR</span>
             </button>
             @endif
@@ -397,7 +397,7 @@
             class="mb-3 p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-xs text-emerald-800 flex items-center justify-between"
             style="display:none">
             <div class="flex items-center gap-2">
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
                 <span>Scanned: <strong x-text="scannedPart?.name"></strong> (<span x-text="scannedPart?.part_number"></span>) &bull; Available Stock: <strong x-text="scannedPart?.stock"></strong> &bull; RM <strong x-text="scannedPart?.unit_price"></strong></span>
             </div>
             <button type="button" @click="scannedPart = null" class="text-emerald-700 hover:text-emerald-900 font-bold">&times;</button>
@@ -444,11 +444,11 @@
             <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full overflow-hidden" @click.away="closeScanner()">
                 <div class="bg-gray-900 text-white px-4 py-3 flex justify-between items-center">
                     <div class="flex items-center gap-2">
-                        <i data-lucide="scan-barcode" class="w-5 h-5 text-blue-400"></i>
+                        <i data-lucide="scan-barcode" class="w-5 h-5 text-blue-400" aria-hidden="true"></i>
                         <span class="font-semibold text-sm">Scan Part Barcode / QR</span>
                     </div>
                     <button type="button" @click="closeScanner()" class="text-gray-400 hover:text-white">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+                        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
                     </button>
                 </div>
                 <div class="p-4 space-y-3">
@@ -506,7 +506,7 @@
                     onsubmit="return confirmSubmit(event, {title:'Return part to stock?', message:'This will remove &quot;{{ addslashes($p->sparePart->name ?? 'Part') }}&quot; ({{ $p->quantity }}x) from this job card and return {{ $p->quantity }} item(s) back to warehouse inventory.', confirmLabel:'Return to Stock'})">
                     @csrf @method('DELETE')
                     <button type="submit" class="text-xs text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition" title="Remove part & restore stock">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     </button>
                 </form>
                 @endif
@@ -600,7 +600,7 @@
         <div class="border-b py-2 text-sm">
             <div class="flex justify-between items-start">
                 <div class="flex items-start gap-2 flex-1">
-                    <i data-lucide="wrench" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i>
+                    <i data-lucide="wrench" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0" aria-hidden="true"></i>
                     <div>
                         <p class="font-medium text-gray-800">{{ $labour->description }}</p>
                         @if($labour->remark)

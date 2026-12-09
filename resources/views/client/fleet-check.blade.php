@@ -23,11 +23,11 @@
         <div class="flex items-center gap-2.5 flex-wrap">
             <a href="{{ route('client.fleet-health-report') }}"
                 class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition inline-flex items-center gap-1.5">
-                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> View Printable Fleet Report
+                <i data-lucide="file-text" class="w-3.5 h-3.5" aria-hidden="true"></i> View Printable Fleet Report
             </a>
             <a href="{{ route('client.fleet-health-report.csv') }}"
                 class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition inline-flex items-center gap-1.5">
-                <i data-lucide="download" class="w-3.5 h-3.5 text-gray-600"></i> Export CSV
+                <i data-lucide="download" class="w-3.5 h-3.5 text-gray-600" aria-hidden="true"></i> Export CSV
             </a>
         </div>
     </div>
@@ -36,7 +36,7 @@
     @if($isPrimaryPic)
     <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex items-start gap-3">
         <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
         </div>
         <div class="text-xs">
             <span class="font-bold text-blue-900 block text-sm">Primary PIC Authorization Active</span>
@@ -48,7 +48,7 @@
     @else
     <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 flex items-start gap-3">
         <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-            <i data-lucide="eye" class="w-4 h-4"></i>
+            <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
         </div>
         <div class="text-xs">
             <span class="font-bold text-amber-900 block text-sm">Corporate Viewer Mode (Read-Only)</span>
@@ -144,12 +144,12 @@
                         @if($isPrimaryPic)
                         <button type="submit"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">
-                            <i data-lucide="cpu" class="w-4 h-4"></i> Run Batch Prediction Scan
+                            <i data-lucide="cpu" class="w-4 h-4" aria-hidden="true"></i> Run Batch Prediction Scan
                         </button>
                         @else
                         <button type="button" disabled
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-gray-200 text-gray-400 cursor-not-allowed">
-                            <i data-lucide="lock" class="w-4 h-4"></i> Restricted to Primary PIC
+                            <i data-lucide="lock" class="w-4 h-4" aria-hidden="true"></i> Restricted to Primary PIC
                         </button>
                         @endif
                     </div>
@@ -173,7 +173,7 @@
 
         @if($alerts->isEmpty())
         <div class="p-8 text-center bg-gray-50 rounded-xl border border-gray-100">
-            <i data-lucide="check-circle" class="w-8 h-8 text-emerald-500 mx-auto mb-2"></i>
+            <i data-lucide="check-circle" class="w-8 h-8 text-emerald-500 mx-auto mb-2" aria-hidden="true"></i>
             <p class="text-sm font-bold text-gray-800">No active maintenance alerts for this fleet.</p>
             <p class="text-xs text-gray-500 mt-0.5">Click "Run Batch Prediction Scan" above to evaluate recent vehicle wear.</p>
         </div>
@@ -182,13 +182,13 @@
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="bg-gray-100 text-gray-600 uppercase font-bold tracking-wider border-b border-gray-200">
-                        <th class="py-2.5 px-3">Vehicle</th>
-                        <th class="py-2.5 px-3">Projected Issue</th>
-                        <th class="py-2.5 px-3 text-center">Urgency</th>
-                        <th class="py-2.5 px-3">Confidence & Consensus</th>
-                        <th class="py-2.5 px-3">Due Date</th>
-                        <th class="py-2.5 px-3">Verified Status</th>
-                        <th class="py-2.5 px-3">Recommendation</th>
+                        <th scope="col" class="py-2.5 px-3">Vehicle</th>
+                        <th scope="col" class="py-2.5 px-3">Projected Issue</th>
+                        <th scope="col" class="py-2.5 px-3 text-center">Urgency</th>
+                        <th scope="col" class="py-2.5 px-3">Confidence & Consensus</th>
+                        <th scope="col" class="py-2.5 px-3">Due Date</th>
+                        <th scope="col" class="py-2.5 px-3">Verified Status</th>
+                        <th scope="col" class="py-2.5 px-3">Recommendation</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">

@@ -17,7 +17,7 @@
         <div class="flex items-center gap-2">
             <button type="button" @click="uploadModalOpen = true"
                 class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
-                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <i data-lucide="upload-cloud" class="w-4 h-4" aria-hidden="true"></i>
                 Upload Document
             </button>
         </div>
@@ -32,7 +32,7 @@
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Documents</span>
                 <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <i data-lucide="files" class="w-4 h-4"></i>
+                    <i data-lucide="files" class="w-4 h-4" aria-hidden="true"></i>
                 </span>
             </div>
             <p class="text-2xl sm:text-3xl font-black text-gray-900 mt-2">{{ $totalCount }}</p>
@@ -45,7 +45,7 @@
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Valid</span>
                 <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
                 </span>
             </div>
             <p class="text-2xl sm:text-3xl font-black text-emerald-700 mt-2">{{ $validCount }}</p>
@@ -58,7 +58,7 @@
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Expiring Soon</span>
                 <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i>
                 </span>
             </div>
             <p class="text-2xl sm:text-3xl font-black text-amber-700 mt-2">{{ $expiringSoonCount }}</p>
@@ -71,7 +71,7 @@
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Expired</span>
                 <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
                 </span>
             </div>
             <p class="text-2xl sm:text-3xl font-black text-rose-700 mt-2">{{ $expiredCount }}</p>
@@ -84,7 +84,7 @@
         <form method="GET" action="{{ route('admin.documents.index') }}" class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
             {{-- Search --}}
             <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
                 <input type="text" name="search" value="{{ $search }}"
                     placeholder="Search by title, reference number, or filename..."
                     class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:border-blue-500 focus:outline-none transition">
@@ -145,12 +145,12 @@
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
                         <tr class="bg-gray-50/75 border-b border-gray-200 text-gray-500 uppercase text-[10px] font-bold tracking-wider">
-                            <th class="py-3 px-4 sm:px-6">Document Details</th>
-                            <th class="py-3 px-4">Category</th>
-                            <th class="py-3 px-4">Reference No</th>
-                            <th class="py-3 px-4">Issue & Expiry</th>
-                            <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4 text-right">Actions</th>
+                            <th scope="col" class="py-3 px-4 sm:px-6">Document Details</th>
+                            <th scope="col" class="py-3 px-4">Category</th>
+                            <th scope="col" class="py-3 px-4">Reference No</th>
+                            <th scope="col" class="py-3 px-4">Issue & Expiry</th>
+                            <th scope="col" class="py-3 px-4">Status</th>
+                            <th scope="col" class="py-3 px-4 text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 font-normal text-gray-700">
@@ -161,9 +161,9 @@
                                     <div class="flex items-start gap-3">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 {{ $doc->isPdf() ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600' }}">
                                             @if($doc->isPdf())
-                                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                                <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
                                             @else
-                                                <i data-lucide="image" class="w-4 h-4"></i>
+                                                <i data-lucide="image" class="w-4 h-4" aria-hidden="true"></i>
                                             @endif
                                         </div>
                                         <div class="min-w-0">
@@ -254,21 +254,21 @@
                                         <a href="{{ route('admin.documents.show', $doc) }}"
                                             class="p-1.5 text-gray-500 hover:text-slate-900 hover:bg-gray-100 rounded-lg transition"
                                             title="View Details">
-                                            <i data-lucide="eye" class="w-4 h-4"></i>
+                                            <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
                                         </a>
 
                                         {{-- Preview --}}
                                         <a href="{{ route('admin.documents.preview', $doc) }}" target="_blank"
                                             class="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
                                             title="Preview File in Browser">
-                                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                                            <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
                                         </a>
 
                                         {{-- Download --}}
                                         <a href="{{ route('admin.documents.download', $doc) }}"
                                             class="p-1.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
                                             title="Download File">
-                                            <i data-lucide="download" class="w-4 h-4"></i>
+                                            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
                                         </a>
 
                                         {{-- Delete (Admin Only) --}}
@@ -280,7 +280,7 @@
                                             <button type="submit"
                                                 class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
                                                 title="Delete Document">
-                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                         @endif
@@ -313,7 +313,7 @@
             <div class="flex items-center justify-between pb-4 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                        <i data-lucide="file-plus" class="w-4 h-4"></i>
+                        <i data-lucide="file-plus" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-gray-900">Upload Company Document</h3>
@@ -321,7 +321,7 @@
                     </div>
                 </div>
                 <button type="button" @click="uploadModalOpen = false" class="text-gray-400 hover:text-gray-600 p-1">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -391,7 +391,7 @@
                     </button>
                     <button type="submit"
                         class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5">
-                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="upload" class="w-3.5 h-3.5" aria-hidden="true"></i>
                         Upload to Hub
                     </button>
                 </div>

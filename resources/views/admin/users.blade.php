@@ -18,7 +18,7 @@
         </div>
         <button @click="showAdd = true"
             class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add New User
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add New User
         </button>
     </div>
 
@@ -29,7 +29,7 @@
             @if(request('role'))<input type="hidden" name="role" value="{{ request('role') }}">@endif
             @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
             <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
                 <input type="text" name="search" value="{{ $search }}"
                     placeholder="Search by name or email..."
                     class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
@@ -65,13 +65,13 @@
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="px-5 py-3.5">User Identity</th>
-                    <th class="px-5 py-3.5">Email Address</th>
-                    <th class="px-5 py-3.5">Contact No.</th>
-                    <th class="px-5 py-3.5">Assigned Role</th>
-                    <th class="px-5 py-3.5">Account Status</th>
-                    <th class="px-5 py-3.5">Registered</th>
-                    <th class="px-5 py-3.5 text-right w-16">Actions</th>
+                    <th scope="col" class="px-5 py-3.5">User Identity</th>
+                    <th scope="col" class="px-5 py-3.5">Email Address</th>
+                    <th scope="col" class="px-5 py-3.5">Contact No.</th>
+                    <th scope="col" class="px-5 py-3.5">Assigned Role</th>
+                    <th scope="col" class="px-5 py-3.5">Account Status</th>
+                    <th scope="col" class="px-5 py-3.5">Registered</th>
+                    <th scope="col" class="px-5 py-3.5 text-right w-16">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -117,7 +117,7 @@
                     <td class="px-5 py-4 text-right">
                         <div class="relative inline-block text-left" x-data="{ open: false, dropUp: false }" @click.outside="open = false">
                             <button @click="open = !open; if(open) { dropUp = ($el.getBoundingClientRect().bottom + 180 > window.innerHeight); }" class="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 text-gray-600 transition">
-                                <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                                <i data-lucide="more-vertical" class="w-4 h-4" aria-hidden="true"></i>
                             </button>
                             <div x-show="open" x-transition
                                 :class="dropUp ? 'bottom-full mb-1' : 'top-full mt-1'"
@@ -125,13 +125,13 @@
                                 style="display:none">
                                 <a href="/admin/users/{{ $user->id }}"
                                     class="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50">
-                                    <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400"></i> View Profile
+                                    <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i> View Profile
                                 </a>
                                 @if($user->role === 'staff')
                                 <button type="button"
                                     @click="open = false; const row = document.getElementById('specialty-row-{{ $user->id }}'); row.style.display = row.style.display === 'none' ? 'table-row' : 'none';"
                                     class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50">
-                                    <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Edit Specialties
+                                    <i data-lucide="wrench" class="w-3.5 h-3.5" aria-hidden="true"></i> Edit Specialties
                                 </button>
                                 @endif
                                 @if($user->id !== auth()->id())
@@ -139,7 +139,7 @@
                                     @csrf @method('PATCH')
                                     <button type="submit"
                                         class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold {{ $user->status === 'active' ? 'text-amber-600 hover:bg-amber-50' : 'text-emerald-600 hover:bg-emerald-50' }}">
-                                        <i data-lucide="{{ $user->status === 'active' ? 'user-x' : 'user-check' }}" class="w-3.5 h-3.5"></i>
+                                        <i data-lucide="{{ $user->status === 'active' ? 'user-x' : 'user-check' }}" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                         {{ $user->status === 'active' ? 'Deactivate' : 'Activate' }}
                                     </button>
                                 </form>
@@ -148,7 +148,7 @@
                                     @csrf @method('DELETE')
                                     <button type="submit"
                                         class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border-t border-gray-100">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i> Delete
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i> Delete
                                     </button>
                                 </form>
                                 @else
@@ -219,12 +219,12 @@
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Add New User</h3>
                 </div>
                 <button @click="showAdd = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             @if($errors->any())

@@ -5,13 +5,13 @@
 
 @if(session('success'))
 <div class="mb-5 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-medium text-emerald-800 flex items-center gap-2">
-    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true"></i>
     <span>{{ session('success') }}</span>
 </div>
 @endif
 @if(session('error'))
 <div class="mb-5 p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs font-medium text-rose-800 flex items-center gap-2">
-    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true"></i>
     <span>{{ session('error') }}</span>
 </div>
 @endif
@@ -79,7 +79,7 @@
 {{-- Search --}}
 <form method="GET" class="mb-5 flex gap-2 max-w-md">
     <div class="relative flex-1">
-        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
         <input type="text" name="search" value="{{ $search }}"
             placeholder="Search invoice number or customer..."
             class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
@@ -95,14 +95,14 @@
     <table class="w-full text-left">
         <thead>
             <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                <th class="px-5 py-3.5">Invoice #</th>
-                <th class="px-5 py-3.5">Billed To</th>
-                <th class="px-5 py-3.5">Vehicle</th>
-                <th class="px-5 py-3.5">Gross Total</th>
-                <th class="px-5 py-3.5">Paid Amount</th>
-                <th class="px-5 py-3.5">Status</th>
-                <th class="px-5 py-3.5">Issued Date</th>
-                <th class="px-5 py-3.5 text-right">Action</th>
+                <th scope="col" class="px-5 py-3.5">Invoice #</th>
+                <th scope="col" class="px-5 py-3.5">Billed To</th>
+                <th scope="col" class="px-5 py-3.5">Vehicle</th>
+                <th scope="col" class="px-5 py-3.5">Gross Total</th>
+                <th scope="col" class="px-5 py-3.5">Paid Amount</th>
+                <th scope="col" class="px-5 py-3.5">Status</th>
+                <th scope="col" class="px-5 py-3.5">Issued Date</th>
+                <th scope="col" class="px-5 py-3.5 text-right">Action</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">

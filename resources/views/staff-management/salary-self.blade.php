@@ -21,7 +21,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Contract Monthly Salary</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <i data-lucide="wallet" class="w-4 h-4"></i>
+                <i data-lucide="wallet" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -38,7 +38,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Total Disbursed ({{ now()->year }})</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -53,7 +53,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Payslip Vouchers</span>
             <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center">
-                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -81,12 +81,12 @@
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="px-5 py-3.5">Voucher Reference</th>
-                    <th class="px-5 py-3.5">Payroll Month</th>
-                    <th class="px-5 py-3.5">Gross & Deductions</th>
-                    <th class="px-5 py-3.5">Net Disbursed</th>
-                    <th class="px-5 py-3.5">Disbursement Mode & Date</th>
-                    <th class="px-5 py-3.5 text-right">Action</th>
+                    <th scope="col" class="px-5 py-3.5">Voucher Reference</th>
+                    <th scope="col" class="px-5 py-3.5">Payroll Month</th>
+                    <th scope="col" class="px-5 py-3.5">Gross & Deductions</th>
+                    <th scope="col" class="px-5 py-3.5">Net Disbursed</th>
+                    <th scope="col" class="px-5 py-3.5">Disbursement Mode & Date</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -124,7 +124,7 @@
                     <td class="px-5 py-4 text-right">
                         <a href="/staff-management/salary/{{ $p->id }}/payslip"
                             class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 px-3.5 py-1.5 rounded-lg shadow-sm transition">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="printer" class="w-3.5 h-3.5" aria-hidden="true"></i>
                             <span>View / Print Payslip</span>
                         </a>
                     </td>

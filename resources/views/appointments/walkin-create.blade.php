@@ -19,14 +19,14 @@
     @endphp
     <a href="{{ $backLink }}"
         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm mb-4 transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Appointments
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Appointments
     </a>
 
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-7">
         <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100 flex-wrap gap-2">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
-                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    <i data-lucide="user-plus" class="w-5 h-5" aria-hidden="true"></i>
                 </div>
                 <div>
                     <h2 class="text-xl font-extrabold text-gray-900 tracking-tight">New Walk-in Appointment</h2>
@@ -207,7 +207,7 @@
             <div class="flex items-center gap-3 pt-3">
                 <button type="submit"
                     class="bg-slate-900 text-white px-6 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold shadow-sm transition flex items-center gap-2">
-                    <i data-lucide="check" class="w-4 h-4"></i> Create Walk-in Appointment
+                    <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Create Walk-in Appointment
                 </button>
                 <a href="{{ $backLink }}"
                     class="px-5 py-2.5 border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">

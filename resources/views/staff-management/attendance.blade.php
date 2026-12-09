@@ -62,7 +62,7 @@
             <div class="flex items-center gap-1 bg-white border border-gray-200 rounded-xl p-1 shadow-sm">
                 <a href="/admin/staff-management/attendance?date={{ $prevDate }}"
                     class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-700 transition" title="Previous Day">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <i data-lucide="chevron-left" class="w-4 h-4" aria-hidden="true"></i>
                 </a>
 
                 <form method="GET" action="/admin/staff-management/attendance" class="flex items-center">
@@ -73,7 +73,7 @@
 
                 <a href="/admin/staff-management/attendance?date={{ $nextDate }}"
                     class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-700 transition" title="Next Day">
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
                 </a>
             </div>
 
@@ -87,7 +87,7 @@
             {{-- Manual Log Button --}}
             <button type="button" @click="openAdjust('', '', 'present', '08:30', '17:30', '')"
                 class="bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-1.5">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <i data-lucide="plus-circle" class="w-4 h-4" aria-hidden="true"></i>
                 <span>Log / Adjust Attendance</span>
             </button>
 
@@ -95,9 +95,9 @@
             <div class="relative" x-data="{ exportMenu: false }">
                 <button type="button" @click="exportMenu = !exportMenu"
                     class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
-                    <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+                    <i data-lucide="download" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
                     <span>Export CSV</span>
-                    <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </button>
                 <div x-show="exportMenu" @click.outside="exportMenu = false" x-transition
                     class="absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-1 z-20 text-xs">
@@ -174,13 +174,13 @@
             <table class="w-full text-left">
                 <thead>
                     <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                        <th class="px-5 py-3.5">Personnel Name & Role</th>
-                        <th class="px-5 py-3.5">Clock In</th>
-                        <th class="px-5 py-3.5">Clock Out</th>
-                        <th class="px-5 py-3.5">Duration</th>
-                        <th class="px-5 py-3.5">Status</th>
-                        <th class="px-5 py-3.5">Notes</th>
-                        <th class="px-5 py-3.5 text-right">Actions</th>
+                        <th scope="col" class="px-5 py-3.5">Personnel Name & Role</th>
+                        <th scope="col" class="px-5 py-3.5">Clock In</th>
+                        <th scope="col" class="px-5 py-3.5">Clock Out</th>
+                        <th scope="col" class="px-5 py-3.5">Duration</th>
+                        <th scope="col" class="px-5 py-3.5">Status</th>
+                        <th scope="col" class="px-5 py-3.5">Notes</th>
+                        <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -252,7 +252,7 @@
                                     '{{ addslashes($rec->notes ?? '') }}'
                                 )"
                                 class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-2.5 py-1 rounded-lg shadow-sm transition inline-flex items-center gap-1">
-                                <i data-lucide="edit-2" class="w-3 h-3 text-gray-400"></i>
+                                <i data-lucide="edit-2" class="w-3 h-3 text-gray-400" aria-hidden="true"></i>
                                 <span>Adjust</span>
                             </button>
                         </td>
@@ -282,7 +282,7 @@
             <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-blue-400">
-                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <div>
                         <h2 class="font-bold text-sm text-white">Log / Adjust Attendance</h2>
@@ -290,7 +290,7 @@
                     </div>
                 </div>
                 <button type="button" @click="showAdjustModal = false" class="text-slate-400 hover:text-white p-1">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 

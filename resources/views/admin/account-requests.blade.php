@@ -19,7 +19,7 @@
 
 @if($requests->isEmpty())
 <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-12 text-center text-gray-400">
-    <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+    <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-gray-300" aria-hidden="true"></i>
     <p class="text-sm font-semibold text-gray-600">No account requests found</p>
     <p class="text-xs text-gray-400 mt-1">Requests from corporate managers or customers will appear here.</p>
 </div>

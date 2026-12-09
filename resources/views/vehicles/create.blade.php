@@ -10,13 +10,13 @@
     @endphp
     <a href="{{ $base }}/vehicles"
         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm mb-4 transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Vehicles
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Vehicles
     </a>
 
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-7">
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
             <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
-                <i data-lucide="car" class="w-5 h-5"></i>
+                <i data-lucide="car" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <div>
                 <h2 class="text-xl font-extrabold text-gray-900 tracking-tight">Register New Vehicle</h2>
@@ -48,7 +48,7 @@
                     @endphp
 
                     @if($corporateOwners->count())
-                    <optgroup label="🏢 Corporate Fleets (Company Accounts)">
+                    <optgroup label="Corporate Fleets (Company Accounts)">
                         @foreach($corporateOwners as $o)
                         <option value="{{ $o->id }}" {{ old('user_id') == $o->id ? 'selected' : '' }}>
                             {{ $o->company->name ?? 'Company Account' }} — PIC: {{ $o->name }} ({{ $o->email }})
@@ -58,7 +58,7 @@
                     @endif
 
                     @if($individualOwners->count())
-                    <optgroup label="👤 Individual Private Owners">
+                    <optgroup label="Individual Private Owners">
                         @foreach($individualOwners as $o)
                         <option value="{{ $o->id }}" {{ old('user_id') == $o->id ? 'selected' : '' }}>
                             {{ $o->name }} — {{ $o->contact_no ?? $o->email }}
@@ -133,7 +133,7 @@
             <div class="pt-3">
                 <button type="submit"
                     class="w-full bg-slate-900 text-white py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Save Vehicle Record
+                    <i data-lucide="plus-circle" class="w-4 h-4" aria-hidden="true"></i> Save Vehicle Record
                 </button>
             </div>
         </form>

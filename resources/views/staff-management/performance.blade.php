@@ -54,7 +54,7 @@
         {{-- Export CSV --}}
         <a href="/admin/staff-management/performance/export?period={{ $period }}"
             class="bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-700 transition shadow-sm flex items-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i> Export CSV
         </a>
     </div>
 </div>
@@ -65,7 +65,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Repairs Completed</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -78,7 +78,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">On-Time Delivery</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <i data-lucide="clock" class="w-4 h-4"></i>
+                <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -93,7 +93,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Avg Turnaround</span>
             <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
-                <i data-lucide="timer" class="w-4 h-4"></i>
+                <i data-lucide="timer" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -108,7 +108,7 @@
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Workshop Rating</span>
             <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-                <i data-lucide="star" class="w-4 h-4 fill-amber-500 text-amber-500"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-500 text-amber-500" aria-hidden="true"></i>
             </div>
         </div>
         <div>
@@ -129,7 +129,7 @@
         <span>Also dispatch individual performance statements directly to technicians' emails</span>
     </label>
     <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2 ml-auto">
-        <i data-lucide="mail" class="w-4 h-4"></i> Email Report to Management
+        <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i> Email Report to Management
     </button>
 </form>
 
@@ -149,13 +149,13 @@
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="px-5 py-3.5">Personnel Name & Role</th>
-                    <th class="px-5 py-3.5">Completed Jobs</th>
-                    <th class="px-5 py-3.5">On-Time Delivery</th>
-                    <th class="px-5 py-3.5">Active Bay Jobs</th>
-                    <th class="px-5 py-3.5">Avg Turnaround</th>
-                    <th class="px-5 py-3.5">Attendance Rate</th>
-                    <th class="px-5 py-3.5 text-right">Customer Rating</th>
+                    <th scope="col" class="px-5 py-3.5">Personnel Name & Role</th>
+                    <th scope="col" class="px-5 py-3.5">Completed Jobs</th>
+                    <th scope="col" class="px-5 py-3.5">On-Time Delivery</th>
+                    <th scope="col" class="px-5 py-3.5">Active Bay Jobs</th>
+                    <th scope="col" class="px-5 py-3.5">Avg Turnaround</th>
+                    <th scope="col" class="px-5 py-3.5">Attendance Rate</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Customer Rating</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -234,7 +234,7 @@
                     <td class="px-5 py-4 text-right">
                         @if($r->avg_rating !== null)
                         <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500" aria-hidden="true"></i>
                             <span>{{ $r->avg_rating }} / 5.0</span>
                         </span>
                         @else

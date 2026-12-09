@@ -20,10 +20,10 @@
         <table class="w-full text-sm">
             <thead class="bg-gray-50/75 border-b border-gray-200">
                 <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    <th class="py-3 px-4">Timestamp</th>
-                    <th class="py-3 px-4">Authorized User</th>
-                    <th class="py-3 px-4">Action Type</th>
-                    <th class="py-3 px-4">Audit Description</th>
+                    <th scope="col" class="py-3 px-4">Timestamp</th>
+                    <th scope="col" class="py-3 px-4">Authorized User</th>
+                    <th scope="col" class="py-3 px-4">Action Type</th>
+                    <th scope="col" class="py-3 px-4">Audit Description</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -52,7 +52,7 @@
                 @empty
                 <tr>
                     <td colspan="4" class="py-12 text-center text-gray-400">
-                        <i data-lucide="shield-check" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>
+                        <i data-lucide="shield-check" class="w-8 h-8 mx-auto mb-2 text-gray-300" aria-hidden="true"></i>
                         <p class="text-sm font-semibold text-gray-600">No activity recorded yet</p>
                         <p class="text-xs text-gray-400">System actions will appear here in real time.</p>
                     </td>

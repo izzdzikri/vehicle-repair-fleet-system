@@ -6,7 +6,7 @@
 
     <a href="/admin/companies"
         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Companies
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Companies
     </a>
 
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
@@ -55,10 +55,10 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50/75 border-b border-gray-200">
                         <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="py-3 px-4">Representative Name</th>
-                            <th class="py-3 px-4">Email</th>
-                            <th class="py-3 px-4">Contact</th>
-                            <th class="py-3 px-4 text-right">Account Status</th>
+                            <th scope="col" class="py-3 px-4">Representative Name</th>
+                            <th scope="col" class="py-3 px-4">Email</th>
+                            <th scope="col" class="py-3 px-4">Contact</th>
+                            <th scope="col" class="py-3 px-4 text-right">Account Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">

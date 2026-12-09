@@ -46,7 +46,7 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span> Pending Review
                 </span>
-                <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+                <i data-lucide="clock" class="w-4 h-4 text-amber-600" aria-hidden="true"></i>
             </div>
             <div>
                 <p class="text-3xl font-extrabold text-amber-700">{{ $stats['pendingCount'] }}</p>
@@ -59,7 +59,7 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-blue-500"></span> On Leave Today
                 </span>
-                <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+                <i data-lucide="calendar" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
             </div>
             <div>
                 <p class="text-3xl font-extrabold text-blue-700">{{ $stats['onLeaveToday'] }}</p>
@@ -72,7 +72,7 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Approved ({{ now()->year }})
                 </span>
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
             </div>
             <div>
                 <p class="text-3xl font-extrabold text-emerald-700">{{ $stats['approvedYear'] }}</p>
@@ -166,7 +166,7 @@
             </div>
             <div class="md:col-span-4 pt-1 flex justify-end">
                 <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
-                    <i data-lucide="send" class="w-4 h-4"></i> Submit Leave Request
+                    <i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i> Submit Leave Request
                 </button>
             </div>
         </form>
@@ -192,15 +192,15 @@
                 <thead>
                     <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
                         @if($isAdmin)
-                        <th class="px-5 py-3.5">Staff Personnel</th>
+                        <th scope="col" class="px-5 py-3.5">Staff Personnel</th>
                         @endif
-                        <th class="px-5 py-3.5">Type</th>
-                        <th class="px-5 py-3.5">Dates & Duration</th>
-                        <th class="px-5 py-3.5">Reason</th>
-                        <th class="px-5 py-3.5">Approval Status</th>
-                        <th class="px-5 py-3.5">Admin Remarks</th>
+                        <th scope="col" class="px-5 py-3.5">Type</th>
+                        <th scope="col" class="px-5 py-3.5">Dates & Duration</th>
+                        <th scope="col" class="px-5 py-3.5">Reason</th>
+                        <th scope="col" class="px-5 py-3.5">Approval Status</th>
+                        <th scope="col" class="px-5 py-3.5">Admin Remarks</th>
                         @if($isAdmin)
-                        <th class="px-5 py-3.5 text-right w-36">Actions</th>
+                        <th scope="col" class="px-5 py-3.5 text-right w-36">Actions</th>
                         @endif
                     </tr>
                 </thead>
@@ -281,7 +281,7 @@
                             </div>
                             @else
                             <span class="text-xs text-gray-400 font-medium flex items-center justify-end gap-1">
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-gray-400"></i>
+                                <i data-lucide="check" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                                 <span>Decided</span>
                             </span>
                             @endif
@@ -311,11 +311,11 @@
             @click.outside="showRejectModal = false">
             <div class="bg-rose-900 text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="alert-circle" class="w-5 h-5 text-rose-300"></i>
+                    <i data-lucide="alert-circle" class="w-5 h-5 text-rose-300" aria-hidden="true"></i>
                     <h3 class="font-bold text-sm text-white">Decline Leave Request</h3>
                 </div>
                 <button type="button" @click="showRejectModal = false" class="text-rose-200 hover:text-white">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <form :action="'/admin/staff-management/leave/' + rejectRequestId + '/reject'" method="POST" class="p-6 space-y-4">

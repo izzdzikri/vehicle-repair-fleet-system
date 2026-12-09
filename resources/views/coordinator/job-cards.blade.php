@@ -25,13 +25,13 @@
         <table class="w-full text-sm min-w-[850px]">
             <thead class="bg-gray-50/75 border-b border-gray-200">
                 <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    <th class="py-3 px-4">Vehicle</th>
-                    <th class="py-3 px-4">Job Type</th>
-                    <th class="py-3 px-4">Assigned Technician</th>
-                    <th class="py-3 px-4">Stage</th>
-                    <th class="py-3 px-4">Target Deadline</th>
-                    <th class="py-3 px-4">Last Update</th>
-                    <th class="py-3 px-4 text-right">Action</th>
+                    <th scope="col" class="py-3 px-4">Vehicle</th>
+                    <th scope="col" class="py-3 px-4">Job Type</th>
+                    <th scope="col" class="py-3 px-4">Assigned Technician</th>
+                    <th scope="col" class="py-3 px-4">Stage</th>
+                    <th scope="col" class="py-3 px-4">Target Deadline</th>
+                    <th scope="col" class="py-3 px-4">Last Update</th>
+                    <th scope="col" class="py-3 px-4 text-right">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -53,7 +53,7 @@
                     </td>
                     <td class="py-3.5 px-4">
                         <span class="text-sm font-medium text-gray-700 flex items-center gap-1.5">
-                            <i data-lucide="user" class="w-3.5 h-3.5 text-gray-400"></i>
+                            <i data-lucide="user" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                             {{ $job->staff->name ?? 'Unassigned' }}
                         </span>
                     </td>
@@ -79,7 +79,7 @@
                     <td class="py-3.5 px-4">
                         @if($job->is_stale)
                         <span class="inline-flex items-center gap-1 text-xs bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
-                            <i data-lucide="alarm-clock" class="w-3 h-3 text-rose-600"></i> {{ $job->hours_since_update }}h ago
+                            <i data-lucide="alarm-clock" class="w-3 h-3 text-rose-600" aria-hidden="true"></i> {{ $job->hours_since_update }}h ago
                         </span>
                         @else
                         <span class="text-xs font-medium text-gray-500">{{ $job->hours_since_update }}h ago</span>
@@ -88,7 +88,7 @@
                     <td class="py-3.5 px-4 text-right">
                         <a href="/coordinator/job-cards/{{ $job->id }}"
                             class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 transition">
-                            Open <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                            Open <i data-lucide="arrow-right" class="w-3 h-3" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>

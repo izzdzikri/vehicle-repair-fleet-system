@@ -69,14 +69,14 @@
                 @csrf
                 <button type="submit" {{ $today && $today->clock_in ? 'disabled' : '' }}
                     class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2 active:scale-95">
-                    <i data-lucide="log-in" class="w-4 h-4"></i> Clock In Shift
+                    <i data-lucide="log-in" class="w-4 h-4" aria-hidden="true"></i> Clock In Shift
                 </button>
             </form>
             <form method="POST" action="{{ $actionPrefix }}/staff-management/attendance/clock-out">
                 @csrf
                 <button type="submit" {{ !$today || !$today->clock_in || $today->clock_out ? 'disabled' : '' }}
                     class="bg-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2 active:scale-95">
-                    <i data-lucide="log-out" class="w-4 h-4"></i> Clock Out Shift
+                    <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i> Clock Out Shift
                 </button>
             </form>
         </div>
@@ -99,12 +99,12 @@
         <table class="w-full text-left text-sm">
             <thead class="bg-gray-50/80 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 <tr>
-                    <th class="py-3.5 px-5">Date</th>
-                    <th class="py-3.5 px-5">Clock In</th>
-                    <th class="py-3.5 px-5">Clock Out</th>
-                    <th class="py-3.5 px-5">Total Duration</th>
-                    <th class="py-3.5 px-5">Status</th>
-                    <th class="py-3.5 px-5">Notes</th>
+                    <th scope="col" class="py-3.5 px-5">Date</th>
+                    <th scope="col" class="py-3.5 px-5">Clock In</th>
+                    <th scope="col" class="py-3.5 px-5">Clock Out</th>
+                    <th scope="col" class="py-3.5 px-5">Total Duration</th>
+                    <th scope="col" class="py-3.5 px-5">Status</th>
+                    <th scope="col" class="py-3.5 px-5">Notes</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">

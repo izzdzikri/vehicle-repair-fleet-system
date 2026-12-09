@@ -8,16 +8,16 @@
     <div class="flex justify-between items-center no-print flex-wrap gap-3">
         <a href="/admin/purchase-orders"
             class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Purchase Orders
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Purchase Orders
         </a>
         <div class="flex items-center gap-2">
             <a href="/admin/purchase-orders/{{ $purchaseOrder->id }}/pdf"
                 class="flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition shadow-sm">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF
+                <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> Download PDF
             </a>
             <button onclick="window.print()"
                 class="flex items-center gap-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl hover:bg-gray-50 transition shadow-sm">
-                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-500"></i> Print
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-500" aria-hidden="true"></i> Print
             </button>
         </div>
     </div>
@@ -101,11 +101,11 @@
             <table class="w-full text-left">
                 <thead>
                     <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                        <th class="py-3 px-3 print:py-1.5 print:px-2">Item / Component Description</th>
-                        <th class="py-3 px-3 print:py-1.5 print:px-2">SKU / Part No.</th>
-                        <th class="py-3 px-3 text-right print:py-1.5 print:px-2">Qty</th>
-                        <th class="py-3 px-3 text-right print:py-1.5 print:px-2">Unit Cost</th>
-                        <th class="py-3 px-3 text-right print:py-1.5 print:px-2">Amount</th>
+                        <th scope="col" class="py-3 px-3 print:py-1.5 print:px-2">Item / Component Description</th>
+                        <th scope="col" class="py-3 px-3 print:py-1.5 print:px-2">SKU / Part No.</th>
+                        <th scope="col" class="py-3 px-3 text-right print:py-1.5 print:px-2">Qty</th>
+                        <th scope="col" class="py-3 px-3 text-right print:py-1.5 print:px-2">Unit Cost</th>
+                        <th scope="col" class="py-3 px-3 text-right print:py-1.5 print:px-2">Amount</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 text-sm">

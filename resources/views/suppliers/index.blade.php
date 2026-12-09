@@ -17,7 +17,7 @@
         </div>
         <button @click="showAdd = true"
             class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add New Supplier
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add New Supplier
         </button>
     </div>
 
@@ -26,12 +26,12 @@
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="px-5 py-3.5">Company / Vendor</th>
-                    <th class="px-5 py-3.5">Contact Person</th>
-                    <th class="px-5 py-3.5">Phone Number</th>
-                    <th class="px-5 py-3.5">Email Address</th>
-                    <th class="px-5 py-3.5">Purchase Orders</th>
-                    <th class="px-5 py-3.5 text-right">Actions</th>
+                    <th scope="col" class="px-5 py-3.5">Company / Vendor</th>
+                    <th scope="col" class="px-5 py-3.5">Contact Person</th>
+                    <th scope="col" class="px-5 py-3.5">Phone Number</th>
+                    <th scope="col" class="px-5 py-3.5">Email Address</th>
+                    <th scope="col" class="px-5 py-3.5">Purchase Orders</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -58,7 +58,7 @@
                                     address: '{{ addslashes($s->address ?? '') }}'
                                 })"
                                 class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400"></i>
+                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                                 <span>Edit</span>
                             </button>
                             <form method="POST" action="/admin/suppliers/{{ $s->id }}" class="inline"
@@ -66,7 +66,7 @@
                                 @csrf @method('DELETE')
                                 <button type="submit"
                                     class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i>
                                     <span>Delete</span>
                                 </button>
                             </form>
@@ -94,12 +94,12 @@
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="truck" class="w-4 h-4"></i>
+                        <i data-lucide="truck" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Add Supplier</h3>
                 </div>
                 <button @click="showAdd = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <form method="POST" action="/admin/suppliers" class="grid grid-cols-2 gap-4">
@@ -145,12 +145,12 @@
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Edit Supplier</h3>
                 </div>
                 <button @click="showEdit = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <form method="POST" :action="'/admin/suppliers/' + supplier.id">

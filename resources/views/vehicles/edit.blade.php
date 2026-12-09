@@ -10,14 +10,14 @@
     @endphp
     <a href="{{ $base }}/vehicles/{{ $vehicle->id }}"
         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm mb-4 transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Vehicle Details
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Vehicle Details
     </a>
 
     <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-7">
         <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100 flex-wrap gap-2">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
-                    <i data-lucide="edit-3" class="w-5 h-5"></i>
+                    <i data-lucide="edit-3" class="w-5 h-5" aria-hidden="true"></i>
                 </div>
                 <div>
                     <h2 class="text-xl font-extrabold text-gray-900 tracking-tight">Edit Vehicle Specs</h2>
@@ -33,8 +33,9 @@
         <div class="mb-5 p-3.5 rounded-xl border {{ $vehicle->isFleet() ? 'bg-amber-50/60 border-amber-200' : 'bg-emerald-50/60 border-emerald-200' }}">
             <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
                 <div class="flex items-center gap-2">
-                    <span class="font-bold uppercase tracking-wider text-[11px] px-2 py-0.5 rounded {{ $vehicle->isFleet() ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
-                        {{ $vehicle->isFleet() ? '🏢 Corporate Fleet' : '👤 Individual Private' }}
+                    <span class="inline-flex items-center gap-1 font-bold uppercase tracking-wider text-[11px] px-2 py-0.5 rounded {{ $vehicle->isFleet() ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
+                        <i data-lucide="{{ $vehicle->isFleet() ? 'building-2' : 'user' }}" class="w-3 h-3" aria-hidden="true"></i>
+                        <span>{{ $vehicle->isFleet() ? 'Corporate Fleet' : 'Individual Private' }}</span>
                     </span>
                     @if($vehicle->isFleet() && $vehicle->company)
                         <span class="font-bold text-gray-900">{{ $vehicle->company->name }}</span>
@@ -69,7 +70,7 @@
                     @endphp
 
                     @if($corporateOwners->count())
-                    <optgroup label="🏢 Corporate Fleets (Company Accounts)">
+                    <optgroup label="Corporate Fleets (Company Accounts)">
                         @foreach($corporateOwners as $o)
                         <option value="{{ $o->id }}" {{ old('user_id', $vehicle->user_id) == $o->id ? 'selected' : '' }}>
                             {{ $o->company->name ?? 'Company Account' }} — PIC: {{ $o->name }} ({{ $o->email }})
@@ -79,7 +80,7 @@
                     @endif
 
                     @if($individualOwners->count())
-                    <optgroup label="👤 Individual Private Owners">
+                    <optgroup label="Individual Private Owners">
                         @foreach($individualOwners as $o)
                         <option value="{{ $o->id }}" {{ old('user_id', $vehicle->user_id) == $o->id ? 'selected' : '' }}>
                             {{ $o->name }} — {{ $o->contact_no ?? $o->email }}
@@ -141,7 +142,7 @@
             <div class="pt-3">
                 <button type="submit"
                     class="w-full bg-slate-900 text-white py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
-                    <i data-lucide="save" class="w-4 h-4"></i> Save Changes
+                    <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i> Save Changes
                 </button>
             </div>
         </form>

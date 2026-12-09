@@ -16,11 +16,11 @@
     <div class="flex items-center gap-2">
         <a href="/admin/job-cards/board"
             class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
-            <i data-lucide="kanban" class="w-4 h-4 text-purple-600"></i> Kanban Board
+            <i data-lucide="kanban" class="w-4 h-4 text-purple-600" aria-hidden="true"></i> Kanban Board
         </a>
         <a href="/admin/job-cards/create"
             class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
-            <i data-lucide="plus" class="w-4 h-4"></i> New Job Card
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> New Job Card
         </a>
     </div>
 </div>
@@ -31,7 +31,7 @@
     <form method="GET" class="flex gap-2 max-w-md w-full">
         @if(request('stage'))<input type="hidden" name="stage" value="{{ request('stage') }}">@endif
         <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
             <input type="text" name="search" value="{{ $search }}"
                 placeholder="Search plate number or mechanic..."
                 class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
@@ -74,14 +74,14 @@
     <table class="w-full text-left">
         <thead>
             <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                <th class="px-5 py-3.5">Job ID</th>
-                <th class="px-5 py-3.5">Vehicle</th>
-                <th class="px-5 py-3.5">Job Type</th>
-                <th class="px-5 py-3.5">Assigned Mechanic</th>
-                <th class="px-5 py-3.5">Stage</th>
-                <th class="px-5 py-3.5">Target Completion</th>
-                <th class="px-5 py-3.5">Total Cost</th>
-                <th class="px-5 py-3.5 text-right">Action</th>
+                <th scope="col" class="px-5 py-3.5">Job ID</th>
+                <th scope="col" class="px-5 py-3.5">Vehicle</th>
+                <th scope="col" class="px-5 py-3.5">Job Type</th>
+                <th scope="col" class="px-5 py-3.5">Assigned Mechanic</th>
+                <th scope="col" class="px-5 py-3.5">Stage</th>
+                <th scope="col" class="px-5 py-3.5">Target Completion</th>
+                <th scope="col" class="px-5 py-3.5">Total Cost</th>
+                <th scope="col" class="px-5 py-3.5 text-right">Action</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -96,11 +96,11 @@
                         @if($job->vehicle)
                             @if($job->vehicle->isFleet())
                                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
-                                    <i data-lucide="building-2" class="w-2.5 h-2.5 text-amber-600"></i> Fleet: {{ $job->vehicle->company->name ?? 'Corporate' }}
+                                    <i data-lucide="building-2" class="w-2.5 h-2.5 text-amber-600" aria-hidden="true"></i> Fleet: {{ $job->vehicle->company->name ?? 'Corporate' }}
                                 </span>
                             @else
                                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
-                                    <i data-lucide="user" class="w-2.5 h-2.5 text-emerald-600"></i> Individual
+                                    <i data-lucide="user" class="w-2.5 h-2.5 text-emerald-600" aria-hidden="true"></i> Individual
                                 </span>
                             @endif
                         @endif

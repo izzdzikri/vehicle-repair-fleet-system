@@ -10,7 +10,7 @@
         <div class="flex items-center gap-3">
             <a href="{{ route('admin.documents.index') }}"
                 class="p-2 bg-white border border-gray-200 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition shadow-sm">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
             </a>
             <div>
                 <div class="flex items-center gap-2 flex-wrap">
@@ -37,14 +37,14 @@
             {{-- Download --}}
             <a href="{{ route('admin.documents.download', $document) }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
-                <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+                <i data-lucide="download" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
                 Download
             </a>
 
             {{-- External Preview --}}
             <a href="{{ route('admin.documents.preview', $document) }}" target="_blank"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
-                <i data-lucide="external-link" class="w-4 h-4 text-blue-600"></i>
+                <i data-lucide="external-link" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
                 New Tab
             </a>
 
@@ -52,14 +52,14 @@
             {{-- Edit Metadata --}}
             <button type="button" @click="editModalOpen = true"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
-                <i data-lucide="edit-3" class="w-4 h-4 text-gray-500"></i>
+                <i data-lucide="edit-3" class="w-4 h-4 text-gray-500" aria-hidden="true"></i>
                 Edit
             </button>
 
             {{-- Replace File --}}
             <button type="button" @click="replaceModalOpen = true"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
-                <i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-600"></i>
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                 Replace File
             </button>
 
@@ -70,7 +70,7 @@
                 @method('DELETE')
                 <button type="submit"
                     class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-100 transition shadow-sm">
-                    <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
+                    <i data-lucide="trash-2" class="w-4 h-4 text-rose-600" aria-hidden="true"></i>
                     Delete
                 </button>
             </form>
@@ -82,7 +82,7 @@
     @if($document->expiry_status === 'expiring_soon')
     <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
         <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i>
         </div>
         <div>
             <h4 class="text-sm font-bold text-amber-900">Document Expiring Soon</h4>
@@ -94,7 +94,7 @@
     @elseif($document->expiry_status === 'expired')
     <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-start gap-3">
         <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-            <i data-lucide="x-circle" class="w-4 h-4"></i>
+            <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i>
         </div>
         <div>
             <h4 class="text-sm font-bold text-rose-900">Document Expired</h4>
@@ -178,7 +178,7 @@
                     <div>
                         <span class="text-gray-400 block text-[11px]">Storage Status</span>
                         <span class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 mt-0.5">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
                             Private Disk (No Public URL)
                         </span>
                     </div>
@@ -206,7 +206,7 @@
             <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 flex flex-col h-full min-h-[600px]">
                 <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
                     <div class="flex items-center gap-2">
-                        <i data-lucide="file-check-2" class="w-4 h-4 text-blue-600"></i>
+                        <i data-lucide="file-check-2" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
                         <h3 class="text-sm font-bold text-gray-900">Document Stream Preview</h3>
                     </div>
                     <span class="text-[11px] text-gray-400 font-mono">Streamed via Authorized Controller</span>
@@ -227,13 +227,13 @@
                     @else
                         <div class="text-center p-8">
                             <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3 text-gray-400">
-                                <i data-lucide="file" class="w-6 h-6"></i>
+                                <i data-lucide="file" class="w-6 h-6" aria-hidden="true"></i>
                             </div>
                             <p class="text-sm font-medium text-gray-700">{{ $document->original_name }}</p>
                             <p class="text-xs text-gray-400 mt-1">Direct preview is not available for this file type.</p>
                             <a href="{{ route('admin.documents.download', $document) }}"
                                 class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                 Download File
                             </a>
                         </div>
@@ -256,7 +256,7 @@
             <div class="flex items-center justify-between pb-4 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-gray-900">Edit Document Metadata</h3>
@@ -264,7 +264,7 @@
                     </div>
                 </div>
                 <button type="button" @click="editModalOpen = false" class="text-gray-400 hover:text-gray-600 p-1">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -344,7 +344,7 @@
             <div class="flex items-center justify-between pb-4 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-gray-900">Replace Document File</h3>
@@ -352,7 +352,7 @@
                     </div>
                 </div>
                 <button type="button" @click="replaceModalOpen = false" class="text-gray-400 hover:text-gray-600 p-1">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -374,7 +374,7 @@
                     </button>
                     <button type="submit"
                         class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5">
-                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="upload" class="w-3.5 h-3.5" aria-hidden="true"></i>
                         Confirm & Replace
                     </button>
                 </div>
