@@ -6,6 +6,7 @@ use App\Http\Requests\StoreAppointmentRequest;
 use App\Mail\AppointmentStatusMail;
 use App\Models\Appointment;
 use App\Models\JobCard;
+use App\Models\JobType;
 use App\Models\Notification;
 use App\Models\Setting;
 use App\Models\User;
@@ -248,7 +249,46 @@ class AppointmentController extends Controller
     {
         $vehicles = Vehicle::with('owner')->orderBy('plate_number')->get();
 
-        return view('appointments.walkin-create', compact('vehicles'));
+        $latestWalkins = Appointment::where('is_walkin', true)
+            ->whereNotNull('vehicle_id')
+            ->latest('id')
+            ->get()
+            ->unique('vehicle_id')
+            ->keyBy('vehicle_id');
+
+        $vehicleDirectory = $vehicles->map(function (Vehicle $v) use ($latestWalkins) {
+            $lastWalkin = $latestWalkins->get($v->id);
+
+            return [
+                'id' => $v->id,
+                'plate_number' => $v->plate_number,
+                'normalized_plate' => strtoupper((string) preg_replace('/\s+/', '', $v->plate_number)),
+                'brand' => $v->brand ?? '',
+                'model' => $v->model ?? '',
+                'year' => $v->year ? (string) $v->year : '',
+                'mileage' => (int) ($v->mileage ?? 0),
+                'owner_name' => $v->owner?->name ?? $lastWalkin?->walkin_name ?? '',
+                'owner_contact' => $v->owner?->contact_no ?? $lastWalkin?->walkin_contact ?? '',
+            ];
+        })->values();
+
+        $staff = User::where('role', 'staff')
+            ->where('status', 'active')
+            ->withCount(['jobCards as active_jobs_count' => fn ($q) => $q->where('current_stage', '!=', 'completed')])
+            ->orderBy('name')
+            ->get();
+
+        $jobTypes = JobType::orderBy('category')->orderBy('name')->get();
+        $canInstantDispatch = in_array(auth()->user()->role, ['admin', 'coordinator'], true)
+            || auth()->user()->hasPermission('job_cards.manage_all');
+
+        return view('appointments.walkin-create', compact(
+            'vehicles',
+            'vehicleDirectory',
+            'staff',
+            'jobTypes',
+            'canInstantDispatch'
+        ));
     }
 
     public function walkinStore(Request $request)
@@ -264,10 +304,33 @@ class AppointmentController extends Controller
             'brand' => 'nullable|string|max:60',
             'model' => 'nullable|string|max:60',
             'year' => 'nullable|integer|min:1970|max:'.(date('Y') + 1),
+            'odometer_in' => 'nullable|integer|min:0|max:2000000',
+            'dispatch_now' => 'nullable|boolean',
+            'staff_id' => 'required_if:dispatch_now,1|nullable|exists:users,id',
+            'job_type_id' => 'nullable|exists:job_types,id',
         ]);
 
+        $dispatchNow = $request->boolean('dispatch_now');
+
+        if ($dispatchNow) {
+            $canInstantDispatch = in_array(auth()->user()->role, ['admin', 'coordinator'], true)
+                || auth()->user()->hasPermission('job_cards.manage_all');
+            abort_unless($canInstantDispatch, 403, 'You do not have permission to dispatch job cards directly.');
+
+            $assignedMechanic = User::where('id', $request->staff_id)
+                ->where('role', 'staff')
+                ->where('status', 'active')
+                ->first();
+
+            if (! $assignedMechanic) {
+                return back()
+                    ->withErrors(['staff_id' => 'Please select an active workshop mechanic.'])
+                    ->withInput();
+            }
+        }
+
         try {
-            $appointment = DB::transaction(function () use ($request) {
+            $result = DB::transaction(function () use ($request, $dispatchNow) {
                 $capacity = (int) Setting::get('daily_appointment_capacity', 20);
                 $existingCount = Appointment::whereDate('date', $request->date)
                     ->whereIn('status', ['pending', 'confirmed'])
@@ -279,20 +342,40 @@ class AppointmentController extends Controller
                 }
 
                 $plate = strtoupper(trim($request->plate_number));
-                $vehicle = Vehicle::where('plate_number', $plate)->first();
+                $compactPlate = preg_replace('/\s+/', '', $plate);
+                $vehicle = Vehicle::where('plate_number', $plate)
+                    ->orWhereRaw("REPLACE(UPPER(plate_number), ' ', '') = ?", [$compactPlate])
+                    ->first();
 
                 if (! $vehicle) {
                     $vehicle = Vehicle::create([
                         'user_id' => null,
                         'plate_number' => $plate,
-                        'brand' => $request->brand,
-                        'model' => $request->model,
-                        'year' => $request->year,
-                        'mileage' => 0,
+                        'brand' => $request->filled('brand') ? $request->brand : 'Unknown',
+                        'model' => $request->filled('model') ? $request->model : 'Unknown',
+                        'year' => $request->filled('year') ? (int) $request->year : (int) date('Y'),
+                        'mileage' => (int) ($request->input('odometer_in') ?? 0),
                     ]);
+                } else {
+                    $vehicleUpdates = [];
+                    if (! $vehicle->brand && $request->filled('brand')) {
+                        $vehicleUpdates['brand'] = $request->brand;
+                    }
+                    if (! $vehicle->model && $request->filled('model')) {
+                        $vehicleUpdates['model'] = $request->model;
+                    }
+                    if (! $vehicle->year && $request->filled('year')) {
+                        $vehicleUpdates['year'] = $request->year;
+                    }
+                    if ($request->filled('odometer_in') && (int) $request->odometer_in > (int) $vehicle->mileage) {
+                        $vehicleUpdates['mileage'] = (int) $request->odometer_in;
+                    }
+                    if (! empty($vehicleUpdates)) {
+                        $vehicle->update($vehicleUpdates);
+                    }
                 }
 
-                return Appointment::create([
+                $appointment = Appointment::create([
                     'user_id' => null,
                     'vehicle_id' => $vehicle->id,
                     'date' => $request->date,
@@ -304,6 +387,34 @@ class AppointmentController extends Controller
                     'walkin_name' => $request->walkin_name,
                     'walkin_contact' => $request->walkin_contact,
                 ]);
+
+                $jobCard = null;
+                if ($dispatchNow) {
+                    $estimatedCompletion = null;
+                    if ($request->filled('job_type_id')) {
+                        $jobType = JobType::find($request->job_type_id);
+                        if ($jobType) {
+                            $estimatedCompletion = now()->addMinutes($jobType->estimated_minutes);
+                        }
+                    }
+
+                    $jobCard = JobCard::create([
+                        'appointment_id' => $appointment->id,
+                        'vehicle_id' => $vehicle->id,
+                        'staff_id' => $request->staff_id,
+                        'job_type_id' => $request->input('job_type_id'),
+                        'current_stage' => 'received',
+                        'diagnosis' => $request->notes,
+                        'odometer_in' => $request->input('odometer_in'),
+                        'estimated_completion' => $estimatedCompletion,
+                    ]);
+                }
+
+                return [
+                    'appointment' => $appointment,
+                    'vehicle' => $vehicle,
+                    'jobCard' => $jobCard,
+                ];
             });
         } catch (\OverflowException $e) {
             return back()->with('error', $e->getMessage())->withInput();
@@ -314,6 +425,23 @@ class AppointmentController extends Controller
             'staff' => 'staff',
             default => 'admin',
         };
+
+        if ($result['jobCard']) {
+            $jobCard = $result['jobCard'];
+            $vehicle = $result['vehicle'];
+
+            Notification::send(
+                $jobCard->staff_id,
+                'New Job Assigned',
+                "You've been assigned to ".($vehicle->plate_number ?? 'a vehicle').' ('.trim(($vehicle->brand ?? '').' '.($vehicle->model ?? '')).').',
+                '/staff/job-cards/'.$jobCard->id
+            );
+
+            return redirect("/{$rolePrefix}/job-cards/{$jobCard->id}")
+                ->with('success', "Walk-in appointment confirmed and Job Card #{$jobCard->id} dispatched immediately.");
+        }
+
+        $appointment = $result['appointment'];
         $redirect = ($rolePrefix === 'staff')
             ? '/staff/appointments/queue'
             : "/{$rolePrefix}/appointments/{$appointment->id}";
