@@ -338,8 +338,8 @@
                 </div>
             @elseif($appointment->status === 'confirmed')
                 <div class="flex items-center gap-3 flex-wrap">
-                    @if(!$appointment->jobCard && auth()->user()->role === 'admin')
-                    <a href="/admin/job-cards/create?appointment_id={{ $appointment->id }}"
+                    @if(!$appointment->jobCard && in_array(auth()->user()->role, ['admin', 'coordinator']))
+                    <a href="{{ $actionPrefix }}/job-cards/create?appointment_id={{ $appointment->id }}"
                         class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold transition shadow-sm flex items-center gap-2">
                         <i data-lucide="clipboard-plus" class="w-4 h-4" aria-hidden="true"></i> Create Job Card
                     </a>

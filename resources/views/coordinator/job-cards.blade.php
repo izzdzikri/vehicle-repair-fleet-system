@@ -3,19 +3,25 @@
 
 @section('content')
 
-{{-- Filter segmented toolbar --}}
-<div class="flex items-center gap-2 mb-5 flex-wrap">
-    <a href="/coordinator/job-cards?filter=all"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border {{ (!$activeFilter || $activeFilter === 'all') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
-        All Active ({{ $totalActive }})
-    </a>
-    <a href="/coordinator/job-cards?filter=stale"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border {{ $activeFilter === 'stale' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
-        Needs Check-in ({{ $staleTotal }})
-    </a>
-    <a href="/coordinator/job-cards?filter=overdue"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border {{ $activeFilter === 'overdue' ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
-        Overdue ({{ $overdueTotal }})
+{{-- Filter segmented toolbar + dispatch action --}}
+<div class="flex justify-between items-center mb-5 flex-wrap gap-3">
+    <div class="flex items-center gap-2 flex-wrap">
+        <a href="/coordinator/job-cards?filter=all"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border {{ (!$activeFilter || $activeFilter === 'all') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+            All Active ({{ $totalActive }})
+        </a>
+        <a href="/coordinator/job-cards?filter=stale"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border {{ $activeFilter === 'stale' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+            Needs Check-in ({{ $staleTotal }})
+        </a>
+        <a href="/coordinator/job-cards?filter=overdue"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border {{ $activeFilter === 'overdue' ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+            Overdue ({{ $overdueTotal }})
+        </a>
+    </div>
+    <a href="/coordinator/job-cards/create"
+        class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm inline-flex items-center gap-1.5">
+        <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i> Dispatch Job Card
     </a>
 </div>
 

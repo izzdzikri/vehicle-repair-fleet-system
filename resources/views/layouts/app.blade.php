@@ -431,6 +431,95 @@
 
                 <div class="flex items-center gap-2 shrink-0">
 
+                    {{-- Global Quick Plate / Job / Invoice Search --}}
+                    <div class="relative" x-data="quickSearchComponent()"
+                        @click.outside="open = false; mobileOpen = false"
+                        @keydown.escape.window="open = false; mobileOpen = false"
+                        @keydown.window="handleShortcut($event)">
+
+                        {{-- Desktop search input --}}
+                        <div class="hidden md:block relative w-64 xl:w-80">
+                            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <input x-ref="desktopInput"
+                                type="search"
+                                x-model="query"
+                                @input="onInput()"
+                                @focus="if (query.trim().length >= 2) open = true"
+                                placeholder="Search plate, job #, invoice..."
+                                aria-label="Quick search by plate, job card, or invoice"
+                                class="w-full pl-9 pr-14 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-xl text-gray-800 placeholder-gray-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition">
+                            <span x-show="!loading && query.length === 0"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-semibold text-gray-500 bg-white border border-gray-200 rounded px-1.5 py-0.5 pointer-events-none">
+                                /
+                            </span>
+                            <span x-show="loading" style="display:none"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-blue-600">
+                                ...
+                            </span>
+                        </div>
+
+                        {{-- Mobile search trigger button --}}
+                        <button type="button"
+                            @click="mobileOpen = !mobileOpen; if (mobileOpen) { $nextTick(() => $refs.mobileInput?.focus()); }"
+                            aria-label="Open quick search"
+                            :aria-expanded="mobileOpen.toString()"
+                            class="md:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                            title="Quick Search">
+                            <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+                        </button>
+
+                        {{-- Mobile search drawer --}}
+                        <div x-show="mobileOpen" x-transition style="display:none"
+                            class="md:hidden fixed inset-x-3 top-16 bg-white rounded-xl shadow-xl border border-gray-200 p-3 z-40">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                                <input x-ref="mobileInput"
+                                    type="search"
+                                    x-model="query"
+                                    @input="onInput()"
+                                    placeholder="Search plate, job #, invoice..."
+                                    aria-label="Quick search by plate, job card, or invoice"
+                                    class="w-full pl-9 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-lg text-gray-800 placeholder-gray-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        {{-- Shared results dropdown --}}
+                        <div x-show="(open || mobileOpen) && query.trim().length >= 2"
+                            x-transition
+                            role="region"
+                            aria-label="Quick search results"
+                            style="display:none"
+                            class="fixed md:absolute inset-x-3 md:inset-x-auto md:right-0 top-28 md:top-auto md:mt-2 md:w-96 max-h-[70vh] overflow-y-auto bg-white rounded-xl shadow-2xl border border-gray-200 py-2 z-40 text-left">
+                            <div x-show="loading" class="px-4 py-3 text-xs text-gray-500">Searching workshop records...</div>
+                            <div x-show="!loading && !hasResults()" class="px-4 py-4 text-xs text-gray-500 text-center">
+                                No matching vehicles, jobs, appointments, or invoices found for "<span class="font-semibold text-gray-800" x-text="query.trim()"></span>".
+                            </div>
+
+                            <template x-for="group in resultGroups()" :key="group.key">
+                                <div x-show="group.items.length > 0" class="border-b border-gray-100 last:border-b-0 py-1">
+                                    <p class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-500" x-text="group.label"></p>
+                                    <template x-for="item in group.items" :key="group.key + '-' + item.id">
+                                        <a :href="item.url"
+                                            class="flex items-center justify-between gap-3 px-4 py-2 hover:bg-gray-50 focus-visible:bg-blue-50 focus-visible:outline-none transition">
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-bold text-gray-900 truncate" x-text="item.title"></p>
+                                                <p class="text-[11px] text-gray-500 truncate" x-text="item.subtitle"></p>
+                                            </div>
+                                            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border"
+                                                :class="{
+                                                    'bg-emerald-50 text-emerald-700 border-emerald-200': item.badge_tone === 'emerald',
+                                                    'bg-amber-50 text-amber-800 border-amber-200': item.badge_tone === 'amber',
+                                                    'bg-rose-50 text-rose-700 border-rose-200': item.badge_tone === 'rose',
+                                                    'bg-blue-50 text-blue-700 border-blue-200': item.badge_tone === 'blue'
+                                                }"
+                                                x-text="item.badge"></span>
+                                        </a>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
                     {{-- Notifications bell (admin — surfaces the same counts that badge the sidebar) --}}
                     @if(auth()->user()->role === 'admin')
                     @php
@@ -834,6 +923,85 @@
             if (window.Alpine && window.Alpine.store('toast')) {
                 window.Alpine.store('toast').show(message, type, duration);
             }
+        }
+
+        function quickSearchComponent() {
+            return {
+                query: '',
+                open: false,
+                mobileOpen: false,
+                loading: false,
+                debounceTimer: null,
+                results: { vehicles: [], job_cards: [], appointments: [], invoices: [] },
+
+                handleShortcut(e) {
+                    const tag = document.activeElement?.tagName;
+                    const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || document.activeElement?.isContentEditable;
+                    if ((e.key === '/' && !inInput && !e.ctrlKey && !e.metaKey && !e.altKey) ||
+                        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+                        e.preventDefault();
+                        if (window.innerWidth < 768) {
+                            this.mobileOpen = true;
+                            this.$nextTick(() => this.$refs.mobileInput?.focus());
+                        } else {
+                            this.$refs.desktopInput?.focus();
+                            if (this.query.trim().length >= 2) this.open = true;
+                        }
+                    }
+                },
+
+                onInput() {
+                    if (this.debounceTimer) clearTimeout(this.debounceTimer);
+                    const q = this.query.trim();
+                    if (q.length < 2) {
+                        this.loading = false;
+                        this.open = false;
+                        this.results = { vehicles: [], job_cards: [], appointments: [], invoices: [] };
+                        return;
+                    }
+                    this.open = true;
+                    this.loading = true;
+                    this.debounceTimer = setTimeout(() => this.fetchResults(q), 250);
+                },
+
+                async fetchResults(q) {
+                    try {
+                        const res = await fetch('/quick-search?q=' + encodeURIComponent(q), {
+                            headers: { 'Accept': 'application/json' },
+                        });
+                        if (!res.ok) throw new Error('Search failed');
+                        const data = await res.json();
+                        if (this.query.trim() === q) {
+                            this.results = {
+                                vehicles: data.vehicles || [],
+                                job_cards: data.job_cards || [],
+                                appointments: data.appointments || [],
+                                invoices: data.invoices || [],
+                            };
+                        }
+                    } catch (e) {
+                        this.results = { vehicles: [], job_cards: [], appointments: [], invoices: [] };
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                resultGroups() {
+                    return [
+                        { key: 'vehicles', label: 'Vehicles', items: this.results.vehicles },
+                        { key: 'job_cards', label: 'Job Cards', items: this.results.job_cards },
+                        { key: 'appointments', label: 'Appointments', items: this.results.appointments },
+                        { key: 'invoices', label: 'Invoices', items: this.results.invoices },
+                    ];
+                },
+
+                hasResults() {
+                    return this.results.vehicles.length > 0
+                        || this.results.job_cards.length > 0
+                        || this.results.appointments.length > 0
+                        || this.results.invoices.length > 0;
+                },
+            };
         }
     </script>
 

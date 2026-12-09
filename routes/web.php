@@ -61,6 +61,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/notifications/{notification}/go', [NotificationController::class, 'go'])->name('notifications.go');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/predictions/{prediction}/verify', [PredictiveAnalyticsController::class, 'verifyPrediction'])->name('predictions.verify');
+    Route::get('/quick-search', \App\Http\Controllers\QuickSearchController::class)
+        ->middleware('throttle:60,1')
+        ->name('quick-search');
 
     // Two-Factor settings — enable/confirm/disable/recovery codes
     Route::post('/profile/two-factor/enable', [TwoFactorSettingsController::class, 'enable'])->name('two-factor.enable');
@@ -355,6 +358,8 @@ Route::middleware(['auth', 'role:coordinator'])->prefix('coordinator')->group(fu
     Route::patch('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])->name('coordinator.appointments.complete');
 
     Route::get('/job-cards', [CoordinatorController::class, 'jobCards'])->name('coordinator.job-cards');
+    Route::get('/job-cards/create', [JobCardController::class, 'create'])->name('coordinator.job-cards.create');
+    Route::post('/job-cards', [JobCardController::class, 'store'])->name('coordinator.job-cards.store');
     Route::get('/job-cards/{jobCard}', [JobCardController::class, 'show'])->name('coordinator.job-cards.show');
     Route::patch('/job-cards/{jobCard}/stage', [JobCardController::class, 'updateStage'])->name('coordinator.job-cards.stage');
     Route::post('/job-cards/{jobCard}/symptoms', [JobCardController::class, 'updateSymptoms'])->name('coordinator.job-cards.symptoms');

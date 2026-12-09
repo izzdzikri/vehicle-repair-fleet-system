@@ -165,8 +165,8 @@
                         #{{ $apt->jobCard->id }} &bull; {{ $apt->jobCard->staff->name ?? 'Unassigned' }}
                     </a>
                     @else
-                    @if(auth()->user()->role === 'admin')
-                    <a href="/admin/job-cards/create?appointment_id={{ $apt->id }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+                    @if(in_array(auth()->user()->role, ['admin', 'coordinator']))
+                    <a href="/{{ auth()->user()->role }}/job-cards/create?appointment_id={{ $apt->id }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
                         <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i> Dispatch Job
                     </a>
                     @else

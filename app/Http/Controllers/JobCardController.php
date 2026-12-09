@@ -116,6 +116,9 @@ class JobCardController extends Controller
 
         if ($appointmentId) {
             $appointment = Appointment::findOrFail($appointmentId);
+            if ($appointment->jobCard()->exists()) {
+                return back()->with('error', 'A job card already exists for this appointment.');
+            }
             $vehicleId = $appointment->vehicle_id;
         } else {
             // Fallback: should not happen via normal flow, but guard anyway
@@ -148,7 +151,11 @@ class JobCardController extends Controller
             '/staff/job-cards/'.$jobCard->id
         );
 
-        return redirect('/admin/job-cards')->with('success', 'Job card created and assigned.');
+        $redirectUrl = auth()->user()->role === 'coordinator'
+            ? '/coordinator/job-cards/'.$jobCard->id
+            : '/admin/job-cards';
+
+        return redirect($redirectUrl)->with('success', 'Job card created and assigned.');
     }
 
     public function show(JobCard $jobCard)

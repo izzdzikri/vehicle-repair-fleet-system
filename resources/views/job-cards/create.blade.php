@@ -2,8 +2,11 @@
 @section('page-title', 'Create Job Card')
 
 @section('content')
+@php
+    $prefix = auth()->user()->role === 'coordinator' ? '/coordinator' : '/admin';
+@endphp
 <div class="max-w-2xl mx-auto">
-    <a href="/admin/appointments"
+    <a href="{{ $prefix }}/appointments"
         class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm mb-4 transition">
         <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Appointments
     </a>
@@ -25,7 +28,7 @@
                 <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600" aria-hidden="true"></i>
                 <span>No confirmed appointments available for job card dispatch.</span>
             </div>
-            <a href="/admin/appointments" class="text-xs font-bold text-amber-800 hover:underline">
+            <a href="{{ $prefix }}/appointments" class="text-xs font-bold text-amber-800 hover:underline">
                 Review Appointments &rarr;
             </a>
         </div>
@@ -42,7 +45,7 @@
             };
         @endphp
 
-        <form method="POST" action="/admin/job-cards" class="space-y-4"
+        <form method="POST" action="{{ $prefix }}/job-cards" class="space-y-4"
             x-data="{
                 selectedJobType: '{{ old('job_type_id', '') }}',
                 selectedAppointmentId: '{{ old('appointment_id', request('appointment_id', '')) }}',
@@ -191,7 +194,11 @@
                 @if($staff->isEmpty())
                 <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-700 font-medium">
                     No active staff accounts found in database.
+                    @if(auth()->user()->role === 'admin')
                     <a href="/admin/users" class="underline font-bold ml-1">Create a staff account first &rarr;</a>
+                    @else
+                    <span class="ml-1">Please ask an administrator to create a staff account.</span>
+                    @endif
                 </div>
                 @else
 

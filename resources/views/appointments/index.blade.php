@@ -257,8 +257,8 @@
                                             </button>
                                         </form>
                                     @elseif($apt->status === 'confirmed')
-                                        @if(!$apt->jobCard && auth()->user()->role === 'admin')
-                                        <a href="/admin/job-cards/create?appointment_id={{ $apt->id }}"
+                                        @if(!$apt->jobCard && in_array(auth()->user()->role, ['admin', 'coordinator']))
+                                        <a href="/{{ $rolePrefix }}/job-cards/create?appointment_id={{ $apt->id }}"
                                             class="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50">
                                             <i data-lucide="clipboard-plus" class="w-4 h-4" aria-hidden="true"></i> Create Job Card
                                         </a>
