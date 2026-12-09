@@ -140,6 +140,12 @@
                     <span class="text-xs font-medium text-gray-600">
                         Service: <strong>{{ $jobCard->jobType->name ?? $jobCard->appointment->service_type ?? 'General' }}</strong>
                     </span>
+                    @if($jobCard->odometer_in)
+                    <span class="text-xs text-gray-400">&bull;</span>
+                    <span class="text-xs font-medium text-gray-600">
+                        Odometer In: <strong>{{ number_format($jobCard->odometer_in) }} km</strong>
+                    </span>
+                    @endif
                 </div>
                 <p class="text-xs text-gray-500 mt-2">
                     Customer:
@@ -311,12 +317,21 @@
             action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/symptoms">
             @csrf
 
-            {{-- Initial diagnosis text --}}
-            <div class="mb-4">
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Technician Diagnosis</label>
-                <input type="text" name="diagnosis" value="{{ old('diagnosis', $jobCard->diagnosis) }}"
-                    placeholder="e.g. Worn brake pads, low coolant level"
-                    class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            {{-- Initial diagnosis text + Odometer In --}}
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Technician Diagnosis</label>
+                    <input type="text" name="diagnosis" value="{{ old('diagnosis', $jobCard->diagnosis) }}"
+                        placeholder="e.g. Worn brake pads, low coolant level"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Odometer In (km)</label>
+                    <input type="number" name="odometer_in" min="0" max="2000000"
+                        value="{{ old('odometer_in', $jobCard->odometer_in) }}"
+                        placeholder="e.g. 85400"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                </div>
             </div>
 
             {{-- Symptom checklist --}}

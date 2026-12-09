@@ -8,12 +8,17 @@ class Invoice extends Model
 {
     protected $fillable = [
         'job_card_id', 'invoice_number', 'customer_name',
-        'subtotal', 'tax_rate', 'tax_amount', 'total',
-        'amount_paid', 'status', 'due_date', 'notes', 'generated_by',
+        'subtotal', 'discount_amount', 'discount_reason',
+        'tax_rate', 'tax_amount', 'total',
+        'amount_paid', 'status', 'due_date',
+        'next_service_km', 'next_service_date',
+        'notes', 'void_reason', 'voided_at', 'voided_by', 'generated_by',
     ];
 
     protected $casts = [
         'due_date' => 'date',
+        'next_service_date' => 'date',
+        'voided_at' => 'datetime',
     ];
 
     public function jobCard()
@@ -31,8 +36,17 @@ class Invoice extends Model
         return $this->belongsTo(User::class, 'generated_by');
     }
 
+    public function voider()
+    {
+        return $this->belongsTo(User::class, 'voided_by');
+    }
+
     public function recalculate(): void
     {
+        if ($this->status === 'void') {
+            return;
+        }
+
         $paid = $this->payments()->sum('amount');
 
         if ($this->total <= 0) {
@@ -51,6 +65,10 @@ class Invoice extends Model
 
     public function getBalanceAttribute(): float
     {
+        if ($this->status === 'void') {
+            return 0.0;
+        }
+
         return max(0, $this->total - $this->amount_paid);
     }
 }

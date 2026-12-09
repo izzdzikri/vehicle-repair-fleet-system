@@ -64,6 +64,7 @@ class InvoiceController extends Controller
         $invoice->load([
             'jobCard.vehicle', 'jobCard.appointment.user', 'jobCard.staff',
             'jobCard.parts.sparePart', 'jobCard.labourCharges', 'payments.recorder',
+            'voider',
         ]);
 
         return view('invoices.show', compact('invoice'));
@@ -80,7 +81,7 @@ class InvoiceController extends Controller
         $invoice->load([
             'jobCard.vehicle', 'jobCard.appointment.user', 'jobCard.staff',
             'jobCard.parts.sparePart', 'jobCard.labourCharges', 'payments.recorder',
-            'jobCard.jobType',
+            'jobCard.jobType', 'voider',
         ]);
 
         $pdf = Pdf::loadView('invoices.pdf', compact('invoice'))
@@ -100,10 +101,14 @@ class InvoiceController extends Controller
         $request->validate([
             'job_card_id' => 'required|exists:job_cards,id',
             'tax_rate' => 'nullable|numeric|min:0|max:100',
+            'discount_amount' => 'nullable|numeric|min:0',
+            'discount_reason' => 'nullable|string|max:150',
             'due_date' => 'nullable|date',
+            'next_service_km' => 'nullable|integer|min:0|max:2000000',
+            'next_service_date' => 'nullable|date',
         ]);
 
-        $jobCard = JobCard::findOrFail($request->job_card_id);
+        $jobCard = JobCard::with(['vehicle', 'appointment.user'])->findOrFail($request->job_card_id);
 
         if ($jobCard->current_stage !== 'completed') {
             return back()->with('error', 'Job must be completed before it can be invoiced.');
@@ -115,18 +120,32 @@ class InvoiceController extends Controller
 
         $partsCost = $jobCard->parts()->sum(DB::raw('quantity * unit_price'));
         $labourCost = $jobCard->labourCharges()->sum('charge');
-        $subtotal = $partsCost + $labourCost;
+        $subtotal = round((float) ($partsCost + $labourCost), 2);
 
+        $discountAmount = round((float) $request->input('discount_amount', 0), 2);
+        if ($discountAmount > $subtotal) {
+            return back()->with('error', 'Discount cannot exceed the invoice subtotal.');
+        }
+
+        $taxableSubtotal = max(0, round($subtotal - $discountAmount, 2));
         $taxRate = (float) $request->input('tax_rate', 0);
-        $taxAmount = round($subtotal * ($taxRate / 100), 2);
-        $total = $subtotal + $taxAmount;
+        $taxAmount = round($taxableSubtotal * ($taxRate / 100), 2);
+        $total = round($taxableSubtotal + $taxAmount, 2);
+
+        $currentMileage = (int) ($jobCard->odometer_in ?? $jobCard->vehicle?->mileage ?? 0);
+        $nextServiceKm = $request->filled('next_service_km')
+            ? (int) $request->input('next_service_km')
+            : ($currentMileage > 0 ? $currentMileage + 10000 : null);
+        $nextServiceDate = $request->filled('next_service_date')
+            ? $request->input('next_service_date')
+            : now()->addMonths(6)->toDateString();
 
         $customerName = $jobCard->appointment && $jobCard->appointment->is_walkin
             ? ($jobCard->appointment->walkin_name ?? 'Walk-in Customer')
             : ($jobCard->appointment->user->name ?? '—');
 
         try {
-            $invoice = DB::transaction(function () use ($jobCard, $subtotal, $taxRate, $taxAmount, $total, $customerName, $request) {
+            $invoice = DB::transaction(function () use ($jobCard, $subtotal, $discountAmount, $taxRate, $taxAmount, $total, $nextServiceKm, $nextServiceDate, $customerName, $request) {
                 $lockedJobCard = JobCard::where('id', $jobCard->id)->lockForUpdate()->firstOrFail();
 
                 if ($lockedJobCard->invoice()->exists()) {
@@ -140,10 +159,14 @@ class InvoiceController extends Controller
                     'invoice_number' => $tempNumber,
                     'customer_name' => $customerName,
                     'subtotal' => $subtotal,
+                    'discount_amount' => $discountAmount,
+                    'discount_reason' => $discountAmount > 0 ? $request->input('discount_reason') : null,
                     'tax_rate' => $taxRate,
                     'tax_amount' => $taxAmount,
                     'total' => $total,
                     'due_date' => $request->input('due_date'),
+                    'next_service_km' => $nextServiceKm,
+                    'next_service_date' => $nextServiceDate,
                     'generated_by' => auth()->id(),
                 ]);
 
@@ -192,7 +215,7 @@ class InvoiceController extends Controller
 
         $request->validate([
             'amount' => 'required|numeric|min:0.01',
-            'method' => 'required|in:cash,bank_transfer,card,online',
+            'method' => 'required|in:cash,duitnow_qr,bank_transfer,card,ewallet,online',
             'reference_no' => 'nullable|string|max:100',
             'paid_at' => 'nullable|date',
         ]);
@@ -200,6 +223,10 @@ class InvoiceController extends Controller
         try {
             DB::transaction(function () use ($invoice, $request) {
                 $lockedInvoice = Invoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
+
+                if ($lockedInvoice->status === 'void') {
+                    throw new \InvalidArgumentException('Cannot record a payment on a voided invoice.');
+                }
 
                 if ($request->amount > $lockedInvoice->balance) {
                     throw new \InvalidArgumentException('Payment exceeds the outstanding balance.');
@@ -230,6 +257,51 @@ class InvoiceController extends Controller
         );
 
         return back()->with('success', 'Payment recorded.');
+    }
+
+    /**
+     * Void an unpaid invoice so a corrected replacement invoice can be issued.
+     */
+    public function void(Request $request, Invoice $invoice)
+    {
+        if (! auth()->user()->hasPermission('invoice.manage')) {
+            return back()->with('error', 'You do not have permission to void invoices.');
+        }
+
+        $request->validate([
+            'void_reason' => 'required|string|max:255',
+        ]);
+
+        try {
+            DB::transaction(function () use ($invoice, $request) {
+                $locked = Invoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
+
+                if ($locked->status === 'void') {
+                    throw new \InvalidArgumentException('This invoice has already been voided.');
+                }
+
+                if ((float) $locked->amount_paid > 0 || $locked->payments()->exists()) {
+                    throw new \InvalidArgumentException('Cannot void an invoice with recorded payments. Only unpaid invoices can be voided.');
+                }
+
+                $locked->update([
+                    'status' => 'void',
+                    'void_reason' => trim($request->input('void_reason')),
+                    'voided_at' => now(),
+                    'voided_by' => auth()->id(),
+                ]);
+            });
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        ActivityLog::record(
+            'invoice.voided',
+            "Voided invoice {$invoice->invoice_number}: {$request->input('void_reason')}",
+            $invoice
+        );
+
+        return back()->with('success', "Invoice {$invoice->invoice_number} has been voided. You can now issue a replacement invoice for Job Card #{$invoice->job_card_id}.");
     }
 
     /**

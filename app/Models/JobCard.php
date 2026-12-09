@@ -21,7 +21,7 @@ class JobCard extends Model
 
     protected $fillable = [
         'appointment_id', 'vehicle_id', 'staff_id', 'job_type_id',
-        'current_stage', 'diagnosis', 'symptoms', 'technician_notes',
+        'current_stage', 'diagnosis', 'odometer_in', 'symptoms', 'technician_notes',
         'inspection_photos', 'total_cost', 'estimated_completion', 'completed_at',
         'quote_status', 'quote_sent_at', 'quote_responded_at',
         'quote_approved_by', 'quote_customer_note',
@@ -73,7 +73,12 @@ class JobCard extends Model
 
     public function invoice()
     {
-        return $this->hasOne(Invoice::class);
+        return $this->hasOne(Invoice::class)->where('status', '!=', 'void')->latestOfMany();
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
     }
 
     public function checkins()

@@ -28,9 +28,9 @@
     @else
     <form method="POST"
         action="/{{ auth()->user()->role === 'admin' ? 'admin' : 'staff' }}/invoices/generate"
-        class="flex gap-3 items-end flex-wrap">
+        class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
         @csrf
-        <div class="flex-1 min-w-64">
+        <div class="md:col-span-3">
             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Completed Job Card *</label>
             <select name="job_card_id"
                 class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
@@ -44,20 +44,42 @@
                 @endforeach
             </select>
         </div>
-        <div class="w-32">
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Discount (RM)</label>
+            <input type="number" name="discount_amount" value="0" min="0" step="0.01"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
+        </div>
+        <div>
             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Tax % (SST)</label>
             <input type="number" name="tax_rate" value="0" min="0" max="100" step="0.01"
                 class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
-        <div class="w-44">
+        <div>
             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Due Date</label>
             <input type="date" name="due_date"
                 class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
-        <button type="submit"
-            class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
-            Generate Invoice
-        </button>
+        <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Discount Reason <span class="font-normal text-gray-400 normal-case">(optional)</span></label>
+            <input type="text" name="discount_reason" maxlength="150" placeholder="e.g. Loyalty / Fleet discount"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
+        </div>
+        <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Next Service (km)</label>
+            <input type="number" name="next_service_km" min="0" step="100" placeholder="Auto +10,000 km if odometer set"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Next Service Date</label>
+            <input type="date" name="next_service_date" value="{{ now()->addMonths(6)->toDateString() }}"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
+        </div>
+        <div>
+            <button type="submit"
+                class="w-full bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
+                Generate Invoice
+            </button>
+        </div>
     </form>
     @endif
 </div>
@@ -114,8 +136,9 @@
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border
                         {{ $inv->status === 'paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                           ($inv->status === 'partial' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                          'bg-rose-50 text-rose-700 border-rose-200') }}">
-                        <span class="w-1.5 h-1.5 rounded-full {{ $inv->status === 'paid' ? 'bg-emerald-500' : ($inv->status === 'partial' ? 'bg-amber-500' : 'bg-rose-500') }}"></span>
+                          ($inv->status === 'void' ? 'bg-gray-100 text-gray-500 border-gray-300 line-through' :
+                          'bg-rose-50 text-rose-700 border-rose-200')) }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $inv->status === 'paid' ? 'bg-emerald-500' : ($inv->status === 'partial' ? 'bg-amber-500' : ($inv->status === 'void' ? 'bg-gray-400' : 'bg-rose-500')) }}"></span>
                         {{ ucfirst($inv->status) }}
                     </span>
                 </td>

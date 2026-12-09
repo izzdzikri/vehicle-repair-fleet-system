@@ -266,7 +266,7 @@ class AccountRequestController extends Controller
         }
 
         $hasUnpaidInvoices = Invoice::whereHas('jobCard.vehicle', fn ($q) => $q->where('user_id', $user->id))
-            ->where('status', '!=', 'paid')
+            ->whereIn('status', ['unpaid', 'partial'])
             ->exists();
         if ($hasUnpaidInvoices) {
             return back()->with('error', 'Cannot delete account with outstanding unpaid invoices.');

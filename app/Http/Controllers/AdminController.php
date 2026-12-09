@@ -364,7 +364,7 @@ class AdminController extends Controller
             if (JobCard::whereIn('vehicle_id', $userVehicleIds)->where('current_stage', '!=', 'completed')->exists()) {
                 return 'Cannot delete user with vehicles currently in repair.';
             }
-            if (Invoice::whereHas('jobCard.vehicle', fn ($q) => $q->where('user_id', $lockedUser->id))->where('status', '!=', 'paid')->exists()) {
+            if (Invoice::whereHas('jobCard.vehicle', fn ($q) => $q->where('user_id', $lockedUser->id))->whereIn('status', ['unpaid', 'partial'])->exists()) {
                 return 'Cannot delete user with outstanding unpaid invoices.';
             }
 

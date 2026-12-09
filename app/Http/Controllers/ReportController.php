@@ -100,7 +100,7 @@ class ReportController extends Controller
         $avgTurnaroundHours = round($avgTurnaroundMinutes / 60, 1);
 
         // Invoicing & Receivables
-        $invQuery = Invoice::when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate));
+        $invQuery = Invoice::where('status', '!=', 'void')->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate));
         $totalInvoiced = (float) (clone $invQuery)->sum('total');
         $totalCollected = (float) (clone $invQuery)->sum('amount_paid');
         $totalOutstanding = max(0, $totalInvoiced - $totalCollected);
@@ -288,8 +288,8 @@ class ReportController extends Controller
             $totalRev = (float) ServiceHistory::when($startDate, fn ($q) => $q->where('service_date', '>=', $startDate))->sum('cost');
             $completedJobs = JobCard::where('current_stage', 'completed')->when($startDate, fn ($q) => $q->where('updated_at', '>=', $startDate))->count();
             $avgTicket = $completedJobs > 0 ? ($totalRev / $completedJobs) : 0;
-            $invoiced = (float) Invoice::when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))->sum('total');
-            $collected = (float) Invoice::when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))->sum('amount_paid');
+            $invoiced = (float) Invoice::where('status', '!=', 'void')->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))->sum('total');
+            $collected = (float) Invoice::where('status', '!=', 'void')->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))->sum('amount_paid');
             $outstanding = max(0, $invoiced - $collected);
             $collRate = $invoiced > 0 ? round(($collected / $invoiced) * 100, 1) : 100.0;
             $totalVehicles = Vehicle::count();

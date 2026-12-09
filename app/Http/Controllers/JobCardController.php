@@ -108,6 +108,7 @@ class JobCardController extends Controller
         $request->validate([
             'appointment_id' => 'nullable|exists:appointments,id',
             'staff_id' => 'required|exists:users,id',
+            'odometer_in' => 'nullable|integer|min:0|max:2000000',
         ]);
 
         // Walk-in job card: appointment_id may be null if created directly
@@ -142,10 +143,14 @@ class JobCardController extends Controller
             'job_type_id' => $request->job_type_id,
             'current_stage' => 'received',
             'diagnosis' => $request->diagnosis,
+            'odometer_in' => $request->input('odometer_in'),
             'estimated_completion' => $estimatedCompletion,
         ]);
 
         $vehicle = Vehicle::find($vehicleId);
+        if ($request->filled('odometer_in') && $vehicle && (int) $request->odometer_in > (int) $vehicle->mileage) {
+            $vehicle->update(['mileage' => (int) $request->odometer_in]);
+        }
         Notification::send(
             $request->staff_id,
             'New Job Assigned',
@@ -319,6 +324,7 @@ class JobCardController extends Controller
             'symptoms' => 'nullable|array',
             'symptoms.*' => 'string|max:100',
             'diagnosis' => 'nullable|string|max:500',
+            'odometer_in' => 'nullable|integer|min:0|max:2000000',
             'technician_notes' => 'nullable|string|max:2000',
         ]);
 
@@ -329,8 +335,15 @@ class JobCardController extends Controller
         if ($request->has('diagnosis')) {
             $data['diagnosis'] = $request->input('diagnosis');
         }
+        if ($request->has('odometer_in')) {
+            $data['odometer_in'] = $request->input('odometer_in');
+        }
 
         $jobCard->update($data);
+
+        if ($request->filled('odometer_in') && $jobCard->vehicle && (int) $request->odometer_in > (int) $jobCard->vehicle->mileage) {
+            $jobCard->vehicle->update(['mileage' => (int) $request->odometer_in]);
+        }
 
         return back()->with('success', 'Diagnosis updated.');
     }

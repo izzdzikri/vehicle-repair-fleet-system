@@ -120,7 +120,8 @@ class ClientController extends Controller
         $month = $request->input('month', now()->format('Y-m'));
 
         $historyQuery = ServiceHistory::whereIn('vehicle_id', $vehicleIds)->with(['vehicle', 'jobCard']);
-        $invoicesQuery = Invoice::whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $companyUserIds))
+        $invoicesQuery = Invoice::where('status', '!=', 'void')
+            ->whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $companyUserIds))
             ->with(['jobCard.vehicle', 'jobCard.appointment.user', 'payments']);
 
         if ($month !== 'all') {

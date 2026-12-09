@@ -269,6 +269,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('admin.invoices.pdf');
     Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'addPayment'])->name('admin.invoices.payments');
     Route::post('/invoices/{invoice}/resend', [InvoiceController::class, 'resend'])->name('admin.invoices.resend');
+    Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('admin.invoices.void');
 
     // Staff Management — roster directory, attendance, leave, performance (salary in permission group + admin)
     Route::get('/staff-management/roster', [StaffManagementController::class, 'roster'])->name('admin.staff-management.roster');
@@ -333,6 +334,7 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->group(function () {
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('staff.invoices.pdf');
     Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'addPayment'])->name('staff.invoices.payments');
     Route::post('/invoices/{invoice}/resend', [InvoiceController::class, 'resend'])->name('staff.invoices.resend');
+    Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('staff.invoices.void');
 
     // Staff Management — own attendance, leave & salary payslips
     Route::get('/staff-management/attendance', [StaffManagementController::class, 'attendance'])->name('staff.staff-management.attendance');

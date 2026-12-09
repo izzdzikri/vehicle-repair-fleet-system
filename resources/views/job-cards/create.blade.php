@@ -238,6 +238,18 @@
                 @endif
             </div>
 
+            {{-- Odometer In --}}
+            <div>
+                <label for="job-odometer-in" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                    Odometer In (km)
+                    <span class="font-normal text-gray-400 normal-case">(optional — used for next service reminder)</span>
+                </label>
+                <input id="job-odometer-in" type="number" name="odometer_in" min="0" max="2000000"
+                    value="{{ old('odometer_in') }}"
+                    class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                    placeholder="e.g. 85400">
+            </div>
+
             {{-- Initial Diagnosis --}}
             <div>
                 <label for="job-diagnosis" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">

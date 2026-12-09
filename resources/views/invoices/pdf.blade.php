@@ -19,6 +19,7 @@
         .badge-paid    { background: #dcfce7; color: #15803d; }
         .badge-partial { background: #fef9c3; color: #854d0e; }
         .badge-unpaid  { background: #fee2e2; color: #991b1b; }
+        .badge-void    { background: #e5e7eb; color: #374151; }
         .info-cell { padding: 12px 14px; background: #f9fafb; border-radius: 6px; vertical-align: top; }
         .info-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #9ca3af; font-weight: bold; margin-bottom: 4px; }
         .info-value { font-size: 12px; font-weight: 600; color: #111827; }
@@ -45,6 +46,8 @@
 
     @if($invoice->status === 'paid')
     <div class="watermark">PAID</div>
+    @elseif($invoice->status === 'void')
+    <div class="watermark" style="color: rgba(107, 114, 128, 0.14);">VOID</div>
     @endif
 
     {{-- Header --}}
@@ -82,7 +85,7 @@
                         @if($invoice->due_date)Due: {{ $invoice->due_date->format('d M Y') }}<br>@endif
                     </div>
                     <div style="text-align:right; margin-top:4px;">
-                        <span class="badge {{ $invoice->status === 'paid' ? 'badge-paid' : ($invoice->status === 'partial' ? 'badge-partial' : 'badge-unpaid') }}">
+                        <span class="badge {{ $invoice->status === 'paid' ? 'badge-paid' : ($invoice->status === 'partial' ? 'badge-partial' : ($invoice->status === 'void' ? 'badge-void' : 'badge-unpaid')) }}">
                             {{ strtoupper($invoice->status) }}
                         </span>
                     </div>
@@ -111,12 +114,15 @@
             <td style="width:4%;"></td>
             <td class="info-cell" style="width:48%;">
                 <div class="info-label">Vehicle / Job Card</div>
-                <div class="info-value">{{ $invoice->jobCard->vehicle->plate_number ?? '—' }}</div>
+                <div class="info-value">{{ $invoice->jobCard?->vehicle?->plate_number ?? '—' }}</div>
                 <div class="info-sub">
-                    {{ $invoice->jobCard->vehicle->brand ?? '' }} {{ $invoice->jobCard->vehicle->model ?? '' }}
-                    &bull; Job Card #{{ $invoice->jobCard->id }}
+                    {{ $invoice->jobCard?->vehicle?->brand ?? '' }} {{ $invoice->jobCard?->vehicle?->model ?? '' }}
+                    &bull; Job Card #{{ $invoice->jobCard?->id }}
+                    @if($invoice->jobCard?->odometer_in)
+                    &bull; Odometer: {{ number_format($invoice->jobCard->odometer_in) }} km
+                    @endif
                 </div>
-                <div class="info-sub">{{ $invoice->jobCard->jobType->name ?? $invoice->jobCard->appointment->service_type ?? '—' }}</div>
+                <div class="info-sub">{{ $invoice->jobCard?->jobType?->name ?? $invoice->jobCard?->appointment?->service_type ?? '—' }}</div>
             </td>
         </tr>
     </table>
@@ -174,6 +180,14 @@
                         <td class="totals-lbl">Subtotal</td>
                         <td class="totals-val">RM {{ number_format($invoice->subtotal, 2) }}</td>
                     </tr>
+                    @if((float) $invoice->discount_amount > 0)
+                    <tr>
+                        <td class="totals-lbl" style="color:#15803d;">
+                            Discount{{ $invoice->discount_reason ? ' (' . $invoice->discount_reason . ')' : '' }}
+                        </td>
+                        <td class="totals-val" style="color:#15803d;">- RM {{ number_format($invoice->discount_amount, 2) }}</td>
+                    </tr>
+                    @endif
                     <tr>
                         <td class="totals-lbl">Tax ({{ $invoice->tax_rate }}%)</td>
                         <td class="totals-val">RM {{ number_format($invoice->tax_amount, 2) }}</td>
@@ -202,7 +216,7 @@
         @foreach($invoice->payments as $pay)
         <tr style="border-bottom: 1px solid #f3f4f6;">
             <td style="padding:5px 0; font-size:11px;">
-                RM {{ number_format($pay->amount, 2) }} — {{ ucfirst(str_replace('_', ' ', $pay->method)) }}
+                RM {{ number_format($pay->amount, 2) }} — {{ $pay->method_label }}
                 <div class="payment-meta">
                     {{ $pay->paid_at->format('d M Y, H:i') }}
                     @if($pay->reference_no) &bull; Ref: {{ $pay->reference_no }} @endif
@@ -215,6 +229,19 @@
         </tr>
         @endforeach
     </table>
+    @endif
+
+    @if($invoice->next_service_km || $invoice->next_service_date)
+    <div style="margin-top:20px; padding:10px 14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:10px; color:#1e3a8a;">
+        <strong>Next Service Due / Servis Seterusnya:</strong>
+        @if($invoice->next_service_km)
+        Mileage: <strong>{{ number_format($invoice->next_service_km) }} km</strong>
+        @endif
+        @if($invoice->next_service_km && $invoice->next_service_date) &nbsp;|&nbsp; @endif
+        @if($invoice->next_service_date)
+        Date: <strong>{{ $invoice->next_service_date->format('d M Y') }}</strong>
+        @endif
+    </div>
     @endif
 
     {{-- Footer --}}
