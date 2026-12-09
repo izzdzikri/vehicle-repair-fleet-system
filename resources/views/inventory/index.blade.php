@@ -394,8 +394,7 @@
 
 </div>
 
-{{-- html5-qrcode CDN --}}
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{{-- html5-qrcode bundled via @vite('resources/js/scanner.js') below --}}
 <script>
 let _qrScanner = null;
 window._currentScanTarget = 'search';
@@ -502,7 +501,7 @@ function handleScanResult(value, target) {
 </script>
 
 @push('scripts')
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+@vite('resources/js/scanner.js')
 @endpush
 
 @endsection

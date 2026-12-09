@@ -10,12 +10,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="shortcut icon" href="/favicon.ico">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" defer fetchpriority="high"></script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer fetchpriority="low"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         /* Modern Web Guidance: Stable scrollbar gutter & focus-not-obscured offsets */
         html {
@@ -186,12 +181,6 @@
                     {!! $link('/admin/job-cards/schedule', 'list-ordered',  'Job Schedule',      'admin/job-cards/schedule') !!}
                     {!! $link('/admin/maintenance',     'bell',             'Maintenance Alerts','admin/maintenance', $sidebarCounts['urgent_alerts'] ?: null, 'admin/maintenance-alerts*') !!}
 
-                    {!! $section('R&D Researcher Panel') !!}
-                    {!! $link('/admin/researcher-panel', 'microscope', 'Researcher Panel', ['admin/researcher-panel*', 'admin/maintenance-alerts/researcher-panel*']) !!}
-                    {!! $link('/admin/researcher-simulator', 'sliders-horizontal', 'Interactive Simulator', ['admin/researcher-simulator*']) !!}
-                    {!! $link('/admin/researcher-colab', 'terminal', 'ML Colab Lab', ['admin/researcher-colab*']) !!}
-                    {!! $link('/admin/maintenance-alerts/predictive-analytics', 'cpu', 'ML Data & Training', 'admin/maintenance-alerts/predictive-analytics*') !!}
-
                     {!! $section('Inventory') !!}
                     {!! $link('/admin/spare-parts',     'package',          'Inventory',         'admin/spare-parts*', $sidebarCounts['low_stock'] ?: null) !!}
                     {!! $link('/admin/suppliers',       'truck',            'Suppliers',         'admin/suppliers*') !!}
@@ -212,6 +201,33 @@
                     {!! $link('/admin/predictions/proofread',   'trending-down',    'Demand & Predictions',      'admin/predictions/proofread*') !!}
                     {!! $link('/admin/reports',                 'bar-chart-2',      'Reports',                   'admin/reports') !!}
                     {!! $link('/admin/activity-log',            'history',          'Activity Log',              'admin/activity-log*') !!}
+
+                    @php
+                        $isRdActive = request()->is(
+                            'admin/researcher-panel*',
+                            'admin/maintenance-alerts/researcher-panel*',
+                            'admin/researcher-simulator*',
+                            'admin/researcher-colab*',
+                            'admin/maintenance-alerts/predictive-analytics*'
+                        );
+                    @endphp
+                    <div class="mt-4 pt-3 border-t border-gray-800/80" x-data="{ open: {{ $isRdActive ? 'true' : 'false' }} }">
+                        <button type="button" @click="open = !open" :aria-expanded="open.toString()"
+                            class="w-full flex items-center justify-between px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 hover:text-gray-200 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-gray-500" aria-hidden="true"></i>
+                                <span>R&amp;D / AI Lab</span>
+                            </span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-500 transition-transform duration-150"
+                                :class="open ? 'rotate-180' : ''" aria-hidden="true"></i>
+                        </button>
+                        <div x-show="open" x-transition class="mt-1 space-y-0.5" @if(!$isRdActive) style="display:none" @endif>
+                            {!! $link('/admin/researcher-panel', 'microscope', 'Researcher Panel', ['admin/researcher-panel*', 'admin/maintenance-alerts/researcher-panel*']) !!}
+                            {!! $link('/admin/researcher-simulator', 'sliders-horizontal', 'Interactive Simulator', ['admin/researcher-simulator*']) !!}
+                            {!! $link('/admin/researcher-colab', 'terminal', 'ML Colab Lab', ['admin/researcher-colab*']) !!}
+                            {!! $link('/admin/maintenance-alerts/predictive-analytics', 'cpu', 'ML Data & Training', 'admin/maintenance-alerts/predictive-analytics*') !!}
+                        </div>
+                    </div>
 
                 @elseif(auth()->user()->role === 'staff')
                     {!! $section('Overview') !!}

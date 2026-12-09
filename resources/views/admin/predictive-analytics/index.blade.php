@@ -3,7 +3,7 @@
 @section('hide-global-errors', '1')
 
 @push('head')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+@vite('resources/js/charts.js')
 <style>
     .badge-low    { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
     .badge-medium { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }

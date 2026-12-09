@@ -3,10 +3,6 @@
 @section('body-class', 'min-h-screen flex flex-col items-center justify-center p-4 pb-24 sm:p-6')
 @section('body-style', 'background: linear-gradient(135deg, #09132b 0%, #112352 50%, #071129 100%);')
 
-@push('head')
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer fetchpriority="low"></script>
-@endpush
-
 @section('content')
 
     {{-- Main Container --}}

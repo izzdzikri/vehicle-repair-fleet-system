@@ -136,7 +136,7 @@
     @endforeach
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+@vite('resources/js/kanban.js')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const columns    = document.querySelectorAll('.kanban-column');

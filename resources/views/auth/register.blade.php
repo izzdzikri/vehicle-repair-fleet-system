@@ -2,10 +2,6 @@
 @section('title', 'Register — Vehicle Repair System')
 @section('body-class', 'min-h-screen flex flex-col items-center justify-center py-10')
 
-@push('head')
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer fetchpriority="low"></script>
-@endpush
-
 @section('content')
 
 <div class="w-full max-w-md px-4">
