@@ -17,14 +17,14 @@
     {{-- Screen Action Bar (Hidden when printing) --}}
     <div class="flex justify-between items-center no-print flex-wrap gap-3">
         <a href="javascript:history.back()"
-            class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs transition">
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
             <span>Back to Payroll</span>
         </a>
 
         <div class="flex items-center gap-2">
             <button onclick="window.print()"
-                class="flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white px-4 py-2 rounded-xl hover:bg-slate-800 transition shadow-xs">
+                class="flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white px-4 py-2 rounded-xl hover:bg-slate-800 transition shadow-sm">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 <span>Print Payslip Voucher</span>
             </button>

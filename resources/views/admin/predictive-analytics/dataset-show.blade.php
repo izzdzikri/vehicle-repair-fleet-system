@@ -13,7 +13,7 @@
 <div class="space-y-6">
 
     {{-- ── Breadcrumb & Action Header ──────────────────────────────────────── --}}
-    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-5">
+    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
                 <nav class="flex items-center gap-2 text-xs text-gray-500 mb-2">
@@ -50,13 +50,13 @@
 
             <div class="flex items-center gap-2.5 flex-wrap">
                 <a href="{{ route('admin.predictive-analytics.datasets.download', $dataset) }}"
-                   class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-2xs">
+                   class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-sm">
                     <i data-lucide="download" class="w-4 h-4 text-gray-500"></i>
                     <span>Export CSV</span>
                 </a>
 
                 <a href="{{ route('admin.predictive-analytics.index', ['tab' => 'train', 'dataset_id' => $dataset->id]) }}"
-                   class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-xs">
+                   class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-sm">
                     <i data-lucide="cpu" class="w-4 h-4 text-indigo-200"></i>
                     <span>Train Models with this Data →</span>
                 </a>
@@ -72,7 +72,7 @@
     {{-- ── Dataset Metrics KPI Strip ────────────────────────────────────────── --}}
     <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         {{-- Total Records --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 p-4 shadow-2xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-4 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Records</span>
                 <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
@@ -84,7 +84,7 @@
         </div>
 
         {{-- High Urgency Count --}}
-        <div class="bg-white rounded-xl border border-rose-200/80 p-4 shadow-2xs">
+        <div class="bg-white rounded-xl border border-rose-200/80 p-4 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-rose-700 uppercase tracking-wider">High Urgency</span>
                 <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -101,7 +101,7 @@
         </div>
 
         {{-- Medium Urgency Count --}}
-        <div class="bg-white rounded-xl border border-amber-200/80 p-4 shadow-2xs">
+        <div class="bg-white rounded-xl border border-amber-200/80 p-4 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">Medium Urgency</span>
                 <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -118,7 +118,7 @@
         </div>
 
         {{-- Low Urgency Count --}}
-        <div class="bg-white rounded-xl border border-emerald-200/80 p-4 shadow-2xs">
+        <div class="bg-white rounded-xl border border-emerald-200/80 p-4 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Low / Normal</span>
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -135,7 +135,7 @@
         </div>
 
         {{-- Fleet Averages --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 p-4 shadow-2xs col-span-2 sm:col-span-2 lg:col-span-1">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-4 shadow-sm col-span-2 sm:col-span-2 lg:col-span-1">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Fleet Averages</span>
                 <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
@@ -152,7 +152,7 @@
     </div>
 
     {{-- ── Search & Filter Controls ────────────────────────────────────────── --}}
-    <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-4">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
         <form action="{{ route('admin.predictive-analytics.datasets.show', $dataset) }}" method="GET" class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="flex items-center gap-2 flex-1 flex-wrap sm:flex-nowrap">
                 {{-- Search Box --}}
@@ -226,7 +226,7 @@
     </div>
 
     {{-- ── Full Tabular Dataset Grid ────────────────────────────────────────── --}}
-    <div class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
             <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
                 <i data-lucide="table-properties" class="w-4 h-4 text-indigo-600"></i>
@@ -249,7 +249,7 @@
         @else
         <div class="overflow-x-auto max-h-[650px] relative">
             <table class="w-full text-xs text-left border-collapse">
-                <thead class="bg-slate-900 text-white font-bold uppercase tracking-wider sticky top-0 z-10 shadow-xs">
+                <thead class="bg-slate-900 text-white font-bold uppercase tracking-wider sticky top-0 z-10 shadow-sm">
                     <tr>
                         <th class="px-3.5 py-3 text-center w-12">#</th>
                         <th class="px-3 py-3">Vehicle ID</th>

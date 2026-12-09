@@ -300,13 +300,13 @@ function chatbotComponent() {
 
 <div x-data="chatbotComponent()"
     @open-chatbot.window="open = true; dismissTeaser(); if ($event.detail && $event.detail.prompt) { send($event.detail.prompt); } $nextTick(() => scrollToBottom());"
-    @keydown.escape.window="if(isFullScreen) isFullScreen = false"
+    @keydown.escape.window="if (isFullScreen) { isFullScreen = false; } else if (open) { open = false; }"
     class="fixed bottom-4 right-4 z-50 no-print">
 
     {{-- Backdrop for Fullscreen Mode --}}
     <div x-show="open && isFullScreen" x-transition.opacity
         @click="isFullScreen = false"
-        class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40"
+        class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40"
         style="display:none;"></div>
 
     {{-- Teaser Speech Bubble (Persistent on login page; throttled on internal dashboards) --}}
@@ -338,22 +338,26 @@ function chatbotComponent() {
         </div>
 
         <button type="button" @click.stop="dismissTeaser()"
-            class="text-gray-400 hover:text-gray-700 -mr-1 -mt-1 p-1 rounded-md hover:bg-gray-100 transition relative z-10"
+            class="text-gray-400 hover:text-gray-700 -mr-1 -mt-1 p-1 rounded-md hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition relative z-10"
+            :aria-label="lang === 'ms' ? 'Tutup' : 'Close'"
             :title="lang === 'ms' ? 'Tutup' : 'Close'">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
     </div>
 
     {{-- Chat Bubble Toggle Button (Hidden when chat is open in fullscreen mode) --}}
-    <button x-show="!open || !isFullScreen"
+    <button type="button" x-show="!open || !isFullScreen"
         @click="open = !open; dismissTeaser(); $nextTick(() => { scrollToBottom(); if (window.lucide) lucide.createIcons(); })"
-        class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-slate-900 text-white shadow-xl
-               flex items-center justify-center hover:bg-slate-800 transition transform hover:scale-105 focus:outline-none"
+        :aria-label="open ? (lang === 'ms' ? 'Tutup Pembantu AI Teraju Setia' : 'Close Teraju Workshop AI') : (lang === 'ms' ? 'Buka Pembantu AI Teraju Setia' : 'Open Teraju Workshop AI')"
+        :aria-expanded="open.toString()"
+        aria-controls="teraju-chatbot-panel"
+        class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-900 text-white shadow-xl
+               flex items-center justify-center hover:bg-slate-800 transition transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
         style="box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.4);"
         title="Buka Pembantu AI Teraju Setia">
         
         <div x-show="!open" class="flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
@@ -363,14 +367,18 @@ function chatbotComponent() {
             </span>
         </div>
 
-        <svg x-show="open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+        <svg x-show="open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
     </button>
 
     {{-- Chat Window Modal (Responsive Floating vs Full Screen Mode) --}}
-    <div x-show="open" x-transition
+    <div id="teraju-chatbot-panel"
+        role="dialog"
+        :aria-modal="isFullScreen ? 'true' : 'false'"
+        aria-label="Teraju Workshop AI Chat"
+        x-show="open" x-transition
         :class="isFullScreen
             ? 'fixed inset-2 sm:inset-5 md:inset-8 z-50 rounded-2xl shadow-2xl border border-slate-300'
             : 'absolute bottom-16 right-0 rounded-2xl shadow-2xl border border-gray-200'"
@@ -382,7 +390,7 @@ function chatbotComponent() {
         <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b border-slate-800">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 text-blue-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="11" width="18" height="10" rx="2"></rect>
                         <circle cx="12" cy="5" r="2"></circle>
                         <path d="M12 7v4"></path>
@@ -393,9 +401,9 @@ function chatbotComponent() {
                 <div>
                     <p class="font-bold text-sm leading-tight text-white flex items-center gap-1.5">
                         <span>Teraju Workshop AI</span>
-                        <span class="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded bg-slate-800 text-blue-300 border border-slate-700 font-mono" x-text="lang.toUpperCase()"></span>
+                        <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-blue-300 border border-slate-700 font-mono" x-text="lang.toUpperCase()"></span>
                         @auth
-                            <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-blue-900/80 text-blue-200 border border-blue-700/60">
+                            <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-900/80 text-blue-200 border border-blue-700/60">
                                 {{ auth()->user()->role }}
                             </span>
                         @endauth
@@ -415,17 +423,18 @@ function chatbotComponent() {
             <div class="flex items-center gap-1">
                 {{-- Full-Screen Toggle Button --}}
                 <button type="button" @click="toggleFullScreen()"
-                    class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
+                    class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 transition"
+                    :aria-label="isFullScreen ? (lang === 'ms' ? 'Kecilkan Tetingkap' : 'Exit Full Screen') : (lang === 'ms' ? 'Besarkan Tetingkap (Full Screen)' : 'Full Screen Mode')"
                     :title="isFullScreen ? (lang === 'ms' ? 'Kecilkan Tetingkap' : 'Exit Full Screen') : (lang === 'ms' ? 'Besarkan Tetingkap (Full Screen)' : 'Full Screen Mode')">
                     {{-- Maximize Icon --}}
-                    <svg x-show="!isFullScreen" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg x-show="!isFullScreen" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="15 3 21 3 21 9"></polyline>
                         <polyline points="9 21 3 21 3 15"></polyline>
                         <line x1="21" y1="3" x2="14" y2="10"></line>
                         <line x1="3" y1="21" x2="10" y2="14"></line>
                     </svg>
                     {{-- Minimize Icon --}}
-                    <svg x-show="isFullScreen" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                    <svg x-show="isFullScreen" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
                         <polyline points="4 14 10 14 10 20"></polyline>
                         <polyline points="20 10 14 10 14 4"></polyline>
                         <line x1="14" y1="10" x2="21" y2="3"></line>
@@ -435,9 +444,10 @@ function chatbotComponent() {
 
                 {{-- Reset Chat Button --}}
                 <button type="button" @click="resetChat()"
-                    class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
+                    class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 transition"
+                    :aria-label="lang === 'ms' ? 'Mula Semula Sesi Perbualan' : 'Reset Chat Session'"
                     :title="lang === 'ms' ? 'Mula Semula Sesi Perbualan' : 'Reset Chat Session'">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                         <path d="M3 3v5h5"></path>
                     </svg>
@@ -445,9 +455,10 @@ function chatbotComponent() {
 
                 {{-- Close Window Button --}}
                 <button type="button" @click="open = false; isFullScreen = false;"
-                    class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
+                    class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 transition"
+                    :aria-label="lang === 'ms' ? 'Tutup Chat' : 'Close Chat'"
                     title="Tutup Chat">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
@@ -456,15 +467,15 @@ function chatbotComponent() {
         </div>
 
         {{-- Chat Body --}}
-        <div x-ref="chatBody" class="flex-1 overflow-y-auto p-3.5 bg-slate-50 overscroll-contain">
+        <div x-ref="chatBody" role="log" aria-live="polite" aria-relevant="additions" class="flex-1 overflow-y-auto p-3.5 bg-slate-50 overscroll-contain">
             <div :class="isFullScreen ? 'max-w-4xl mx-auto space-y-3' : 'space-y-3'">
                 <template x-for="(msg, i) in messages" :key="i">
                     <div x-show="msg.text">
                         {{-- Message Bubble --}}
                         <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
                             <div :class="msg.role === 'user'
-                                    ? 'bg-slate-900 text-white rounded-2xl rounded-br-xs px-3.5 py-2.5 text-xs max-w-[85%] shadow-xs leading-relaxed'
-                                    : 'bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-bl-xs px-3.5 py-2.5 text-xs max-w-[92%] shadow-xs leading-relaxed'"
+                                    ? 'bg-slate-900 text-white rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs max-w-[85%] shadow-sm leading-relaxed'
+                                    : 'bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs max-w-[92%] shadow-sm leading-relaxed'"
                                 x-html="formatMessage(msg.text, msg.role)"
                                 style="word-break: break-word;">
                             </div>
@@ -472,7 +483,7 @@ function chatbotComponent() {
 
                         {{-- Interactive Schedule & Slot Picker Calendar Widget --}}
                         <template x-if="msg.show_calendar || msg.action === 'select_slot'">
-                            <div class="mt-2.5 p-3.5 bg-white border border-blue-200 rounded-xl shadow-xs text-xs space-y-2.5 max-w-[95%]">
+                            <div class="mt-2.5 p-3.5 bg-white border border-blue-200 rounded-xl shadow-sm text-xs space-y-2.5 max-w-[95%]">
                                 <div class="flex items-center justify-between pb-1.5 border-b border-gray-100">
                                     <span class="font-bold text-slate-800 flex items-center gap-1.5 text-[11px]">
                                         <svg class="w-3.5 h-3.5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -492,7 +503,7 @@ function chatbotComponent() {
                                         <button type="button" @click="selectDate(day)"
                                             :disabled="!day.is_selectable"
                                             :class="{
-                                                'border-blue-600 bg-blue-50/80 ring-2 ring-blue-500/20 shadow-xs': selectedDay && selectedDay.date === day.date,
+                                                'border-blue-600 bg-blue-50/80 ring-2 ring-blue-500/20 shadow-sm': selectedDay && selectedDay.date === day.date,
                                                 'border-gray-200 bg-white hover:border-blue-400 hover:bg-slate-50 cursor-pointer': day.is_selectable && (!selectedDay || selectedDay.date !== day.date),
                                                 'border-gray-200 bg-gray-100/70 text-gray-400 cursor-not-allowed opacity-50': day.is_past,
                                                 'border-rose-200 bg-rose-50/70 text-rose-500 cursor-not-allowed opacity-60': day.is_saturday || day.is_closed_day,
@@ -506,7 +517,7 @@ function chatbotComponent() {
                                             <span class="text-sm font-extrabold mt-0.5 leading-tight" 
                                                 :class="day.is_past ? 'text-gray-400 line-through' : ((day.is_saturday || day.is_closed_day) ? 'text-rose-600' : 'text-slate-900')"
                                                 x-text="day.day_number"></span>
-                                            <span class="text-[9px] mt-1 px-1 py-0.2 rounded font-semibold whitespace-nowrap"
+                                            <span class="text-[9px] mt-1 px-1 py-0.5 rounded font-semibold whitespace-nowrap"
                                                 :class="{
                                                     'bg-gray-200 text-gray-500 line-through': day.is_past,
                                                     'bg-rose-100 text-rose-700': day.is_saturday || day.is_closed_day,
@@ -549,7 +560,7 @@ function chatbotComponent() {
 
                         {{-- Interactive Service Selection Chips --}}
                         <template x-if="msg.action === 'select_service_type' && msg.service_options">
-                            <div class="mt-2.5 p-3 bg-white border border-slate-200 rounded-xl shadow-xs space-y-2 max-w-[95%]">
+                            <div class="mt-2.5 p-3 bg-white border border-slate-200 rounded-xl shadow-sm space-y-2 max-w-[95%]">
                                 <p class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
                                     <span>🛠️</span>
                                     <span x-text="lang === 'ms' ? 'Pilih Servis Pantas:' : 'Select Common Service:'"></span>
@@ -572,7 +583,7 @@ function chatbotComponent() {
                         <template x-if="msg.appointment_url">
                             <div class="mt-2.5 ml-1 flex items-center gap-2">
                                 <a :href="msg.appointment_url"
-                                    class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition active:scale-95">
+                                    class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition active:scale-95">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                                     <span x-text="lang === 'ms' ? 'Lihat Butiran Temujanji di Sistem' : 'View Appointment in System'"></span>
                                 </a>
@@ -583,22 +594,22 @@ function chatbotComponent() {
                         <template x-if="msg.action === 'confirm_booking'">
                             <div class="mt-2.5 flex flex-wrap items-center gap-2 justify-start ml-1">
                                 <button type="button" @click="confirmBooking()" :disabled="loading"
-                                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50">
+                                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50">
                                     <span>✓</span>
                                     <span x-text="lang === 'ms' ? 'Ya, Sahkan Tempahan' : 'Yes, Confirm Booking'"></span>
                                 </button>
                                 <button type="button" @click="send(lang === 'ms' ? 'Ubah tarikh dan masa temujanji' : 'Change appointment date and time', 'edit_booking_date')" :disabled="loading"
-                                    class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-2xs flex items-center gap-1 transition active:scale-95">
+                                    class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-sm flex items-center gap-1 transition active:scale-95">
                                     <span>📅</span>
                                     <span x-text="lang === 'ms' ? 'Ubah Tarikh/Masa' : 'Change Date/Time'"></span>
                                 </button>
                                 <button type="button" @click="send(lang === 'ms' ? 'Ubah kenderaan temujanji' : 'Change vehicle for appointment', 'edit_booking_vehicle')" :disabled="loading"
-                                    class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-2xs flex items-center gap-1 transition active:scale-95">
+                                    class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-sm flex items-center gap-1 transition active:scale-95">
                                     <span>🚗</span>
                                     <span x-text="lang === 'ms' ? 'Ubah Kenderaan' : 'Change Vehicle'"></span>
                                 </button>
                                 <button type="button" @click="send(lang === 'ms' ? 'Ubah servis atau maklumat simptom' : 'Change service or symptoms', 'edit_booking_service')" :disabled="loading"
-                                    class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-2xs flex items-center gap-1 transition active:scale-95">
+                                    class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-sm flex items-center gap-1 transition active:scale-95">
                                     <span>🛠️</span>
                                     <span x-text="lang === 'ms' ? 'Ubah Servis' : 'Change Service'"></span>
                                 </button>
@@ -614,12 +625,12 @@ function chatbotComponent() {
                         <template x-if="msg.action === 'confirm_invoice_payment'">
                             <div class="mt-2.5 flex flex-wrap items-center gap-2 justify-start ml-1">
                                 <a :href="msg.invoice_url"
-                                    class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition active:scale-95">
+                                    class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm flex items-center gap-1.5 transition active:scale-95">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                                     <span x-text="lang === 'ms' ? 'Lompat ke Bahagian Bayaran' : 'Jump to Payment Section'"></span>
                                 </a>
                                 <button type="button" @click="send(lang === 'ms' ? 'Sahkan tukar status kepada Paid' : 'Confirm mark as paid', 'execute_invoice_payment')" :disabled="loading"
-                                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50">
+                                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50">
                                     <span>✓</span>
                                     <span x-text="lang === 'ms' ? 'Sahkan Lunas (Paid) Sekarang' : 'Confirm Mark as Paid Now'"></span>
                                 </button>
@@ -633,7 +644,7 @@ function chatbotComponent() {
                 </template>
 
                 <div x-show="loading" class="flex justify-start">
-                    <div class="bg-white border border-gray-200 text-gray-500 rounded-2xl rounded-bl-xs px-3.5 py-2 text-xs shadow-xs flex items-center gap-2">
+                    <div class="bg-white border border-gray-200 text-gray-500 rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs shadow-sm flex items-center gap-2">
                         <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span>
                         <span x-text="lang === 'ms' ? 'Sedang memproses maklumat...' : 'Processing request...'"></span>
                     </div>
@@ -648,122 +659,122 @@ function chatbotComponent() {
                     @if(auth()->user()->role === 'staff')
                         {{-- Mechanic / Workshop Technician Pills --}}
                         <button type="button" @click="send(lang === 'ms' ? 'Baki job card saya (had job left?)' : 'My assigned job cards (had job left?)')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🛠️ Baki Job Card Aktif (Had Job Left?)' : '🛠️ Active Assigned Jobs (Had Job Left?)'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Stok mana yang rendah?' : 'Which spare parts are low in stock?')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🔩 Semak Stok Alat Ganti' : '🔩 Check Parts Stock'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Cari invois' : 'Search customer invoices')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🧾 Cari Invois' : '🧾 Search Invoices'"></span>
                         </button>
                         <button type="button" @click="fetchSchedule(); send(lang === 'ms' ? 'Tunjukkan jadual dan kalendar temujanji bengkel' : 'Show workshop appointment schedule and calendar')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📅 Kalendar Slot Bengkel' : '📅 Workshop Slot Calendar'"></span>
                         </button>
 
                     @elseif(auth()->user()->role === 'admin')
                         {{-- Admin Pills --}}
                         <button type="button" @click="send(lang === 'ms' ? 'Laporan harian status temujanji hari ini' : 'Daily report of today appointments')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📊 Laporan & Temujanji Hari Ini' : '📊 Today\'s Appointments & Report'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Cari invois' : 'Search customer invoices')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🧾 Cari Invois Pelanggan' : '🧾 Search Customer Invoices'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Stok mana yang rendah?' : 'Check low stock alerts')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '⚠️ Amaran Stok Rendah' : '⚠️ Low Stock Alerts'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Bila last PO topup restock dibuat?' : 'What is the purchase order restock status?')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📦 Status PO Pesanan' : '📦 Purchase Orders Status'"></span>
                         </button>
                         <button type="button" @click="fetchSchedule(); send(lang === 'ms' ? 'Tunjukkan jadual dan kalendar temujanji bengkel' : 'Show workshop appointment schedule and calendar')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📅 Kalendar Slot' : '📅 Workshop Calendar'"></span>
                         </button>
 
                     @elseif(auth()->user()->role === 'coordinator')
                         {{-- Coordinator Pills --}}
                         <button type="button" @click="send(lang === 'ms' ? 'Status temujanji hari ini' : 'Today appointment arrivals status')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📊 Status Temujanji Hari Ini' : '📊 Today\'s Appointment Status'"></span>
                         </button>
                         <button type="button" @click="fetchSchedule(); send(lang === 'ms' ? 'Tunjukkan jadual dan kalendar temujanji bengkel' : 'Show workshop appointment schedule and calendar')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📅 Kalendar Slot Bengkel' : '📅 Workshop Slot Calendar'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Status lantai bengkel' : 'Workshop service bay status')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🏭 Status Lantai Bengkel' : '🏭 Service Bays Status'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Cari invois' : 'Search customer invoices')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🧾 Cari Invois' : '🧾 Search Invoices'"></span>
                         </button>
 
                     @elseif(auth()->user()->role === 'corporate')
                         {{-- Corporate Fleet Manager Pills --}}
                         <button type="button" @click="send(lang === 'ms' ? 'Status kenderaan armada syarikat saya' : 'Status of my company fleet vehicles')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🚛 Status Armada Syarikat' : '🚛 Company Fleet Status'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Invois belum bayar syarikat saya' : 'Outstanding invoices for my company')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🧾 Invois Tertunggak Syarikat' : '🧾 Outstanding Fleet Invoices'"></span>
                         </button>
                         <button type="button" @click="fetchSchedule(); send(lang === 'ms' ? 'Saya nak tempah slot servis lori syarikat' : 'I want to schedule service for company truck')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📅 Tempah Servis Armada' : '📅 Book Fleet Servicing'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Rekod servis kenderaan syarikat saya' : 'Maintenance service records for our fleet')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📋 Rekod Penyelenggaraan' : '📋 Fleet Maintenance Records'"></span>
                         </button>
 
                     @else
                         {{-- Individual Car Owner Pills --}}
                         <button type="button" @click="fetchSchedule(); send(lang === 'ms' ? 'Saya nak tempah slot temujanji servis kenderaan' : 'I want to book a vehicle service appointment')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📅 Tempah Temujanji Servis' : '📅 Book Service Slot'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Kenderaan saya yang berdaftar' : 'My registered vehicles')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🚗 Kenderaan Berdaftar Saya' : '🚗 My Registered Cars'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Berapa harga servis minyak hitam dan brek?' : 'How much for engine oil and brake servicing?')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '💰 Sebut Harga Upah & Servis' : '💰 Service & Repair Quotes'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Invois kenderaan saya' : 'My service invoices')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '🧾 Invois Servis Saya' : '🧾 My Invoices'"></span>
                         </button>
                         <button type="button" @click="send(lang === 'ms' ? 'Tengok temujanji aktif saya' : 'Show my upcoming appointments')"
-                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                            class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                             <span x-text="lang === 'ms' ? '📋 Rekod Temujanji Saya' : '📋 My Appointments'"></span>
                         </button>
                     @endif
                 @else
                     {{-- Public Guest Visitor Pills (Uniform styling & bilingual) --}}
                     <button type="button" @click="fetchSchedule(); send(lang === 'ms' ? 'Saya nak book appointment servis kenderaan' : 'I want to book a vehicle service appointment')"
-                        class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                        class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                         <span x-text="lang === 'ms' ? '📅 Tempah Slot Servis' : '📅 Book Service Slot'"></span>
                     </button>
                     <button type="button" @click="send(lang === 'ms' ? 'Berapa kos servis minyak hitam dan tukar pad brek?' : 'How much for engine oil service and brake pads replacement?')"
-                        class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                        class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                         <span x-text="lang === 'ms' ? '💰 Kadar Upah Servis' : '💰 Service & Labour Rates'"></span>
                     </button>
                     <button type="button" @click="send(lang === 'ms' ? 'Di mana lokasi bengkel dan waktu operasi?' : 'What are the workshop location and opening hours?')"
-                        class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                        class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                         <span x-text="lang === 'ms' ? '📍 Lokasi & Waktu Operasi' : '📍 Location & Operating Hours'"></span>
                     </button>
                     <button type="button" @click="send(lang === 'ms' ? 'Senaraikan alat ganti dan bateri kereta' : 'List available spare parts and car batteries')"
-                        class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                        class="shrink-0 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-full px-3 py-1 font-medium shadow-sm transition active:scale-95 flex items-center gap-1.5">
                         <span x-text="lang === 'ms' ? '🔩 Bateri & Alat Ganti' : '🔩 Spare Parts & Batteries'"></span>
                     </button>
                 @endauth
@@ -776,14 +787,16 @@ function chatbotComponent() {
                 <input type="text" x-model="input"
                     @keydown.enter="send()"
                     autocomplete="off" enterkeyhint="send"
+                    :aria-label="lang === 'ms' ? 'Tulis mesej kepada pembantu bengkel' : 'Message workshop assistant'"
                     :placeholder="lang === 'ms' ? 'Tanya masalah kenderaan, tugasan kerja, harga, atau tempah servis...' : 'Ask about vehicle issues, work tasks, pricing, or book...'"
                     class="flex-1 border border-gray-300 rounded-lg px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 bg-gray-50 focus:bg-white transition">
                 
-                <button @click="send()" :disabled="loading"
+                <button type="button" @click="send()" :disabled="loading"
                     class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center
-                           hover:bg-slate-800 disabled:opacity-50 shrink-0 shadow-xs transition transform active:scale-95"
+                           hover:bg-slate-800 disabled:opacity-50 shrink-0 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 transition transform active:scale-95"
+                    :aria-label="lang === 'ms' ? 'Hantar Mesej' : 'Send Message'"
                     :title="lang === 'ms' ? 'Hantar Mesej' : 'Send Message'">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
                     </svg>

@@ -15,11 +15,11 @@
     </div>
     <div class="flex items-center gap-2">
         <a href="/admin/job-cards/board"
-            class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-xs flex items-center gap-1.5">
+            class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
             <i data-lucide="kanban" class="w-4 h-4 text-purple-600"></i> Kanban Board
         </a>
         <a href="/admin/job-cards/create"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
             <i data-lucide="plus" class="w-4 h-4"></i> New Job Card
         </a>
     </div>
@@ -34,9 +34,9 @@
             <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input type="text" name="search" value="{{ $search }}"
                 placeholder="Search plate number or mechanic..."
-                class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
-        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
             Search
         </button>
         @if($search)
@@ -57,19 +57,19 @@
     @endphp
     <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
         <a href="{{ $tabHref() }}"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('stage') ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('stage') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             All <span class="ml-1 opacity-75 font-normal">({{ $stageCounts['all'] }})</span>
         </a>
         @foreach(['received','diagnosing','waiting_parts','repairing','quality_check','completed'] as $stage)
         <a href="{{ $tabHref($stage) }}"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border capitalize {{ request('stage') === $stage ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border capitalize {{ request('stage') === $stage ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             {{ ucfirst(str_replace('_',' ',$stage)) }} <span class="ml-1 opacity-75 font-normal">({{ $stageCounts[$stage] }})</span>
         </a>
         @endforeach
     </div>
 </div>
 
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
     <table class="w-full text-left">
         <thead>
@@ -95,11 +95,11 @@
                         </span>
                         @if($job->vehicle)
                             @if($job->vehicle->isFleet())
-                                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
                                     <i data-lucide="building-2" class="w-2.5 h-2.5 text-amber-600"></i> Fleet: {{ $job->vehicle->company->name ?? 'Corporate' }}
                                 </span>
                             @else
-                                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
                                     <i data-lucide="user" class="w-2.5 h-2.5 text-emerald-600"></i> Individual
                                 </span>
                             @endif
@@ -153,7 +153,7 @@
                 </td>
                 <td class="px-5 py-4 text-right">
                     <a href="/admin/job-cards/{{ $job->id }}"
-                        class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition">
+                        class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                         Details &rarr;
                     </a>
                 </td>

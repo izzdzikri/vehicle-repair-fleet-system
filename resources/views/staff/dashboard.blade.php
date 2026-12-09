@@ -7,7 +7,7 @@
 
 {{-- Today summary --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">My Active Jobs</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Today's Schedule</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -33,7 +33,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">In Progress (Repairing)</span>
             <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -48,9 +48,9 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-center items-center text-center">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-center items-center text-center">
         <a href="/staff/appointments/walkin"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold flex items-center gap-2 transition shadow-xs">
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold flex items-center gap-2 transition shadow-sm">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
             New Walk-in Intake
         </a>
@@ -61,7 +61,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
     {{-- My Active Jobs --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
             <div>
                 <h2 class="text-base font-bold text-gray-900 tracking-tight">My Assigned Job Cards</h2>
@@ -153,7 +153,7 @@
     </div>
 
     {{-- Today's Appointments --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
             <div>
                 <h2 class="text-base font-bold text-gray-900 tracking-tight">Today's Bay Arrivals</h2>
@@ -208,7 +208,7 @@
 </div>
 
 {{-- Quick Actions --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
     <div class="mb-4">
         <h2 class="text-base font-bold text-gray-900 tracking-tight">Mechanic Quick Shortcuts</h2>
         <p class="text-xs text-gray-500 mt-0.5">Daily tools for the workshop floor</p>

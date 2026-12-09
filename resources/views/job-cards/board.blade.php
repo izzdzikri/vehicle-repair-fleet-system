@@ -27,7 +27,7 @@
     </div>
     <div class="flex items-center gap-2">
         <a href="{{ $prefix }}/job-cards"
-            class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-xs flex items-center gap-1.5">
+            class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
             <i data-lucide="list" class="w-4 h-4 text-gray-500"></i> Table View
         </a>
     </div>
@@ -64,7 +64,7 @@
                 $overdue  = $job->estimated_completion && $job->estimated_completion->isPast() && $stage !== 'completed';
                 $canEdit  = $job->canBeEditedBy($user);
             @endphp
-            <div class="kanban-card {{ $canEdit ? '' : 'kanban-locked' }} bg-white {{ $stageAccents[$stage] }} rounded-xl border border-gray-200 shadow-2xs p-4 transition
+            <div class="kanban-card {{ $canEdit ? '' : 'kanban-locked' }} bg-white {{ $stageAccents[$stage] }} rounded-xl border border-gray-200 shadow-sm p-4 transition
                 {{ $canEdit ? 'cursor-grab active:cursor-grabbing hover:shadow-md hover:border-gray-300' : 'opacity-75 cursor-not-allowed' }}"
                 data-id="{{ $job->id }}">
                 <div class="flex justify-between items-start mb-2">

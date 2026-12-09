@@ -22,11 +22,11 @@
 
         <div class="flex items-center gap-2.5 flex-wrap">
             <a href="{{ route('client.fleet-health-report') }}"
-                class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition inline-flex items-center gap-1.5">
+                class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition inline-flex items-center gap-1.5">
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i> View Printable Fleet Report
             </a>
             <a href="{{ route('client.fleet-health-report.csv') }}"
-                class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-xs transition inline-flex items-center gap-1.5">
+                class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition inline-flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5 text-gray-600"></i> Export CSV
             </a>
         </div>
@@ -60,7 +60,7 @@
     @endif
 
     {{-- Batch Fleet Check Form --}}
-    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-6" x-data="{ selectAll: true }">
+    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-6" x-data="{ selectAll: true }">
         <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-5 flex-wrap gap-2">
             <div>
                 <h3 class="text-base font-bold text-gray-900">Run Batch Predictive Scan</h3>
@@ -160,7 +160,7 @@
     </div>
 
     {{-- Section: Current Predictive Projections Table --}}
-    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4 flex-wrap gap-2">
             <div>
                 <h3 class="text-base font-bold text-gray-900">Current Fleet Projections & Urgent Warnings</h3>
@@ -255,7 +255,7 @@
     </div>
 
     {{-- Section: Inventory Demand Advisory Preview --}}
-    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4 flex-wrap gap-2">
             <div>
                 <h3 class="text-base font-bold text-gray-900">Inventory Demand Advisory Preview</h3>

@@ -44,12 +44,12 @@
         <div class="flex items-center gap-2">
             @if(auth()->user()->role === 'admin')
             <a href="/admin/purchase-orders"
-                class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition shadow-xs flex items-center gap-2">
+                class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-2">
                 <i data-lucide="shopping-cart" class="w-4 h-4 text-purple-600"></i> Purchase Orders
             </a>
             @endif
             <button @click="showAdd = true"
-                class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+                class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
                 <i data-lucide="plus" class="w-4 h-4"></i> Add New Part
             </button>
         </div>
@@ -62,13 +62,13 @@
             <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input type="text" name="search" id="search-input" value="{{ $search }}"
                 placeholder="Search by name, part number, or brand..."
-                class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
-        <button type="submit" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+        <button type="submit" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
             Search
         </button>
         <button type="button" @click="openScanner('search')"
-            class="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 shadow-xs transition"
+            class="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 shadow-sm transition"
             title="Scan barcode / QR code">
             <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-600"></i>
             <span>Scan Barcode</span>
@@ -79,7 +79,7 @@
     </form>
 
     {{-- Parts Table --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-left">
             <thead>
@@ -144,7 +144,7 @@
                                     stock:        '{{ $part->stock }}',
                                     min_stock:    '{{ $part->min_stock }}'
                                 })"
-                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
+                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400"></i>
                                 <span>Edit</span>
                             </button>
@@ -152,7 +152,7 @@
                                 onsubmit="return confirmSubmit(event, {title:'Delete part?', message:'This will permanently delete {{ addslashes($part->name) }} ({{ addslashes($part->part_number) }}) from inventory. This cannot be undone.', confirmLabel:'Delete Part'})">
                                 @csrf @method('DELETE')
                                 <button type="submit"
-                                    class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
+                                    class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
                                     <span>Delete</span>
                                 </button>
@@ -179,7 +179,7 @@
     @if(auth()->user()->hasPermission('inventory.manage'))
     {{-- Add Modal --}}
     <div x-show="showAdd" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6" @click.outside="showAdd = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
@@ -256,7 +256,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Add Part
                     </button>
                 </div>
@@ -267,7 +267,7 @@
     {{-- Edit Modal --}}
     <div x-show="showEdit"
         x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
         style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6" @click.outside="showEdit = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
@@ -338,7 +338,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Save Changes
                     </button>
                 </div>
@@ -354,7 +354,7 @@
          inventory.manage holders, since the "Scan" button next to the
          search bar (usable by anyone) opens it too. --}}
     <div x-show="showScanner" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] flex items-center justify-center p-4"
+        class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
         style="display:none"
         @keydown.escape.window="closeScanner()">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm overflow-hidden">

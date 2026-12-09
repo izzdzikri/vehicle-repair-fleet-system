@@ -7,42 +7,42 @@
 
 {{-- Stat Cards --}}
 <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 text-center hover:shadow-sm transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2">
             <i data-lucide="car" class="w-5 h-5"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Total Vehicles</p>
         <p class="text-3xl font-extrabold text-blue-600 tracking-tight">{{ $totalVehicles }}</p>
     </div>
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 text-center hover:shadow-sm transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-2">
             <i data-lucide="users" class="w-5 h-5"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Total Users</p>
         <p class="text-3xl font-extrabold text-purple-600 tracking-tight">{{ $totalUsers }}</p>
     </div>
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 text-center hover:shadow-sm transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-yellow-50 text-yellow-600 flex items-center justify-center mx-auto mb-2">
             <i data-lucide="clipboard-list" class="w-5 h-5"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Pending Jobs</p>
         <p class="text-3xl font-extrabold text-yellow-600 tracking-tight">{{ $pendingJobs }}</p>
     </div>
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 text-center hover:shadow-sm transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-2">
             <i data-lucide="package" class="w-5 h-5"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Low Stock</p>
         <p class="text-3xl font-extrabold text-red-600 tracking-tight">{{ $lowStock }}</p>
     </div>
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 text-center hover:shadow-sm transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2">
             <i data-lucide="calendar" class="w-5 h-5"></i>
         </div>
         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Today's Apts</p>
         <p class="text-3xl font-extrabold text-emerald-600 tracking-tight">{{ $todayAppointments }}</p>
     </div>
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 text-center hover:shadow-sm transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-2">
             <i data-lucide="clock" class="w-5 h-5"></i>
         </div>
@@ -52,7 +52,7 @@
         <a href="/admin/appointments?status=pending" class="text-xs font-semibold text-blue-600 hover:underline mt-1 block">Review →</a>
         @endif
     </div>
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 text-center hover:shadow-sm transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 text-center hover:shadow-sm transition">
         <div class="w-10 h-10 rounded-lg {{ $staleJobs > 0 ? 'bg-rose-50 text-rose-600' : 'bg-gray-50 text-gray-400' }} flex items-center justify-center mx-auto mb-2">
             <i data-lucide="alarm-clock" class="w-5 h-5"></i>
         </div>
@@ -90,7 +90,7 @@
             <form method="POST" action="/admin/maintenance/predict" class="inline">
                 @csrf
                 <button type="submit"
-                    class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition">
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Run Scanner
                 </button>
             </form>
@@ -219,7 +219,7 @@
 
     {{-- Top High-Urgency Fleet Alerts (Supervisor Focus) --}}
     @if(isset($topHighUrgencyAlerts) && $topHighUrgencyAlerts->count())
-    <div class="mt-4 mb-2 bg-rose-50/70 border border-rose-200/80 rounded-2xl p-5 shadow-xs">
+    <div class="mt-4 mb-2 bg-rose-50/70 border border-rose-200/80 rounded-2xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3.5 flex-wrap gap-2">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse"></span>
@@ -258,7 +258,7 @@
                             <div class="flex items-center gap-1.5">
                                 <p class="font-bold text-gray-900 font-mono text-xs">{{ $alert->vehicle->plate_number ?? '—' }}</p>
                                 @if($alert->vehicle && $alert->vehicle->isFleet())
-                                <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                                     Fleet
                                 </span>
                                 @endif
@@ -275,7 +275,7 @@
                         <td class="py-3 px-3.5 whitespace-nowrap">
                             @if($due)
                             <p class="font-bold text-gray-900 text-xs">{{ $due->format('d M Y') }}</p>
-                            <span class="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold {{ $isOverdue ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800' }}">
+                            <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold {{ $isOverdue ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800' }}">
                                 {{ $isOverdue ? "Overdue by {$daysDiff}d" : "In ~{$daysDiff}d" }}
                             </span>
                             @else
@@ -312,7 +312,7 @@
                         </td>
                         <td class="py-3 px-3.5 text-right whitespace-nowrap">
                             <a href="/admin/appointments/walkin?plate_number={{ urlencode($alert->vehicle->plate_number ?? '') }}&service_type={{ urlencode($alert->alert_type) }}"
-                               class="inline-flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow-xs transition">
+                               class="inline-flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow-sm transition">
                                 <span>Schedule</span>
                                 <i data-lucide="arrow-right" class="w-3 h-3"></i>
                             </a>
@@ -335,12 +335,12 @@
             </p>
             <div class="flex items-center gap-1 bg-gray-100 p-0.5 rounded-lg text-xs">
                 <button type="button" @click="viewMode = 'table'"
-                    :class="viewMode === 'table' ? 'bg-white text-gray-900 font-semibold shadow-xs' : 'text-gray-500 hover:text-gray-900'"
+                    :class="viewMode === 'table' ? 'bg-white text-gray-900 font-semibold shadow-sm' : 'text-gray-500 hover:text-gray-900'"
                     class="px-2.5 py-1 rounded-md transition">
                     Table View
                 </button>
                 <button type="button" @click="viewMode = 'cards'"
-                    :class="viewMode === 'cards' ? 'bg-white text-gray-900 font-semibold shadow-xs' : 'text-gray-500 hover:text-gray-900'"
+                    :class="viewMode === 'cards' ? 'bg-white text-gray-900 font-semibold shadow-sm' : 'text-gray-500 hover:text-gray-900'"
                     class="px-2.5 py-1 rounded-md transition">
                     Cards View
                 </button>
@@ -414,7 +414,7 @@
                             <div class="mt-1 flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[10px] font-bold text-gray-800">{{ $alert->plain_confidence }}</span>
                                 @if($alert->plain_agreement_rate)
-                                <span class="text-[10px] text-indigo-700 font-semibold bg-indigo-50 border border-indigo-100 px-1 py-0.2 rounded">
+                                <span class="text-[10px] text-indigo-700 font-semibold bg-indigo-50 border border-indigo-100 px-1 py-0.5 rounded">
                                     {{ $alert->plain_agreement_rate }}
                                 </span>
                                 @endif
@@ -422,7 +422,7 @@
                         </td>
                         <td class="py-3 px-4 text-right">
                             <a href="/admin/appointments?search={{ $alert->vehicle->plate_number ?? '' }}"
-                                class="inline-flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 text-white font-medium px-3 py-1.5 rounded-lg shadow-xs transition">
+                                class="inline-flex items-center gap-1 text-xs bg-slate-900 hover:bg-slate-800 text-white font-medium px-3 py-1.5 rounded-lg shadow-sm transition">
                                 Action <i data-lucide="chevron-right" class="w-3 h-3"></i>
                             </a>
                         </td>
@@ -485,7 +485,7 @@
                         @endif
                     </div>
                     <a href="/admin/appointments?search={{ $alert->vehicle->plate_number ?? '' }}"
-                        class="text-xs bg-slate-900 text-white hover:bg-slate-800 font-medium px-2.5 py-1 rounded-md transition shadow-xs">
+                        class="text-xs bg-slate-900 text-white hover:bg-slate-800 font-medium px-2.5 py-1 rounded-md transition shadow-sm">
                         Action &rarr;
                     </a>
                 </div>
@@ -505,7 +505,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
 
     {{-- Recent Job Cards --}}
-    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
             <div>
                 <h2 class="text-base font-bold text-gray-900 tracking-tight">Recent Job Cards</h2>
@@ -567,7 +567,7 @@
     </div>
 
     {{-- Staff Workload --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 flex flex-col justify-between">
         <div>
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-100">
                 <h2 class="text-base font-bold text-gray-900 tracking-tight">Staff Workload</h2>
@@ -605,43 +605,43 @@
 </div>
 
 {{-- Quick Actions --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
     <div class="mb-4">
         <h2 class="text-base font-bold text-gray-900 tracking-tight">Operational Quick Actions</h2>
         <p class="text-xs text-gray-500 mt-0.5">Fast shortcuts to everyday fleet operations</p>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <a href="/admin/appointments/queue" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-blue-400 hover:shadow-xs hover:bg-blue-50/30 text-center transition">
+        <a href="/admin/appointments/queue" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-blue-400 hover:shadow-sm hover:bg-blue-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition">
                 <i data-lucide="clock" class="w-5 h-5"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-blue-700">Today's Queue</span>
         </a>
-        <a href="/admin/job-cards/schedule" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-purple-400 hover:shadow-xs hover:bg-purple-50/30 text-center transition">
+        <a href="/admin/job-cards/schedule" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-purple-400 hover:shadow-sm hover:bg-purple-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition">
                 <i data-lucide="list-ordered" class="w-5 h-5"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-purple-700">Job Schedule</span>
         </a>
-        <a href="/admin/invoices" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-emerald-400 hover:shadow-xs hover:bg-emerald-50/30 text-center transition">
+        <a href="/admin/invoices" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-emerald-400 hover:shadow-sm hover:bg-emerald-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition">
                 <i data-lucide="receipt" class="w-5 h-5"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-emerald-700">Invoices</span>
         </a>
-        <a href="/admin/purchase-orders" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-amber-400 hover:shadow-xs hover:bg-amber-50/30 text-center transition">
+        <a href="/admin/purchase-orders" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-amber-400 hover:shadow-sm hover:bg-amber-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition">
                 <i data-lucide="shopping-cart" class="w-5 h-5"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-amber-700">Purchase Orders</span>
         </a>
-        <a href="/admin/suppliers" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-cyan-400 hover:shadow-xs hover:bg-cyan-50/30 text-center transition">
+        <a href="/admin/suppliers" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-cyan-400 hover:shadow-sm hover:bg-cyan-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600 group-hover:bg-cyan-600 group-hover:text-white transition">
                 <i data-lucide="truck" class="w-5 h-5"></i>
             </div>
             <span class="text-xs font-semibold text-gray-800 group-hover:text-cyan-700">Suppliers</span>
         </a>
-        <a href="/admin/staff-management/attendance" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-rose-400 hover:shadow-xs hover:bg-rose-50/30 text-center transition">
+        <a href="/admin/staff-management/attendance" class="group flex flex-col items-center gap-2.5 p-4 rounded-xl border border-gray-200 bg-white hover:border-rose-400 hover:shadow-sm hover:bg-rose-50/30 text-center transition">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition">
                 <i data-lucide="user-cog" class="w-5 h-5"></i>
             </div>

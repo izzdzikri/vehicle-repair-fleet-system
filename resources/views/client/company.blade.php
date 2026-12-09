@@ -9,7 +9,7 @@
     <div class="space-y-6">
 
         {{-- Company Info Card --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div class="flex items-start gap-4">
                 <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
                     <i data-lucide="building-2" class="w-6 h-6"></i>
@@ -36,7 +36,7 @@
         </div>
 
         {{-- PICs List --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
                 <div>
                     <h2 class="text-base font-bold text-gray-900">Persons In Charge</h2>
@@ -58,13 +58,14 @@
                 <div class="flex items-center gap-3 p-3.5 border rounded-xl transition
                     {{ $pic->id === auth()->id() ? 'border-blue-300 bg-blue-50/40' : 'border-gray-200/80 hover:bg-gray-50/50' }}">
                     <img src="{{ $pic->avatar_url }}"
+                        alt="{{ $pic->name }}"
                         class="w-10 h-10 rounded-full object-cover shrink-0 border-2
                         {{ $pic->pic_role === 'primary' ? 'border-blue-400' : 'border-gray-200' }}">
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <p class="text-sm font-bold text-gray-900">{{ $pic->name }}</p>
                             @if($pic->id === auth()->id())
-                            <span class="text-xs bg-blue-600 text-white font-bold px-1.5 py-0.2 rounded">You</span>
+                            <span class="text-xs bg-blue-600 text-white font-bold px-1.5 py-0.5 rounded">You</span>
                             @endif
                         </div>
                         <p class="text-xs text-gray-500 truncate">{{ $pic->email }}</p>
@@ -109,24 +110,24 @@
     <div class="lg:col-span-1">
 
         @if(auth()->user()->isPrimaryPic())
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6" x-data="{ tab: 'add' }">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6" x-data="{ tab: 'add' }">
             <h2 class="text-base font-bold text-gray-900 mb-1">Account Management</h2>
             <p class="text-xs font-medium text-gray-500 mb-4">Submit requests for administrator approval</p>
 
             {{-- Tabs --}}
             <div class="flex gap-1.5 mb-5 p-1 bg-gray-100 rounded-lg">
                 <button @click="tab='add'"
-                    :class="tab==='add' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="tab==='add' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex-1 py-1.5 rounded-md text-xs transition text-center">
                     Add PIC
                 </button>
                 <button @click="tab='remove'"
-                    :class="tab==='remove' ? 'bg-white text-amber-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="tab==='remove' ? 'bg-white text-amber-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex-1 py-1.5 rounded-md text-xs transition text-center">
                     Remove PIC
                 </button>
                 <button @click="tab='close'"
-                    :class="tab==='close' ? 'bg-white text-rose-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="tab==='close' ? 'bg-white text-rose-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex-1 py-1.5 rounded-md text-xs transition text-center">
                     Close Account
                 </button>
@@ -190,7 +191,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <button type="submit"
-                        class="w-full bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs mt-2 transition">
+                        class="w-full bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm mt-2 transition">
                         Submit PIC Request
                     </button>
                 </form>
@@ -228,7 +229,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <button type="submit"
-                        class="w-full bg-amber-600 text-white px-5 py-2.5 rounded-lg hover:bg-amber-700 text-sm font-semibold shadow-xs mt-2">
+                        class="w-full bg-amber-600 text-white px-5 py-2.5 rounded-lg hover:bg-amber-700 text-sm font-semibold shadow-sm mt-2">
                         Submit Removal Request
                     </button>
                 </form>
@@ -256,7 +257,7 @@
                             required></textarea>
                     </div>
                     <button type="submit"
-                        class="w-full bg-rose-600 text-white px-5 py-2.5 rounded-lg hover:bg-rose-700 text-sm font-semibold shadow-xs">
+                        class="w-full bg-rose-600 text-white px-5 py-2.5 rounded-lg hover:bg-rose-700 text-sm font-semibold shadow-sm">
                         Confirm Account Closure Request
                     </button>
                 </form>
@@ -265,7 +266,7 @@
 
         @else
         {{-- Secondary/Viewer sees read-only notice --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <h2 class="text-base font-bold text-gray-900 mb-2">Account Management</h2>
             <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600">
                 <p class="font-bold text-gray-900 mb-1">◎ Read-Only Access: Secondary (Viewer) PIC</p>
@@ -286,7 +287,7 @@
 
     {{-- RIGHT COLUMN: Request History --}}
     <div>
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-base font-bold text-gray-900">Request History</h2>
                 <span class="text-xs font-semibold px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md">{{ $requests->count() }} total</span>

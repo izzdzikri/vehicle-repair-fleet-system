@@ -5,7 +5,7 @@
 <div class="max-w-3xl mx-auto space-y-6">
 
     <a href="/admin/users"
-        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs transition">
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to User Directory
     </a>
 
@@ -17,7 +17,7 @@
     @endif
 
     {{-- Profile Card --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex items-center gap-5 mb-6 pb-6 border-b border-gray-100 flex-wrap">
             <img src="{{ $user->avatar_url }}"
                 alt="Avatar"
@@ -145,7 +145,7 @@
 
     {{-- Role & Permissions (staff only) --}}
     @if($user->role === 'staff')
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <h3 class="text-base font-bold text-gray-900 mb-1">Staff Sub-Role & System Permissions</h3>
         <p class="text-xs text-gray-500 mb-4 leading-relaxed">
             Assign workshop duties and operational permissions. A staff member can hold multiple permissions at once.
@@ -176,7 +176,7 @@
             </div>
             <div class="pt-2">
                 <button type="submit"
-                    class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition inline-flex items-center gap-2">
+                    class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition inline-flex items-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4"></i> Save Role & Permissions
                 </button>
             </div>
@@ -186,7 +186,7 @@
 
     {{-- Vehicles — customers & corporate --}}
     @if($vehicles !== null)
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-4">
             <h3 class="text-base font-bold text-gray-900">Registered Vehicles</h3>
             <span class="text-xs font-semibold px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-md">{{ $vehicles->count() }} total</span>
@@ -229,7 +229,7 @@
 
     {{-- Assigned Jobs — staff --}}
     @if($assignedJobs !== null)
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-4">
             <h3 class="text-base font-bold text-gray-900">Assigned Job Cards</h3>
             <span class="text-xs font-semibold px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-md">{{ $assignedJobs->count() }} total</span>

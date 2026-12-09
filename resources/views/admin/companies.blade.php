@@ -11,13 +11,13 @@
             <p class="text-xs font-medium text-gray-500 mt-0.5">Manage registered corporate client organizations and fleet contacts</p>
         </div>
         <button @click="showAdd = true"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-lg text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-xs transition">
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-lg text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-sm transition">
             <i data-lucide="plus" class="w-4 h-4"></i> Add Corporate Client
         </button>
     </div>
 
     {{-- Company List --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-gray-50/75 border-b border-gray-200">
@@ -69,7 +69,7 @@
 
     {{-- Add Company Modal --}}
     <div x-show="showAdd" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6" @click.outside="showAdd = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
@@ -114,7 +114,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Save Company
                     </button>
                 </div>

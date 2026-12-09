@@ -15,7 +15,7 @@
     <p class="text-gray-400 text-sm mt-1">{{ $subtitle }}</p>
     @endif
     @if($actionHref && $actionLabel)
-    <a href="{{ $actionHref }}" class="inline-flex items-center gap-1.5 mt-4 text-xs font-bold bg-slate-900 text-white px-4 py-2.5 rounded-xl hover:bg-slate-800 shadow-xs transition">
+    <a href="{{ $actionHref }}" class="inline-flex items-center gap-1.5 mt-4 text-xs font-bold bg-slate-900 text-white px-4 py-2.5 rounded-xl hover:bg-slate-800 shadow-sm transition">
         {{ $actionLabel }}
     </a>
     @endif

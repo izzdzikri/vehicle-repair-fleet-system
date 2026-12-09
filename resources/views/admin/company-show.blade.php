@@ -5,11 +5,11 @@
 <div class="max-w-3xl mx-auto space-y-6">
 
     <a href="/admin/companies"
-        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs transition">
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Companies
     </a>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-100 flex-wrap gap-2">
             <div>
                 <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $company->name }}</h2>

@@ -9,11 +9,11 @@
                (auth()->user()->role === 'corporate' ? '/client' : '/customer');
     @endphp
     <a href="{{ $base }}/vehicles/{{ $vehicle->id }}"
-        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs mb-4 transition">
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm mb-4 transition">
         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Vehicle Details
     </a>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-7">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-7">
         <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100 flex-wrap gap-2">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
@@ -119,7 +119,7 @@
 
             <div class="pt-3">
                 <button type="submit"
-                    class="w-full bg-slate-900 text-white py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold shadow-xs transition flex items-center justify-center gap-2">
+                    class="w-full bg-slate-900 text-white py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
                     <i data-lucide="save" class="w-4 h-4"></i> Save Changes
                 </button>
             </div>

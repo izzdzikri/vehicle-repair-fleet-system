@@ -39,7 +39,7 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          COLAB HEADER BAR (TITLE, MENU, HARDWARE MONITOR)
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-1">
@@ -80,7 +80,7 @@
 
                 {{-- Run All Cells Button --}}
                 <button type="button" @click="runAllCells()" :disabled="isRunning"
-                        class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer">
+                        class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition cursor-pointer">
                     <i data-lucide="play" class="w-4 h-4" x-show="!isRunning"></i>
                     <svg x-show="isRunning" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -91,7 +91,7 @@
 
                 {{-- Commit as Experiment --}}
                 <button type="button" @click="commitExperiment()" :disabled="isCommitting || isRunning"
-                        class="bg-slate-900 hover:bg-slate-800 disabled:bg-slate-500 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer">
+                        class="bg-slate-900 hover:bg-slate-800 disabled:bg-slate-500 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition cursor-pointer">
                     <i data-lucide="save" class="w-4 h-4 text-indigo-300" x-show="!isCommitting"></i>
                     <svg x-show="isCommitting" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -113,7 +113,7 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          MODEL NAVIGATOR TAB BAR (INDIVIDUAL PANES + ADD ALGORITHM MODEL)
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         {{-- Navigation Tabs Strip --}}
         <div class="flex items-center gap-1 overflow-x-auto py-1 scrollbar-thin">
             {{-- All Cells (Notebook View) --}}
@@ -189,7 +189,7 @@
             {{-- Cell dev: DevMode Trial Scratchpad --}}
             <button type="button" @click="setActivePane('cell_dev')"
                     :class="activePane === 'cell_dev' ? 'nav-tab-active' : 'text-fuchsia-700 hover:text-fuchsia-900 hover:bg-fuchsia-50 bg-fuchsia-50/50 border border-fuchsia-200/80'"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer shadow-2xs">
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer shadow-sm">
                 <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-fuchsia-500"></i>
                 <span>🧪 DevMode Trial</span>
             </button>
@@ -206,7 +206,7 @@
         {{-- Add Algorithm Model Action Button --}}
         <div class="flex items-center gap-2 shrink-0">
             <button type="button" @click="openAddModelModal = true"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                 <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-indigo-200"></i>
                 <span>+ Add Algorithm Model</span>
             </button>
@@ -216,7 +216,7 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          FOCUSED INDIVIDUAL PANE BANNER (WHEN NOT IN "ALL CELLS" MODE)
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div x-show="activePane !== 'all'" class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl p-3.5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div x-show="activePane !== 'all'" class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl p-3.5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
                 <i data-lucide="layers" class="w-4 h-4"></i>
@@ -244,7 +244,7 @@
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
             </button>
             <button type="button" @click="setActivePane('all')"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
                 <i data-lucide="maximize-2" class="w-3 h-3 text-indigo-200"></i>
                 <span>All Cells View</span>
             </button>
@@ -262,7 +262,7 @@
                 {{-- Play / Run Button & Jupyter Execution Index --}}
                 <div class="flex items-center gap-1.5">
                     <button type="button" @click="runSingleCell('{{ $cellKey }}')" :disabled="cellStates['{{ $cellKey }}']?.loading"
-                            class="colab-play-btn bg-white hover:bg-indigo-50 text-indigo-600 border border-gray-200 shadow-2xs cursor-pointer"
+                            class="colab-play-btn bg-white hover:bg-indigo-50 text-indigo-600 border border-gray-200 shadow-sm cursor-pointer"
                             title="Run this cell (Shift + Enter)">
                         <template x-if="!cellStates['{{ $cellKey }}']?.loading">
                             <i data-lucide="play" class="w-4 h-4 ml-0.5 text-indigo-600"></i>
@@ -322,27 +322,27 @@
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
                 <button type="button" @click="injectDevExperiment('clock')"
-                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
+                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
                     <i data-lucide="clock" class="w-3.5 h-3.5 text-fuchsia-600"></i>
                     <span>Exp 1: Live Clock</span>
                 </button>
                 <button type="button" @click="injectDevExperiment('sleep')"
-                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
+                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
                     <i data-lucide="timer" class="w-3.5 h-3.5 text-fuchsia-600"></i>
                     <span>Exp 2: 2s Delay</span>
                 </button>
                 <button type="button" @click="injectDevExperiment('inspect')"
-                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
+                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
                     <i data-lucide="database" class="w-3.5 h-3.5 text-indigo-600"></i>
                     <span>Exp 3: Inspect Tensors</span>
                 </button>
                 <button type="button" @click="injectDevExperiment('error')"
-                        class="px-2.5 py-1 rounded-md bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
+                        class="px-2.5 py-1 rounded-md bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
                     <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600"></i>
                     <span>Exp 4: Trigger Error (1/0)</span>
                 </button>
                 <button type="button" @click="injectDevExperiment('blank')"
-                        class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
+                        class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
                     <i data-lucide="file" class="w-3.5 h-3.5 text-gray-300"></i>
                     <span>Blank Slate</span>
                 </button>
@@ -419,7 +419,7 @@
                     {{-- Play / Run Button & Jupyter Execution Index --}}
                     <div class="flex items-center gap-1.5">
                         <button type="button" @click="runSingleCell(cell.key)" :disabled="cellStates[cell.key]?.loading"
-                                class="colab-play-btn bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-2xs cursor-pointer"
+                                class="colab-play-btn bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-sm cursor-pointer"
                                 title="Run this custom algorithm cell (Shift + Enter)">
                             <template x-if="!cellStates[cell.key]?.loading">
                                 <i data-lucide="play" class="w-4 h-4 ml-0.5 text-indigo-600"></i>
@@ -543,7 +543,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
          style="display: none;">
         <div @click.away="openAddModelModal = false"
              class="bg-white rounded-2xl max-w-3xl w-full border border-gray-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -621,7 +621,7 @@
                         Cancel
                     </button>
                     <button type="button" @click="addNewModel()"
-                            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg text-sm flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Add Model to Notebook</span>
                     </button>

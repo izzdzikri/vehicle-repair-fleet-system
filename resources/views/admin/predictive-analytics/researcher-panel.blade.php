@@ -66,7 +66,7 @@
 @endphp
 
 @if(!$selectedExperiment)
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-12 text-center max-w-lg mx-auto my-12">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-12 text-center max-w-lg mx-auto my-12">
     <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-4">
         <i data-lucide="microscope" class="w-7 h-7"></i>
     </div>
@@ -84,7 +84,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      TOP CONTROLS & ACTIVE EXPERIMENT BAR
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 mb-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 mb-6">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
@@ -128,18 +128,18 @@
             @endif
 
             <button type="button" onclick="openReportModal()"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer">
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition cursor-pointer">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4 text-white"></i> Data Report
             </button>
 
             <a href="{{ route('admin.researcher-panel.export-csv', $selectedExperiment) }}"
-               class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-2xs transition"
+               class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition"
                title="Print full telemetry, reasoning, and predictions into CSV">
                 <i data-lucide="download" class="w-4 h-4"></i> Print into CSV
             </a>
 
             <button type="button" onclick="openLatexModal()"
-                    class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-2xs transition">
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition">
                 <i data-lucide="file-code" class="w-3.5 h-3.5 text-indigo-300"></i> LaTeX Table
             </button>
 
@@ -156,7 +156,7 @@
 ══════════════════════════════════════════════════════════════════════════ --}}
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
     {{-- Rule-Based Card --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 relative overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-violet-500"></div>
         <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-bold text-gray-800 flex items-center gap-2">
@@ -181,7 +181,7 @@
     </div>
 
     {{-- Decision Tree Card --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 relative overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-sky-500"></div>
         <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-bold text-gray-800 flex items-center gap-2">
@@ -205,7 +205,7 @@
     </div>
 
     {{-- Random Forest Card --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 relative overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-emerald-500"></div>
         <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-bold text-gray-800 flex items-center gap-2">
@@ -229,7 +229,7 @@
     </div>
 
     {{-- SVM Card --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 relative overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-amber-500"></div>
         <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-bold text-gray-800 flex items-center gap-2">
@@ -253,7 +253,7 @@
     </div>
 
     {{-- Logistic Regression Card --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 relative overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-rose-500"></div>
         <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-bold text-gray-800 flex items-center gap-2">
@@ -282,7 +282,7 @@
 ══════════════════════════════════════════════════════════════════════════ --}}
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
     {{-- Card 1: Confidence Tiers --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4">
         <div class="flex items-center justify-between mb-2.5">
             <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
                 <i data-lucide="gauge" class="w-4 h-4 text-indigo-500"></i>
@@ -318,7 +318,7 @@
     </div>
 
     {{-- Card 2: 5-Model Consensus --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-2.5">
                 <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -369,7 +369,7 @@
     </div>
 
     {{-- Card 3: Research Insights & Verification Telemetry --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-2.5">
                 <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -382,7 +382,7 @@
             <div class="space-y-1.5 text-xs mb-3">
                 <div class="flex items-center justify-between p-2 rounded-lg bg-gray-50 border border-gray-100">
                     <span class="text-gray-600">ML Divergence from Rule-Based:</span>
-                    <span class="font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.2 rounded text-xs">
+                    <span class="font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded text-xs">
                         {{ $confStats['ml_vs_rb_diff'] }} records
                     </span>
                 </div>
@@ -411,7 +411,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      ACADEMIC RESEARCH INSIGHT (GRANT PAPER FOCUS)
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-900 text-white rounded-xl p-4 mb-5 border border-indigo-900/50 shadow-xs"
+<div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-900 text-white rounded-xl p-4 mb-5 border border-indigo-900/50 shadow-sm"
      x-data="{ expanded: false }">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -469,7 +469,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      FILTERS TOOLBAR
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-3.5 mb-5">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-3.5 mb-5">
     <form method="GET" action="{{ route('admin.researcher-panel') }}" id="filterForm">
         <input type="hidden" name="experiment_id" value="{{ $selectedExperiment->id }}">
 
@@ -543,7 +543,7 @@
      THE 4-MODEL PREDICTION COMPARISON TABLE
 ══════════════════════════════════════════════════════════════════════════ --}}
 <div x-data="predictionAuditController()" @open-audit.window="openAuditModal($event.detail)" class="relative">
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden mb-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden mb-6">
     <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
         <div>
             <h3 class="font-bold text-gray-900 text-sm flex items-center gap-2 uppercase tracking-wider">
@@ -553,11 +553,11 @@
         </div>
         <div class="flex items-center gap-3">
             <button type="button" onclick="openReportModal()"
-                    class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer">
+                    class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer">
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Display Data Report
             </button>
             <a href="{{ route('admin.researcher-panel.export-csv', $selectedExperiment) }}"
-               class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer"
+               class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer"
                title="Print full telemetry, reasoning, and predictions into CSV">
                 <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i> Print into CSV
             </a>
@@ -836,7 +836,7 @@
                         <div id="audit-badge-{{ $pred->id }}" class="inline-block">
                             @if($pred->staff_verification_status === 'pending')
                             <button type="button" @click="openAuditModal({{ $pred->id }})"
-                                    class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1.5 rounded-lg border border-indigo-200 transition shadow-2xs hover:shadow-xs cursor-pointer">
+                                    class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1.5 rounded-lg border border-indigo-200 transition shadow-sm hover:shadow-sm cursor-pointer">
                                 <i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-600"></i>
                                 <span>Audit</span>
                             </button>
@@ -876,7 +876,7 @@
          MODAL: EXPLAINABLE AI (XAI) PREDICTION AUDIT & REASONING INSPECTOR
     ══════════════════════════════════════════════════════════════════════════ --}}
     <div x-show="auditOpen" x-cloak
-         class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+         class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
          style="display:none">
         <div class="bg-white rounded-2xl max-w-5xl w-full border border-gray-200 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto"
              @click.outside="closeAudit()">
@@ -963,7 +963,7 @@
                     </h4>
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                         {{-- Tile 1: Mileage --}}
-                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-2xs">
+                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm">
                             <span class="text-2xs font-bold text-gray-400 uppercase block">Distance Since Service</span>
                             <p class="text-sm font-extrabold text-gray-900 font-mono mt-1"
                                x-text="activePrediction && activePrediction.features ? Number(activePrediction.features.km_since_service).toLocaleString() + ' km' : '—'"></p>
@@ -976,7 +976,7 @@
                         </div>
 
                         {{-- Tile 2: Elapsed Time --}}
-                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-2xs">
+                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm">
                             <span class="text-2xs font-bold text-gray-400 uppercase block">Time Since Service</span>
                             <p class="text-sm font-extrabold text-gray-900 font-mono mt-1"
                                x-text="activePrediction && activePrediction.features ? activePrediction.features.days_since_service + ' days' : '—'"></p>
@@ -989,7 +989,7 @@
                         </div>
 
                         {{-- Tile 3: Daily Cadence --}}
-                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-2xs">
+                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm">
                             <span class="text-2xs font-bold text-gray-400 uppercase block">Daily Mileage Rate</span>
                             <p class="text-sm font-extrabold text-gray-900 font-mono mt-1"
                                x-text="activePrediction && activePrediction.features ? activePrediction.features.daily_km + ' km/d' : '—'"></p>
@@ -997,7 +997,7 @@
                         </div>
 
                         {{-- Tile 4: Terrain Severity --}}
-                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-2xs">
+                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm">
                             <span class="text-2xs font-bold text-gray-400 uppercase block">Terrain Multiplier</span>
                             <p class="text-sm font-extrabold text-gray-900 font-mono mt-1"
                                x-text="activePrediction && activePrediction.features ? activePrediction.features.terrain_severity + 'x' : '—'"></p>
@@ -1005,7 +1005,7 @@
                         </div>
 
                         {{-- Tile 5: Days Remaining (d) --}}
-                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-2xs">
+                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm">
                             <span class="text-2xs font-bold text-gray-400 uppercase block">Days Remaining (d)</span>
                             <p class="text-sm font-extrabold font-mono mt-1"
                                :class="activePrediction && activePrediction.features && activePrediction.features.days_remaining <= 0 ? 'text-rose-600' : (activePrediction && activePrediction.features && activePrediction.features.days_remaining <= 14 ? 'text-amber-600' : 'text-emerald-600')"
@@ -1016,7 +1016,7 @@
                         </div>
 
                         {{-- Tile 6: Fleet Profile --}}
-                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-2xs">
+                        <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm">
                             <span class="text-2xs font-bold text-gray-400 uppercase block">Vehicle Profile</span>
                             <p class="text-sm font-extrabold text-gray-900 font-mono mt-1"
                                x-text="activePrediction && activePrediction.features ? Number(activePrediction.features.total_mileage).toLocaleString() + ' km' : '—'"></p>
@@ -1285,18 +1285,18 @@
                     <div class="mb-3">
                         <textarea x-model="auditNotes" rows="2"
                                   placeholder="Enter technician inspection findings, engineering justification, or component audit observations..."
-                                  class="w-full bg-white border border-gray-200 rounded-lg p-2.5 text-xs text-gray-900 focus:ring-2 focus:ring-indigo-300 outline-none resize-none shadow-2xs"></textarea>
+                                  class="w-full bg-white border border-gray-200 rounded-lg p-2.5 text-xs text-gray-900 focus:ring-2 focus:ring-indigo-300 outline-none resize-none shadow-sm"></textarea>
                     </div>
 
                     {{-- Action Buttons --}}
                     <div class="flex items-center gap-2">
                         <button type="button" @click="submitVerification('verified_correct')" :disabled="submitting"
-                                class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-2xs transition cursor-pointer disabled:opacity-50">
+                                class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50">
                             <i data-lucide="check-circle" class="w-4 h-4"></i>
                             <span>✓ Mark Accurate (Confirm AI Consensus)</span>
                         </button>
                         <button type="button" @click="submitVerification('verified_incorrect')" :disabled="submitting"
-                                class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-2xs transition cursor-pointer disabled:opacity-50">
+                                class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50">
                             <i data-lucide="x-circle" class="w-4 h-4"></i>
                             <span>✗ Flag Inaccurate / False Alarm</span>
                         </button>
@@ -1321,7 +1321,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      MODAL: ACADEMIC LATEX TABLE EXPORT GENERATOR
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div id="latexModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none"
+<div id="latexModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none"
      x-data="{ modalTab: 'table' }">
     <div class="bg-white rounded-2xl max-w-3xl w-full border border-gray-200 shadow-2xl p-6" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
@@ -1342,17 +1342,17 @@
         {{-- Tab Switcher --}}
         <div class="flex items-center gap-2 mb-3 bg-gray-100 p-1 rounded-xl">
             <button type="button" @click="modalTab = 'table'; switchModalTab('table')"
-                    :class="modalTab === 'table' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="modalTab === 'table' ? 'bg-white text-slate-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer">
                 <i data-lucide="table" class="w-3.5 h-3.5"></i> LaTeX Results Table
             </button>
             <button type="button" @click="modalTab = 'methodology'; switchModalTab('methodology')"
-                    :class="modalTab === 'methodology' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="modalTab === 'methodology' ? 'bg-white text-slate-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer">
                 <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Methodology & Formulas
             </button>
             <button type="button" @click="modalTab = 'bibtex'; switchModalTab('bibtex')"
-                    :class="modalTab === 'bibtex' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="modalTab === 'bibtex' ? 'bg-white text-slate-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer">
                 <i data-lucide="quote" class="w-3.5 h-3.5"></i> BibTeX References
             </button>
@@ -1367,7 +1367,7 @@
             <span class="text-xs text-gray-400 font-mono">Click "Copy Active Snippet" and paste directly into Overleaf / LaTeX paper</span>
             <div class="flex items-center gap-2">
                 <button onclick="copyLatexCode()" id="copyLatexBtn"
-                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                     <i data-lucide="copy" class="w-4 h-4"></i> Copy Active Snippet
                 </button>
                 <button onclick="closeLatexModal()"
@@ -1382,7 +1382,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      MODAL: PREDICTIVE ANALYTICS & XAI COMPREHENSIVE DATA REPORT
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div id="reportModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" style="display:none">
+<div id="reportModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" style="display:none">
     <div class="bg-white rounded-2xl max-w-6xl w-full border border-gray-200 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto" onclick="event.stopPropagation()">
 
         {{-- Top Modal Action Header (Navy #111927) --}}
@@ -1406,12 +1406,12 @@
 
             <div class="flex items-center gap-2">
                 <a href="{{ route('admin.researcher-panel.export-csv', $selectedExperiment) }}"
-                   class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-2xs transition">
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>Print into CSV</span>
                 </a>
                 <button type="button" onclick="printReportModal()"
-                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Print (PDF / Paper)</span>
                 </button>
@@ -1495,7 +1495,7 @@
             <div>
                 <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">1. Executive Summary & Benchmark Scorecards</h4>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-2xs">
+                    <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-sm">
                         <span class="text-2xs font-bold text-gray-400 uppercase block">Top Algorithm Accuracy</span>
                         <p class="text-xl font-extrabold text-emerald-600 font-mono mt-1">
                             {{ $topAlgoAcc !== null ? number_format($topAlgoAcc * 100, 1) . '%' : '—' }}
@@ -1503,7 +1503,7 @@
                         <span class="text-2xs text-gray-500 mt-1 block">{{ $topAlgoLabel }}</span>
                     </div>
 
-                    <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-2xs">
+                    <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-sm">
                         <span class="text-2xs font-bold text-gray-400 uppercase block">Global Mean Confidence</span>
                         <p class="text-xl font-extrabold text-indigo-600 font-mono mt-1">
                             {{ $confStats['overall_mean'] }}%
@@ -1511,7 +1511,7 @@
                         <span class="text-2xs text-gray-500 mt-1 block">Across all models</span>
                     </div>
 
-                    <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-2xs">
+                    <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-sm">
                         <span class="text-2xs font-bold text-gray-400 uppercase block">Consensus Agreement</span>
                         <p class="text-xl font-extrabold text-slate-900 font-mono mt-1">
                             {{ $confStats['unanimous_pct'] }}%
@@ -1519,7 +1519,7 @@
                         <span class="text-2xs text-gray-500 mt-1 block">{{ $confStats['unanimous_count'] }} Unanimous Consensus</span>
                     </div>
 
-                    <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-2xs">
+                    <div class="p-3.5 rounded-xl border border-gray-200 bg-white shadow-sm">
                         <span class="text-2xs font-bold text-gray-400 uppercase block">Staff Confirmed Accuracy</span>
                         <p class="text-xl font-extrabold text-emerald-600 font-mono mt-1">
                             {{ $verificationStats['accuracy_rate'] !== null ? $verificationStats['accuracy_rate'] . '%' : 'Awaiting Audit' }}

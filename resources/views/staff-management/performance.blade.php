@@ -14,7 +14,7 @@
         <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">{{ $pendingLeave }}</span>
         @endif
     </a>
-    <a href="/admin/staff-management/performance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-xs">Performance & KPIs</a>
+    <a href="/admin/staff-management/performance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm">Performance & KPIs</a>
     <a href="/staff-management/salary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Payroll & Salary</a>
 </div>
 
@@ -32,28 +32,28 @@
 
     <div class="flex items-center gap-2 flex-wrap">
         {{-- Period Filter Pills --}}
-        <div class="flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-xs text-xs font-semibold">
+        <div class="flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-sm text-xs font-semibold">
             <a href="/admin/staff-management/performance?period=this_month"
-                class="px-3 py-1.5 rounded-lg transition {{ $period === 'this_month' ? 'bg-slate-900 text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100' }}">
+                class="px-3 py-1.5 rounded-lg transition {{ $period === 'this_month' ? 'bg-slate-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
                 This Month
             </a>
             <a href="/admin/staff-management/performance?period=last_month"
-                class="px-3 py-1.5 rounded-lg transition {{ $period === 'last_month' ? 'bg-slate-900 text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100' }}">
+                class="px-3 py-1.5 rounded-lg transition {{ $period === 'last_month' ? 'bg-slate-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
                 Last Month
             </a>
             <a href="/admin/staff-management/performance?period=this_year"
-                class="px-3 py-1.5 rounded-lg transition {{ $period === 'this_year' ? 'bg-slate-900 text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100' }}">
+                class="px-3 py-1.5 rounded-lg transition {{ $period === 'this_year' ? 'bg-slate-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
                 Year {{ now()->year }}
             </a>
             <a href="/admin/staff-management/performance?period=all"
-                class="px-3 py-1.5 rounded-lg transition {{ $period === 'all' ? 'bg-slate-900 text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100' }}">
+                class="px-3 py-1.5 rounded-lg transition {{ $period === 'all' ? 'bg-slate-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
                 All Time
             </a>
         </div>
 
         {{-- Export CSV --}}
         <a href="/admin/staff-management/performance/export?period={{ $period }}"
-            class="bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-700 transition shadow-xs flex items-center gap-1.5">
+            class="bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-700 transition shadow-sm flex items-center gap-1.5">
             <i data-lucide="download" class="w-4 h-4"></i> Export CSV
         </a>
     </div>
@@ -61,7 +61,7 @@
 
 {{-- Workshop KPI Overview Summary Cards --}}
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Repairs Completed</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -74,7 +74,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-emerald-200/80 shadow-xs p-5 bg-emerald-50/20 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-emerald-200/80 shadow-sm p-5 bg-emerald-50/20 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">On-Time Delivery</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -89,7 +89,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-purple-200/80 shadow-xs p-5 bg-purple-50/20 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-purple-200/80 shadow-sm p-5 bg-purple-50/20 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Avg Turnaround</span>
             <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
@@ -104,7 +104,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-amber-200/80 shadow-xs p-5 bg-amber-50/20 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-amber-200/80 shadow-sm p-5 bg-amber-50/20 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Workshop Rating</span>
             <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
@@ -122,19 +122,19 @@
 
 {{-- Performance Email Dispatch Form --}}
 <form method="POST" action="/admin/staff-management/performance/email?period={{ $period }}"
-    class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
+    class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
     @csrf
     <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
         <input type="checkbox" name="notify_staff" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
         <span>Also dispatch individual performance statements directly to technicians' emails</span>
     </label>
-    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2 ml-auto">
+    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2 ml-auto">
         <i data-lucide="mail" class="w-4 h-4"></i> Email Report to Management
     </button>
 </form>
 
 {{-- Main Personnel KPI Table --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
         <div>
             <h2 class="text-base font-bold text-gray-900 tracking-tight">Personnel Productivity Breakdown</h2>
@@ -169,7 +169,7 @@
                             <div>
                                 <p class="font-bold text-sm text-gray-900 flex items-center gap-1.5">
                                     <span>{{ $r->staff->name }}</span>
-                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.2 rounded border
+                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border
                                         {{ $r->staff->role === 'coordinator' ? 'bg-purple-50 text-purple-700 border-purple-200' : 'bg-blue-50 text-blue-700 border-blue-200' }}">
                                         {{ $r->staff->role }}
                                     </span>
@@ -190,7 +190,7 @@
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-sm text-emerald-700">{{ $r->on_time }}</span>
                             <span class="text-xs text-gray-400">/ {{ $r->total_jobs }}</span>
-                            <span class="text-[10px] font-bold px-1.5 py-0.2 rounded border
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border
                                 {{ $r->on_time_pct >= 85 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                                   ($r->on_time_pct >= 70 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200') }}">
                                 {{ $r->on_time_pct }}%

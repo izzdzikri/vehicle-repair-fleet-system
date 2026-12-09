@@ -14,13 +14,13 @@
         };
     @endphp
     <div>
-        <a href="{{ $base }}/vehicles" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs transition">
+        <a href="{{ $base }}/vehicles" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Vehicles
         </a>
     </div>
 
     {{-- Vehicle Header --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <div class="flex justify-between items-start mb-6 pb-5 border-b border-gray-100 flex-wrap gap-4">
             <div>
                 <div class="flex items-center gap-3 flex-wrap">
@@ -30,11 +30,11 @@
 
                     {{-- Ownership Badge --}}
                     @if($vehicle->isFleet())
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 shadow-xs">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 shadow-sm">
                         <i data-lucide="building-2" class="w-3.5 h-3.5 text-amber-600"></i> Corporate Fleet
                     </span>
                     @else
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-xs">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-sm">
                         <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-600"></i> Individual Customer
                     </span>
                     @endif
@@ -70,7 +70,7 @@
 
             <div class="flex items-center gap-2">
                 <a href="{{ $base }}/vehicles/{{ $vehicle->id }}/edit"
-                    class="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-xs flex items-center gap-1.5">
+                    class="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Details
                 </a>
             </div>
@@ -87,7 +87,7 @@
         @endphp
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
             {{-- Fleet Health Score (Top Viva Upgrade) --}}
-            <div class="{{ $healthColor['bg'] }} border {{ $healthColor['border'] }} rounded-xl p-4 text-center col-span-2 lg:col-span-1 shadow-xs">
+            <div class="{{ $healthColor['bg'] }} border {{ $healthColor['border'] }} rounded-xl p-4 text-center col-span-2 lg:col-span-1 shadow-sm">
                 <p class="text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1 flex items-center justify-center gap-1">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5 {{ $healthColor['text'] }}"></i> Health Score
                 </p>
@@ -126,7 +126,7 @@
     </div>
 
     {{-- Predictive Telemetry & Transparent Service Life Progress Bars (Top 1 Wow Factor) --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <div class="flex justify-between items-start mb-6 pb-5 border-b border-gray-100 flex-wrap gap-4">
             <div>
                 <div class="flex items-center gap-2">
@@ -208,7 +208,7 @@
                     {{-- 1-Click Booking Action Button --}}
                     <div class="flex items-center gap-2">
                         <a href="{{ $bookUrl }}"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition">
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition">
                             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                             <span>Book Now</span>
                         </a>
@@ -278,7 +278,7 @@
     </div>
 
     {{-- Service History --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight">Workshop Service History</h3>
@@ -296,7 +296,7 @@
 
             @foreach($vehicle->serviceHistory as $history)
             <div class="relative pl-12 pb-6">
-                <div class="absolute left-2.5 w-3 h-3 rounded-full bg-slate-900 border-2 border-white shadow-xs"></div>
+                <div class="absolute left-2.5 w-3 h-3 rounded-full bg-slate-900 border-2 border-white shadow-sm"></div>
                 <div class="bg-gray-50/70 rounded-xl p-4 border border-gray-100">
                     <div class="flex justify-between items-start mb-1 flex-wrap gap-2">
                         <p class="font-bold text-sm text-gray-900">{{ $history->description }}</p>
@@ -320,7 +320,7 @@
     </div>
 
     {{-- Recent Appointments --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <h3 class="text-base font-bold text-gray-900 tracking-tight mb-4">Recent Booked Appointments</h3>
         <div class="divide-y divide-gray-100">
             @forelse($vehicle->appointments as $apt)
@@ -344,7 +344,7 @@
     </div>
 
     {{-- Trip Logs & Daily Usage Rate --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8" x-data="{ showForm: false }">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8" x-data="{ showForm: false }">
         <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight flex items-center gap-2">
@@ -361,7 +361,7 @@
             <div class="flex items-center gap-2">
                 @if(!$isSecondaryPic)
                 <button type="button" @click="showForm = !showForm"
-                    class="bg-slate-900 text-white hover:bg-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow-xs">
+                    class="bg-slate-900 text-white hover:bg-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span x-text="showForm ? 'Cancel' : 'Log Trip'"></span>
                 </button>
@@ -415,7 +415,7 @@
                         <input type="checkbox" name="update_mileage" value="1" checked class="rounded text-blue-600">
                         <span>Advance vehicle odometer</span>
                     </label>
-                    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs hover:bg-slate-800 font-semibold transition shadow-xs">
+                    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs hover:bg-slate-800 font-semibold transition shadow-sm">
                         Save Trip & Refresh Predictions
                     </button>
                 </div>
@@ -458,7 +458,7 @@
 
     {{-- Maintenance Alerts --}}
     @if($vehicle->maintenanceAlerts->count())
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <h3 class="text-base font-bold text-gray-900 tracking-tight mb-4">Maintenance Alerts & Projections</h3>
         <div class="divide-y divide-gray-100">
             @foreach($vehicle->maintenanceAlerts as $alert)

@@ -18,7 +18,7 @@
 </div>
 
 @if($requests->isEmpty())
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-12 text-center text-gray-400">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-12 text-center text-gray-400">
     <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
     <p class="text-sm font-semibold text-gray-600">No account requests found</p>
     <p class="text-xs text-gray-400 mt-1">Requests from corporate managers or customers will appear here.</p>
@@ -48,7 +48,7 @@
             default    => 'bg-gray-100 text-gray-700 border border-gray-200',
         };
     @endphp
-    <div class="bg-white rounded-xl border p-5 shadow-xs transition
+    <div class="bg-white rounded-xl border p-5 shadow-sm transition
         {{ $req->status === 'pending' ? 'border-amber-300 bg-amber-50/20' : 'border-gray-200/80' }}">
         <div class="flex justify-between items-start flex-wrap gap-4">
             <div class="space-y-1.5 flex-1 min-w-[280px]">
@@ -105,13 +105,13 @@
             <div class="flex items-center gap-2 shrink-0">
                 <form method="POST" action="/admin/account-requests/{{ $req->id }}/approve">
                     @csrf @method('PATCH')
-                    <button class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-700 shadow-xs transition">
+                    <button class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-700 shadow-sm transition">
                         Approve Request
                     </button>
                 </form>
                 <form method="POST" action="/admin/account-requests/{{ $req->id }}/reject">
                     @csrf @method('PATCH')
-                    <button class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-2 rounded-lg text-xs font-bold hover:bg-rose-100 shadow-xs transition">
+                    <button class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-2 rounded-lg text-xs font-bold hover:bg-rose-100 shadow-sm transition">
                         Reject
                     </button>
                 </form>

@@ -6,7 +6,7 @@
 @include('partials.greeting')
 
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Active Jobs</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Today's Queue</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Low Stock</span>
             <div class="w-8 h-8 rounded-lg {{ $lowStockCount > 0 ? 'bg-amber-50 text-amber-600' : 'bg-gray-100 text-gray-400' }} flex items-center justify-center">
@@ -45,7 +45,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Needs Check-in</span>
             <div class="w-8 h-8 rounded-lg {{ $staleCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-gray-100 text-gray-400' }} flex items-center justify-center">
@@ -62,7 +62,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between col-span-2 md:col-span-1">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between col-span-2 md:col-span-1">
         <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Overdue Jobs</span>
             <div class="w-8 h-8 rounded-lg {{ $overdueCount > 0 ? 'bg-amber-50 text-amber-600' : 'bg-gray-100 text-gray-400' }} flex items-center justify-center">
@@ -81,7 +81,7 @@
 </div>
 
 {{-- Quick Actions --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
     <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
         <div>
             <h3 class="text-base font-bold text-gray-900 tracking-tight">Workshop Operations Shortcuts</h3>
@@ -129,7 +129,7 @@
     </div>
 </div>
 
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
         <div>
             <h2 class="text-base font-bold text-gray-900 tracking-tight">Most Urgent Active Work Orders</h2>
@@ -185,7 +185,7 @@
                     @endif
                 </td>
                 <td class="px-5 py-4 text-right">
-                    <a href="/coordinator/job-cards/{{ $job->id }}" class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition">Open &rarr;</a>
+                    <a href="/coordinator/job-cards/{{ $job->id }}" class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">Open &rarr;</a>
                 </td>
             </tr>
             @empty

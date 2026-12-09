@@ -14,7 +14,7 @@
 
 {{-- Customer Stat Grid --}}
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">My Vehicles</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -25,7 +25,7 @@
         <span class="text-xs font-medium text-gray-500 mt-1 inline-block">Registered cars</span>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Appointments</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -36,7 +36,7 @@
         <span class="text-xs font-medium text-emerald-700 mt-1 inline-block">Service bookings</span>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Alerts</span>
             <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -55,7 +55,7 @@
         @endif
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Spent</span>
             <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -69,7 +69,7 @@
 
 {{-- Urgent Alerts Banner --}}
 @if($maintenanceAlerts->where('is_read', false)->count())
-<div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-5 mb-6 shadow-xs">
+<div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-5 mb-6 shadow-sm">
     <div class="flex justify-between items-center mb-3">
         <div class="flex items-center gap-2">
             <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>
@@ -112,14 +112,14 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
     {{-- My Vehicles List --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">My Vehicles</h2>
                 <p class="text-xs font-medium text-gray-500 mt-0.5">{{ $vehicles->count() }} car(s) linked to your account</p>
             </div>
             <a href="/customer/vehicles/create"
-                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
+                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-sm transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Vehicle
             </a>
         </div>
@@ -165,7 +165,7 @@
     </div>
 
     {{-- Recent Appointments --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">Recent Appointments</h2>
@@ -173,7 +173,7 @@
             </div>
             @if(auth()->user()->status === 'active')
             <a href="/customer/appointments/create"
-                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
+                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-sm transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Book Appointment
             </a>
             @endif
@@ -231,7 +231,7 @@
 
 {{-- Service History --}}
 @if($serviceHistory->count())
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
     <div class="flex justify-between items-center mb-4">
         <div>
             <h2 class="text-lg font-bold text-gray-900">Vehicle Service History</h2>

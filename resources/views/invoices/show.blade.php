@@ -11,23 +11,23 @@
         };
     @endphp
     <div class="flex justify-between items-center no-print flex-wrap gap-3">
-        <a href="{{ $backPrefix }}/invoices" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs transition">
+        <a href="{{ $backPrefix }}/invoices" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Invoices
         </a>
         <div class="flex items-center gap-2">
             @if(in_array(auth()->user()->role, ['admin','staff']))
             <form method="POST" action="{{ $backPrefix }}/invoices/{{ $invoice->id }}/resend">
                 @csrf
-                <button type="submit" class="flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 transition shadow-xs">
+                <button type="submit" class="flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 transition shadow-sm">
                     <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email Invoice
                 </button>
             </form>
             @endif
             <a href="{{ $backPrefix }}/invoices/{{ $invoice->id }}/pdf"
-                class="flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition shadow-xs">
+                class="flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition shadow-sm">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF
             </a>
-            <button onclick="window.print()" class="flex items-center gap-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl hover:bg-gray-50 transition shadow-xs">
+            <button onclick="window.print()" class="flex items-center gap-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl hover:bg-gray-50 transition shadow-sm">
                 <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-500"></i> Print
             </button>
         </div>
@@ -35,7 +35,7 @@
 
 
     {{-- Invoice Card --}}
-    <div class="invoice-sheet bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-10">
+    <div class="invoice-sheet bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-10">
         <div class="flex justify-between items-start mb-8 pb-6 border-b border-gray-100 flex-wrap gap-4">
             <div class="flex items-start gap-4">
                 <img src="/images/invoice-logo.png" alt="Teraju Setia Enterprise Logo" class="h-16 w-auto object-contain shrink-0">
@@ -159,7 +159,7 @@
     </div>
 
     {{-- Payment History & Payment Recording Section --}}
-    <div id="payment-section" class="payment-history-sheet bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8 print:p-4 print:mt-4 print:border-gray-200 scroll-mt-8 transition-all duration-300">
+    <div id="payment-section" class="payment-history-sheet bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8 print:p-4 print:mt-4 print:border-gray-200 scroll-mt-8 transition-all duration-300">
         <h3 class="text-base font-bold text-gray-900 tracking-tight mb-4">Payment Transactions History</h3>
         @forelse($invoice->payments as $pay)
         <div class="flex justify-between items-center border-b border-gray-100 py-3 text-sm">
@@ -188,11 +188,11 @@
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Amount (RM) *</label>
                 <input type="number" name="amount" step="0.01" min="0.01" max="{{ $invoice->balance }}"
                     value="{{ $invoice->balance }}"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
             </div>
             <div class="w-44">
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Payment Method *</label>
-                <select name="method" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                <select name="method" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
                     <option value="cash">Cash</option>
                     <option value="bank_transfer">Bank Transfer</option>
                     <option value="card">Card</option>
@@ -202,10 +202,10 @@
             <div class="flex-1 min-w-44">
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Reference No.</label>
                 <input type="text" name="reference_no" placeholder="e.g. TXN-89218"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
             </div>
             <button type="submit"
-                class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-emerald-700 transition shadow-xs flex items-center gap-1.5">
+                class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-emerald-700 transition shadow-sm flex items-center gap-1.5">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i> Record Payment
             </button>
         </form>

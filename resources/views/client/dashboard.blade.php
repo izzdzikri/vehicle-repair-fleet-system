@@ -9,7 +9,7 @@
     </div>
     <div class="flex items-center gap-2.5 mb-6">
         <a href="/client/statement"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition">
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition">
             <i data-lucide="file-text" class="w-4 h-4"></i> Fleet Statement
         </a>
     </div>
@@ -24,7 +24,7 @@
 
 {{-- Executive Stat Grid --}}
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Fleet Size</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -35,7 +35,7 @@
         <span class="text-xs font-medium text-gray-500 mt-1 inline-block">Registered vehicles</span>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Appointments</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -46,7 +46,7 @@
         <span class="text-xs font-medium text-emerald-700 mt-1 inline-block">Recent bookings</span>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Active Alerts</span>
             <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -65,7 +65,7 @@
         @endif
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Spent</span>
             <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -79,7 +79,7 @@
 
 {{-- Urgent Alerts Banner --}}
 @if($maintenanceAlerts->where('is_read', false)->count())
-<div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-5 mb-6 shadow-xs">
+<div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-5 mb-6 shadow-sm">
     <div class="flex justify-between items-center mb-3">
         <div class="flex items-center gap-2">
             <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>
@@ -122,7 +122,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
     {{-- Fleet Vehicles List --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-5">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">Fleet Vehicles</h2>
@@ -130,7 +130,7 @@
             </div>
             @if(!auth()->user()->isSecondaryPic())
             <a href="/client/vehicles/create"
-                class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
+                class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-sm transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Vehicle
             </a>
             @endif
@@ -182,7 +182,7 @@
     </div>
 
     {{-- Recent Appointments --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-5">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">Recent Appointments</h2>
@@ -190,7 +190,7 @@
             </div>
             @if(auth()->user()->status === 'active' && !auth()->user()->isSecondaryPic())
             <a href="/client/appointments/create"
-                class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
+                class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-sm transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Book Appointment
             </a>
             @endif
@@ -253,7 +253,7 @@
 
 {{-- Service History --}}
 @if($serviceHistory->count())
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
     <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
         <div>
             <h2 class="text-lg font-bold text-gray-900">Fleet Service History</h2>
@@ -265,7 +265,7 @@
                 <span class="text-base font-extrabold text-emerald-700">RM {{ number_format($totalSpent, 2) }}</span>
             </div>
             <a href="/client/statement"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition">
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition">
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Full Statement
             </a>
         </div>
@@ -303,7 +303,7 @@
 
 {{-- Company PICs quick view --}}
 @if(isset($companyPics) && $companyPics->count() > 0)
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
     <div class="flex justify-between items-center mb-5">
         <div>
             <h2 class="text-lg font-bold text-gray-900">Authorized Persons In Charge (PIC)</h2>
@@ -318,6 +318,7 @@
         @foreach($companyPics as $pic)
         <div class="flex items-center gap-3.5 border border-gray-200/80 rounded-xl p-3.5 hover:bg-gray-50/50 transition">
             <img src="{{ $pic->avatar_url }}"
+                alt="{{ $pic->name }}"
                 class="w-11 h-11 rounded-full object-cover border-2 border-blue-200 shrink-0">
             <div class="flex-1 min-w-0">
                 <p class="font-bold text-sm text-gray-900 truncate">{{ $pic->name }}</p>

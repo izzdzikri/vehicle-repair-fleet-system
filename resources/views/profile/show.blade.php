@@ -7,7 +7,7 @@
 <div class="max-w-2xl mx-auto space-y-6">
 
     {{-- Avatar Card --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 flex items-center gap-6 flex-wrap">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 flex items-center gap-6 flex-wrap">
         <div class="relative shrink-0">
             <img src="{{ $user->avatar_url }}"
                 alt="Avatar"
@@ -34,7 +34,7 @@
     </div>
 
     {{-- Edit Form --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="mb-5 pb-3 border-b border-gray-100">
             <h3 class="text-lg font-bold text-gray-900">Personal Information</h3>
             <p class="text-xs font-medium text-gray-500 mt-0.5">Update personal details, username, and password credentials</p>
@@ -111,7 +111,7 @@
     </div>
 
     {{-- Two-Factor Authentication --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6" x-data="{ showDisable: false, showRegenerate: false }">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6" x-data="{ showDisable: false, showRegenerate: false }">
         <div class="flex items-center justify-between mb-2">
             <div>
                 <h2 class="text-base font-bold text-gray-900">Two-Factor Authentication (2FA)</h2>
@@ -150,7 +150,7 @@
             x-data x-init="new QRCode($refs.qr, { text: @js($setup['otpauth_url']), width: 170, height: 170 });">
             <p class="text-xs font-bold uppercase tracking-wider text-blue-900 mb-3">Scan QR code with your authenticator</p>
             <div class="flex flex-col sm:flex-row gap-5 items-start">
-                <div x-ref="qr" class="bg-white p-2.5 rounded-xl border border-blue-200 shrink-0 shadow-xs"></div>
+                <div x-ref="qr" class="bg-white p-2.5 rounded-xl border border-blue-200 shrink-0 shadow-sm"></div>
                 <div class="flex-1 min-w-0">
                     <p class="text-xs text-gray-600 mb-1.5">Manual secret entry key:</p>
                     <p class="font-mono text-xs font-bold bg-white border border-gray-300 rounded-lg px-3 py-2 break-all mb-4 text-gray-800">{{ $setup['secret'] }}</p>
@@ -164,7 +164,7 @@
                                 required>
                         </div>
                         <button type="submit"
-                            class="bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 shadow-xs transition">
+                            class="bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 shadow-sm transition">
                             Confirm & Enable
                         </button>
                     </form>
@@ -196,7 +196,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white"
                             required>
                     </div>
-                    <button type="submit" class="bg-rose-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-rose-700 shadow-xs">
+                    <button type="submit" class="bg-rose-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-rose-700 shadow-sm">
                         Disable 2FA
                     </button>
                     <button type="button" @click="showDisable = false"
@@ -217,7 +217,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                             required>
                     </div>
-                    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 shadow-xs transition">
+                    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 shadow-sm transition">
                         Regenerate
                     </button>
                     <button type="button" @click="showRegenerate = false"
@@ -229,7 +229,7 @@
         @elseif(!session('two_factor_setup'))
             <form method="POST" action="/profile/two-factor/enable" class="pt-2">
                 @csrf
-                <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-xs transition inline-flex items-center gap-2">
+                <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition inline-flex items-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4"></i> Enable Two-Factor Authentication
                 </button>
             </form>
@@ -238,7 +238,7 @@
 
     {{-- Delete Account (individual only) --}}
     @if(auth()->user()->role === 'individual')
-    <div class="bg-white rounded-xl border border-rose-200 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-rose-200 shadow-sm p-6">
         <h2 class="text-base font-bold text-rose-800 mb-1">Delete Customer Account</h2>
         <p class="text-xs text-gray-600 mb-4 leading-relaxed">
             Permanently erase personal identity credentials, linked vehicles, and appointment histories. This action is irreversible.
@@ -257,7 +257,7 @@
                         required>
                 </div>
                 <button type="submit"
-                    class="bg-rose-600 text-white px-5 py-2.5 rounded-lg hover:bg-rose-700 text-xs font-bold shadow-xs transition">
+                    class="bg-rose-600 text-white px-5 py-2.5 rounded-lg hover:bg-rose-700 text-xs font-bold shadow-sm transition">
                     Delete My Account
                 </button>
             </div>

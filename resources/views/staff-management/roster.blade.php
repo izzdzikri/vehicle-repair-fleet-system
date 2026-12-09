@@ -11,7 +11,7 @@
 
     {{-- Subnavigation Tabs --}}
     <div class="flex gap-2 mb-6 flex-wrap">
-        <a href="/admin/staff-management/roster" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-xs">Team Directory & Positions</a>
+        <a href="/admin/staff-management/roster" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm">Team Directory & Positions</a>
         <a href="/admin/staff-management/attendance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Attendance Daily</a>
         <a href="/admin/staff-management/leave" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5">
             <span>Leave Requests</span>
@@ -31,25 +31,25 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-            <div class="flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-xs text-xs font-semibold">
+            <div class="flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-sm text-xs font-semibold">
                 <button type="button" @click="roleFilter = 'all'"
-                    :class="roleFilter === 'all' ? 'bg-slate-900 text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100'"
+                    :class="roleFilter === 'all' ? 'bg-slate-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'"
                     class="px-3 py-1.5 rounded-lg transition">
                     All Personnel ({{ count($staffList) }})
                 </button>
                 <button type="button" @click="roleFilter = 'staff'"
-                    :class="roleFilter === 'staff' ? 'bg-slate-900 text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100'"
+                    :class="roleFilter === 'staff' ? 'bg-slate-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'"
                     class="px-3 py-1.5 rounded-lg transition">
                     Mechanics ({{ $mechanicsCount }})
                 </button>
                 <button type="button" @click="roleFilter = 'coordinator'"
-                    :class="roleFilter === 'coordinator' ? 'bg-slate-900 text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100'"
+                    :class="roleFilter === 'coordinator' ? 'bg-slate-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'"
                     class="px-3 py-1.5 rounded-lg transition">
                     Coordinators ({{ $coordinatorsCount }})
                 </button>
             </div>
 
-            <a href="/admin/users" class="bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
+            <a href="/admin/users" class="bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
                 <i data-lucide="user-plus" class="w-4 h-4 text-gray-500"></i>
                 <span>Manage Users & Roles</span>
             </a>
@@ -58,7 +58,7 @@
 
     {{-- Overview Metrics Cards --}}
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Workshop Mechanics</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -71,7 +71,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-purple-200/80 shadow-xs p-5 bg-purple-50/20 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-purple-200/80 shadow-sm p-5 bg-purple-50/20 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Service Coordinators</span>
                 <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
@@ -84,7 +84,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-emerald-200/80 shadow-xs p-5 bg-emerald-50/20 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-emerald-200/80 shadow-sm p-5 bg-emerald-50/20 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Monthly Team Payroll</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -97,7 +97,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Annual Projection</span>
                 <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center">
@@ -115,13 +115,13 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         @foreach($staffList as $s)
         <div x-show="roleFilter === 'all' || roleFilter === '{{ $s->role }}'" x-transition
-            class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-6 hover:shadow-md transition flex flex-col justify-between">
+            class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-6 hover:shadow-md transition flex flex-col justify-between">
             
             <div>
                 {{-- Top Bar: Avatar, Name, Role Badge, Salary --}}
                 <div class="flex items-start justify-between gap-4 mb-4 pb-4 border-b border-gray-100">
                     <div class="flex items-start gap-3.5">
-                        <div class="w-12 h-12 rounded-xl bg-slate-900 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-xs">
+                        <div class="w-12 h-12 rounded-xl bg-slate-900 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
                             {{ strtoupper(substr($s->name, 0, 1)) }}
                         </div>
                         <div>

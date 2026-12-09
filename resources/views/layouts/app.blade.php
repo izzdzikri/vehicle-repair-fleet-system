@@ -17,8 +17,24 @@
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" defer fetchpriority="high"></script>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer fetchpriority="low"></script>
     <style>
-        /* Modern Web Guidance: Stable scrollbar gutter to prevent layout shift */
-        html { scrollbar-gutter: stable; }
+        /* Modern Web Guidance: Stable scrollbar gutter & focus-not-obscured offsets */
+        html {
+            scrollbar-gutter: stable;
+            scroll-padding-top: 5rem;
+            scroll-padding-bottom: 5rem;
+        }
+        main#main-content {
+            scroll-padding-top: 1.5rem;
+            scroll-padding-bottom: 5rem;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
 
@@ -78,14 +94,15 @@
     <div x-show="sidebarOpen"
         x-transition.opacity
         @click="sidebarOpen = false"
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden"
         style="display:none">
     </div>
 
     <div class="flex h-screen overflow-hidden">
 
         {{-- Sidebar --}}
-        <aside class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-gray-900 text-white flex flex-col
+        <aside id="app-sidebar" aria-label="Primary sidebar"
+               class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-gray-900 text-white flex flex-col
                       transform transition-transform duration-300 ease-in-out
                       lg:translate-x-0"
                :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
@@ -101,8 +118,9 @@
                     </div>
                 </a>
                 {{-- Close button mobile --}}
-                <button @click="sidebarOpen = false" class="lg:hidden text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                <button type="button" @click="sidebarOpen = false" aria-label="Close navigation menu"
+                    class="lg:hidden text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
@@ -110,7 +128,7 @@
             </div>
 
             {{-- Nav links --}}
-            <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+            <nav aria-label="Primary navigation" class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
                 @php
                     $link = function($href, $icon, $label, $patterns, $badge = null, $exclude = []) {
                         $patterns = (array) $patterns;
@@ -120,8 +138,9 @@
                         }
                         $base   = 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 transition ';
                         $base  .= $active ? 'bg-gray-800 text-white font-semibold' : 'text-gray-300';
-                        $html   = '<a href="'.$href.'" class="'.$base.'">';
-                        $html  .= '<i data-lucide="'.$icon.'" class="w-4 h-4 shrink-0"></i>';
+                        $aria   = $active ? ' aria-current="page"' : '';
+                        $html   = '<a href="'.$href.'" class="'.$base.'"'.$aria.'>';
+                        $html  .= '<i data-lucide="'.$icon.'" class="w-4 h-4 shrink-0" aria-hidden="true"></i>';
                         $html  .= '<span class="flex-1 truncate">'.$label.'</span>';
                         if ($badge) {
                             $html .= '<span class="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full shrink-0">'.$badge.'</span>';
@@ -300,7 +319,7 @@
             {{-- User info --}}
             <div class="px-4 py-3 border-t border-gray-700">
                 <div class="flex items-center gap-3">
-                    <img src="{{ auth()->user()->avatar_url }}"
+                    <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}"
                         class="w-8 h-8 rounded-full object-cover border border-gray-600 shrink-0">
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-medium text-white truncate">{{ auth()->user()->name }}</p>
@@ -310,9 +329,9 @@
                     </div>
                     <form method="POST" action="/logout">
                         @csrf
-                        <button type="submit" title="Logout"
-                            class="text-gray-400 hover:text-white shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                        <button type="submit" title="Logout" aria-label="Logout"
+                            class="text-gray-400 hover:text-white shrink-0 rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                                 <polyline points="16 17 21 12 16 7"/>
@@ -368,9 +387,12 @@
             <header class="bg-white border-b px-4 py-3 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
                     {{-- Hamburger --}}
-                    <button @click="sidebarOpen = true"
-                        class="lg:hidden text-gray-500 hover:text-gray-700 p-1 shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                    <button type="button" @click="sidebarOpen = true"
+                        aria-label="Open navigation menu"
+                        :aria-expanded="sidebarOpen.toString()"
+                        aria-controls="app-sidebar"
+                        class="lg:hidden text-gray-500 hover:text-gray-700 p-1 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="3" y1="6" x2="21" y2="6"/>
                             <line x1="3" y1="12" x2="21" y2="12"/>
@@ -380,9 +402,9 @@
 
                     {{-- Universal back button (hidden on each role's own dashboard, since that's "home") --}}
                     @unless(request()->is('*/dashboard'))
-                    <button onclick="history.back()" title="Go back"
-                        class="text-gray-400 hover:text-gray-700 p-1 shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    <button type="button" onclick="history.back()" title="Go back" aria-label="Go back"
+                        class="text-gray-400 hover:text-gray-700 p-1 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 12H5M12 19l-7-7 7-7"/>
                         </svg>
@@ -391,11 +413,11 @@
 
                     <div class="min-w-0">
                         @if(count($crumbs) > 1)
-                        <nav class="hidden sm:flex items-center gap-1.5 text-xs text-gray-500 font-medium truncate mb-0.5">
+                        <nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-1.5 text-xs text-gray-500 font-medium truncate mb-0.5">
                             @foreach($crumbs as $i => $crumb)
-                                @if($i > 0)<span class="text-gray-300">/</span>@endif
+                                @if($i > 0)<span class="text-gray-300" aria-hidden="true">/</span>@endif
                                 @if($i === count($crumbs) - 1)
-                                    <span class="text-gray-700 font-semibold truncate">{{ $crumb['label'] }}</span>
+                                    <span class="text-gray-700 font-semibold truncate" aria-current="page">{{ $crumb['label'] }}</span>
                                 @else
                                     <a href="{{ $crumb['href'] }}" class="hover:text-blue-600 transition shrink-0">{{ $crumb['label'] }}</a>
                                 @endif
@@ -417,8 +439,12 @@
                         $totalAlerts = collect($sidebarCounts ?? [])->sum() + $adminUnreadNotifications;
                     @endphp
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.stop="open = false">
-                        <button @click="open = !open" class="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100" title="Notifications">
-                            <i data-lucide="bell" class="w-5 h-5"></i>
+                        <button type="button" @click="open = !open"
+                            aria-label="Notifications"
+                            :aria-expanded="open.toString()"
+                            aria-haspopup="true"
+                            class="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" title="Notifications">
+                            <i data-lucide="bell" class="w-5 h-5" aria-hidden="true"></i>
                             @if($totalAlerts > 0)
                             <span class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] leading-none rounded-full w-4 h-4 flex items-center justify-center font-semibold">
                                 {{ $totalAlerts > 9 ? '9+' : $totalAlerts }}
@@ -482,7 +508,7 @@
                                     @if($adminUnreadNotifications > 0)
                                     <form method="POST" action="/notifications/read-all">
                                         @csrf
-                                        <button class="text-xs text-blue-600 hover:underline">Mark all read</button>
+                                        <button type="submit" class="text-xs text-blue-600 hover:underline">Mark all read</button>
                                     </form>
                                     @endif
                                 </div>
@@ -510,8 +536,12 @@
                         $myUnreadCount   = \App\Models\Notification::where('user_id', auth()->id())->where('is_read', false)->count();
                     @endphp
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.stop="open = false">
-                        <button @click="open = !open" class="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100" title="Notifications">
-                            <i data-lucide="bell" class="w-5 h-5"></i>
+                        <button type="button" @click="open = !open"
+                            aria-label="Notifications"
+                            :aria-expanded="open.toString()"
+                            aria-haspopup="true"
+                            class="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" title="Notifications">
+                            <i data-lucide="bell" class="w-5 h-5" aria-hidden="true"></i>
                             @if($myUnreadCount > 0)
                             <span class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] leading-none rounded-full w-4 h-4 flex items-center justify-center font-semibold">
                                 {{ $myUnreadCount > 9 ? '9+' : $myUnreadCount }}
@@ -526,7 +556,7 @@
                                 @if($myUnreadCount > 0)
                                 <form method="POST" action="/notifications/read-all">
                                     @csrf
-                                    <button class="text-xs text-blue-600 hover:underline">Mark all read</button>
+                                    <button type="submit" class="text-xs text-blue-600 hover:underline">Mark all read</button>
                                 </form>
                                 @endif
                             </div>
@@ -550,13 +580,17 @@
 
                     {{-- Profile dropdown --}}
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.stop="open = false">
-                        <button @click="open = !open" class="flex items-center gap-2 hover:bg-gray-100 rounded-lg px-2 py-1.5">
-                            <img src="{{ auth()->user()->avatar_url }}"
+                        <button type="button" @click="open = !open"
+                            aria-label="User account menu"
+                            :aria-expanded="open.toString()"
+                            aria-haspopup="true"
+                            class="flex items-center gap-2 hover:bg-gray-100 rounded-lg px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}"
                                 class="w-8 h-8 rounded-full object-cover border-2 border-blue-400">
                             <span class="text-sm font-medium text-gray-700 hidden sm:block truncate max-w-32">
                                 {{ auth()->user()->name }}
                             </span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 hidden sm:block"></i>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 hidden sm:block" aria-hidden="true"></i>
                         </button>
                         <div x-show="open" x-transition
                             class="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-lg border py-2 z-30"
@@ -566,12 +600,12 @@
                                 <p class="text-xs text-gray-400 truncate">{{ auth()->user()->email }}</p>
                             </div>
                             <a href="/profile" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                                <i data-lucide="user" class="w-4 h-4 text-gray-400"></i> My Profile
+                                <i data-lucide="user" class="w-4 h-4 text-gray-400" aria-hidden="true"></i> My Profile
                             </a>
                             <form method="POST" action="/logout">
                                 @csrf
                                 <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
-                                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                                    <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i> Logout
                                 </button>
                             </form>
                         </div>
@@ -582,37 +616,41 @@
             {{-- Flash messages --}}
             @if(session('success'))
             <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)"
+                role="status" aria-live="polite"
                 x-transition:enter="transition ease-out duration-300"
                 x-transition:enter-start="opacity-0 -translate-y-2"
                 x-transition:enter-end="opacity-100 translate-y-0"
                 x-transition:leave="transition ease-in duration-200"
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
-                class="mx-4 mt-4 p-3.5 bg-emerald-50 text-emerald-800 rounded-xl text-sm border border-emerald-200 no-print flex items-center justify-between shadow-xs">
+                class="mx-4 mt-4 p-3.5 bg-emerald-50 text-emerald-800 rounded-xl text-sm border border-emerald-200 no-print flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                    <span class="truncate font-medium">{{ session('success') }}</span>
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true"></i>
+                    <span class="break-words font-medium">{{ session('success') }}</span>
                 </div>
-                <button type="button" @click="show = false" class="text-emerald-500 hover:text-emerald-800 p-1 rounded-md transition shrink-0 ml-2" title="Dismiss">
-                    <i data-lucide="x" class="w-4 h-4"></i>
+                <button type="button" @click="show = false" aria-label="Dismiss notification"
+                    class="text-emerald-500 hover:text-emerald-800 p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition shrink-0 ml-2" title="Dismiss">
+                    <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
                 </button>
             </div>
             @endif
             @if(session('error'))
             <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 6000)"
+                role="alert" aria-live="assertive"
                 x-transition:enter="transition ease-out duration-300"
                 x-transition:enter-start="opacity-0 -translate-y-2"
                 x-transition:enter-end="opacity-100 translate-y-0"
                 x-transition:leave="transition ease-in duration-200"
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
-                class="mx-4 mt-4 p-3.5 bg-rose-50 text-rose-800 rounded-xl text-sm border border-rose-200 no-print flex items-center justify-between shadow-xs">
+                class="mx-4 mt-4 p-3.5 bg-rose-50 text-rose-800 rounded-xl text-sm border border-rose-200 no-print flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
-                    <span class="truncate font-medium">{{ session('error') }}</span>
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true"></i>
+                    <span class="break-words font-medium">{{ session('error') }}</span>
                 </div>
-                <button type="button" @click="show = false" class="text-rose-500 hover:text-rose-800 p-1 rounded-md transition shrink-0 ml-2" title="Dismiss">
-                    <i data-lucide="x" class="w-4 h-4"></i>
+                <button type="button" @click="show = false" aria-label="Dismiss error"
+                    class="text-rose-500 hover:text-rose-800 p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 transition shrink-0 ml-2" title="Dismiss">
+                    <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
                 </button>
             </div>
             @endif
@@ -632,24 +670,29 @@
          onsubmit="return confirmSubmit(event, {title:'...', message:'...', confirmLabel:'Delete'})" --}}
     <div x-data
         x-show="$store.confirmDialog.open"
+        @keydown.escape.window="if ($store.confirmDialog.open) $store.confirmDialog.close()"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-dialog-title"
+        aria-describedby="confirm-dialog-message"
         x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4 no-print"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 no-print"
         style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm p-6" @click.outside="$store.confirmDialog.close()">
             <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-                    <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600"></i>
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600" aria-hidden="true"></i>
                 </div>
-                <h3 class="text-base font-semibold text-gray-800" x-text="$store.confirmDialog.title"></h3>
+                <h3 id="confirm-dialog-title" class="text-base font-semibold text-gray-800" x-text="$store.confirmDialog.title"></h3>
             </div>
-            <p class="text-sm text-gray-500 mb-5" x-text="$store.confirmDialog.message"></p>
+            <p id="confirm-dialog-message" class="text-sm text-gray-500 mb-5" x-text="$store.confirmDialog.message"></p>
             <div class="flex gap-3 justify-end">
-                <button type="button" @click="$store.confirmDialog.close()"
-                    class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">
+                <button type="button" id="confirm-dialog-cancel" x-ref="confirmCancelBtn" @click="$store.confirmDialog.close()"
+                    class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition">
                     Cancel
                 </button>
                 <button type="button" @click="$store.confirmDialog.confirm()"
-                    class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 transition shadow-xs"
+                    class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition shadow-sm"
                     x-text="$store.confirmDialog.confirmLabel">
                 </button>
             </div>
@@ -664,12 +707,18 @@
                 message: 'This action cannot be undone.',
                 confirmLabel: 'Confirm',
                 pendingForm: null,
+                previousFocus: null,
                 request(form, options = {}) {
+                    this.previousFocus = document.activeElement;
                     this.pendingForm  = form;
                     this.title        = options.title || 'Are you sure?';
                     this.message      = options.message || 'This action cannot be undone.';
                     this.confirmLabel = options.confirmLabel || 'Confirm';
                     this.open = true;
+                    requestAnimationFrame(() => {
+                        const cancelBtn = document.getElementById('confirm-dialog-cancel');
+                        if (cancelBtn) cancelBtn.focus();
+                    });
                 },
                 confirm() {
                     if (this.pendingForm) this.pendingForm.submit();
@@ -678,6 +727,10 @@
                 close() {
                     this.open = false;
                     this.pendingForm = null;
+                    if (this.previousFocus && typeof this.previousFocus.focus === 'function') {
+                        this.previousFocus.focus();
+                    }
+                    this.previousFocus = null;
                 },
             });
         });

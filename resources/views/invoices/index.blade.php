@@ -29,7 +29,7 @@
 </div>
 
 @if(in_array(auth()->user()->role, ['admin','staff']))
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
     <div class="mb-4">
         <h2 class="text-base font-bold text-gray-900 tracking-tight">Generate Invoice from Completed Job</h2>
         <p class="text-xs text-gray-500 mt-0.5">Quickly issue formal billings for repaired vehicles</p>
@@ -46,7 +46,7 @@
         <div class="flex-1 min-w-64">
             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Completed Job Card *</label>
             <select name="job_card_id"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
                 <option value="">Select completed job</option>
                 @foreach($pendingJobCards as $jc)
                 <option value="{{ $jc->id }}">
@@ -60,15 +60,15 @@
         <div class="w-32">
             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Tax % (SST)</label>
             <input type="number" name="tax_rate" value="0" min="0" max="100" step="0.01"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
         <div class="w-44">
             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Due Date</label>
             <input type="date" name="due_date"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
         <button type="submit"
-            class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+            class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
             Generate Invoice
         </button>
     </form>
@@ -82,15 +82,15 @@
         <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
         <input type="text" name="search" value="{{ $search }}"
             placeholder="Search invoice number or customer..."
-            class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+            class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
     </div>
-    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">Search</button>
+    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">Search</button>
     @if($search)
     <a href="{{ url()->current() }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 flex items-center">Clear</a>
     @endif
 </form>
 
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
     <table class="w-full text-left">
         <thead>
@@ -135,7 +135,7 @@
                 <td class="px-5 py-4 text-xs font-medium text-gray-500">{{ $inv->created_at->format('d M Y') }}</td>
                 <td class="px-5 py-4 text-right">
                     <a href="/{{ $prefix }}/invoices/{{ $inv->id }}"
-                        class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition">
+                        class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                         View &rarr;
                     </a>
                 </td>

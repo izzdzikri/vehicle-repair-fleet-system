@@ -39,7 +39,7 @@
             <form method="POST" action="/admin/maintenance/predict">
                 @csrf
                 <button type="submit"
-                    class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-xs transition">
+                    class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-sm transition">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i> Re-scan Predictions Now
                 </button>
             </form>
@@ -54,7 +54,7 @@
     @endif
 
     @if(empty($hasVerificationColumns))
-    <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 shadow-xs">
+    <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 shadow-sm">
         <div class="p-2 rounded-lg bg-amber-100 text-amber-800 flex-shrink-0">
             <i data-lucide="database" class="w-5 h-5"></i>
         </div>
@@ -75,7 +75,7 @@
 
     {{-- Executive Telemetry & Backtest Scorecards --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Active Predictions</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -90,7 +90,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Backtested MAE Error</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -105,7 +105,7 @@
             </span>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">60-Day Service Demand</span>
                 <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -118,7 +118,7 @@
             </span>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 font-bold">Off-Season Cost Savings</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -137,12 +137,12 @@
     {{-- Main Workspace Navigation Tabs --}}
     <div class="flex items-center gap-2 mb-6 border-b border-gray-200 pb-3 flex-wrap">
         <button @click="activeTab = 'audit'"
-            :class="activeTab === 'audit' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
+            :class="activeTab === 'audit' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i data-lucide="clipboard-check" class="w-4 h-4"></i> Prediction Verification Ledger
         </button>
         <button @click="activeTab = 'forecast'"
-            :class="activeTab === 'forecast' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
+            :class="activeTab === 'forecast' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i data-lucide="package-search" class="w-4 h-4"></i> Demand &amp; Off-Season Savings
             @if(isset($offSeasonSavings) && $offSeasonSavings['total_savings'] > 0)
@@ -152,7 +152,7 @@
             @endif
         </button>
         <button @click="activeTab = 'backtest'"
-            :class="activeTab === 'backtest' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
+            :class="activeTab === 'backtest' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Backtest Evaluation & Methodology
         </button>
@@ -161,22 +161,22 @@
     {{-- TAB 1: PREDICTION VERIFICATION & PROOFREADING LEDGER --}}
     <div x-show="activeTab === 'audit'">
         {{-- Filter and search toolbar --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 mb-4 flex justify-between items-center flex-wrap gap-3">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 mb-4 flex justify-between items-center flex-wrap gap-3">
             <div class="flex items-center gap-2 flex-wrap">
                 <a href="/admin/predictions/proofread?filter=all"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                     All Predictions ({{ $stats['total_predictions'] }})
                 </a>
                 <a href="/admin/predictions/proofread?filter=pending"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'pending' ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'pending' ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                     Needs Verification ({{ $stats['pending_count'] }})
                 </a>
                 <a href="/admin/predictions/proofread?filter=verified"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'verified' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'verified' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                     Verified ({{ $stats['verified_count'] }})
                 </a>
                 <a href="/admin/predictions/proofread?filter=overridden"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'overridden' ? 'bg-purple-600 text-white border-purple-600 shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'overridden' ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                     Adjusted / Overridden ({{ $stats['overridden_count'] }})
                 </a>
             </div>
@@ -193,7 +193,7 @@
         </div>
 
         {{-- Verification Table --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm min-w-[950px]">
                     <thead class="bg-gray-50/75 border-b border-gray-200">
@@ -268,7 +268,7 @@
                                             {{ $effectiveDate ? \Carbon\Carbon::parse($effectiveDate)->format('d M Y') : '—' }}
                                         </span>
                                         @if($isOverridden)
-                                        <span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded font-bold">
+                                        <span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">
                                             Adjusted
                                         </span>
                                         @endif
@@ -313,7 +313,7 @@
                                     <form method="POST" action="/admin/predictions/{{ $alert->id }}/verify">
                                         @csrf
                                         <button type="submit"
-                                            class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition"
+                                            class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition"
                                             title="Confirm this prediction is accurate">
                                             <i data-lucide="check" class="w-3.5 h-3.5"></i> Verify
                                         </button>
@@ -361,17 +361,17 @@
     <div x-show="activeTab === 'forecast'" style="display:none">
         {{-- Horizon Breakdown Cards --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-1">Immediate (Next 30 Days)</span>
                 <p class="text-3xl font-extrabold text-rose-600">{{ $forecast['horizon_counts']['30'] }}</p>
                 <p class="text-xs text-gray-500 mt-1">Services requiring immediate workshop scheduling</p>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-1">Medium Term (Next 60 Days)</span>
                 <p class="text-3xl font-extrabold text-amber-600">{{ $forecast['horizon_counts']['60'] }}</p>
                 <p class="text-xs text-gray-500 mt-1">Cumulative services expected in two months</p>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-1">Quarterly Horizon (Next 90 Days)</span>
                 <p class="text-3xl font-extrabold text-blue-600">{{ $forecast['horizon_counts']['90'] }}</p>
                 <p class="text-xs text-gray-500 mt-1">Full quarterly maintenance demand forecast</p>
@@ -488,7 +488,7 @@
                                         <input type="hidden" name="unit_cost" value="{{ $item['unit_off_season'] }}">
                                         <input type="hidden" name="is_off_season" value="1">
                                         <button type="submit"
-                                            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-xs transition inline-flex items-center gap-1.5"
+                                            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-sm transition inline-flex items-center gap-1.5"
                                             title="Auto-draft Purchase Order with locked-in off-season discount">
                                             <i data-lucide="tag" class="w-3.5 h-3.5"></i> Lock In &amp; Draft PO
                                         </button>
@@ -504,7 +504,7 @@
         @endif
 
         {{-- Inventory Shortfall & Procurement Auto-Draft Section --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
             <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
                 <div>
                     <h3 class="text-lg font-bold text-gray-900">Predictive Spare Parts Shortfall Analysis</h3>
@@ -555,7 +555,7 @@
                                     <input type="hidden" name="spare_part_id" value="{{ $item['part']->id }}">
                                     <input type="hidden" name="quantity" value="{{ $item['shortage'] }}">
                                     <button type="submit"
-                                        class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
+                                        class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
                                         <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> Auto-Draft PO
                                     </button>
                                 </form>
@@ -575,7 +575,7 @@
         </div>
 
         {{-- Client Spend Projections for Budgeting --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <h3 class="text-lg font-bold text-gray-900 mb-1">Corporate Client Maintenance Budget Forecast</h3>
             <p class="text-xs font-medium text-gray-500 mb-4">
                 Estimated maintenance expenditure per client organization for upcoming 60-day service cycle.
@@ -617,7 +617,7 @@
 
     {{-- TAB 3: BACKTEST EVALUATION & METHODOLOGY --}}
     <div x-show="activeTab === 'backtest'" style="display:none">
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
             <div class="flex items-center gap-2 mb-3">
                 <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-200">
                     <i data-lucide="flask-conical" class="w-4 h-4"></i>
@@ -733,7 +733,7 @@
 
     {{-- Adjust / Override Modal --}}
     <div x-show="showAdjustModal" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md p-6" @click.outside="showAdjustModal = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div>
@@ -777,7 +777,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2 rounded-lg hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2 rounded-lg hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Save & Verify
                     </button>
                 </div>

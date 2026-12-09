@@ -16,7 +16,7 @@
         @if(auth()->user()->isAdmin())
         <div class="flex items-center gap-2">
             <button type="button" @click="uploadModalOpen = true"
-                class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
+                class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
                 <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                 Upload Document
             </button>
@@ -28,7 +28,7 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Total --}}
         <a href="{{ route('admin.documents.index') }}"
-            class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs hover:border-gray-300 transition block">
+            class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-sm hover:border-gray-300 transition block">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Documents</span>
                 <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -41,7 +41,7 @@
 
         {{-- Valid --}}
         <a href="{{ route('admin.documents.index', ['expiry_status' => 'valid']) }}"
-            class="bg-white rounded-2xl p-4 sm:p-5 border {{ request('expiry_status') === 'valid' ? 'border-emerald-500 ring-2 ring-emerald-100' : 'border-gray-200/80 hover:border-emerald-300' }} shadow-xs transition block">
+            class="bg-white rounded-2xl p-4 sm:p-5 border {{ request('expiry_status') === 'valid' ? 'border-emerald-500 ring-2 ring-emerald-100' : 'border-gray-200/80 hover:border-emerald-300' }} shadow-sm transition block">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Valid</span>
                 <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -54,7 +54,7 @@
 
         {{-- Expiring Soon --}}
         <a href="{{ route('admin.documents.index', ['expiry_status' => 'expiring_soon']) }}"
-            class="bg-white rounded-2xl p-4 sm:p-5 border {{ request('expiry_status') === 'expiring_soon' ? 'border-amber-500 ring-2 ring-amber-100' : 'border-gray-200/80 hover:border-amber-300' }} shadow-xs transition block">
+            class="bg-white rounded-2xl p-4 sm:p-5 border {{ request('expiry_status') === 'expiring_soon' ? 'border-amber-500 ring-2 ring-amber-100' : 'border-gray-200/80 hover:border-amber-300' }} shadow-sm transition block">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Expiring Soon</span>
                 <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -67,7 +67,7 @@
 
         {{-- Expired --}}
         <a href="{{ route('admin.documents.index', ['expiry_status' => 'expired']) }}"
-            class="bg-white rounded-2xl p-4 sm:p-5 border {{ request('expiry_status') === 'expired' ? 'border-rose-500 ring-2 ring-rose-100' : 'border-gray-200/80 hover:border-rose-300' }} shadow-xs transition block">
+            class="bg-white rounded-2xl p-4 sm:p-5 border {{ request('expiry_status') === 'expired' ? 'border-rose-500 ring-2 ring-rose-100' : 'border-gray-200/80 hover:border-rose-300' }} shadow-sm transition block">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Expired</span>
                 <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -80,7 +80,7 @@
     </div>
 
     {{-- Filter and Search Bar --}}
-    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-4 sm:p-5">
+    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-4 sm:p-5">
         <form method="GET" action="{{ route('admin.documents.index') }}" class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
             {{-- Search --}}
             <div class="relative flex-1">
@@ -129,7 +129,7 @@
     </div>
 
     {{-- Documents Table / Empty State --}}
-    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
         @if($documents->isEmpty())
             <div class="p-8">
                 <x-empty-state
@@ -304,7 +304,7 @@
     {{-- Upload Document Modal (Admin Only) --}}
     @if(auth()->user()->isAdmin())
     <div x-show="uploadModalOpen" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
         style="display:none">
         <div @click.outside="uploadModalOpen = false"
             class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-xl w-full p-6 text-left my-8">
@@ -388,7 +388,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5">
+                        class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5">
                         <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                         Upload to Hub
                     </button>

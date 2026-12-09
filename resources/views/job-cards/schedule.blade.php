@@ -12,13 +12,13 @@
     </div>
 </div>
 
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-3">
         <div>
             <h2 class="text-xl font-bold text-gray-900 tracking-tight">Active Jobs by Deadline Priority</h2>
             <p class="text-xs text-gray-500 mt-0.5">Shop floor dispatch order and update health</p>
         </div>
-        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white shadow-xs">
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white shadow-sm">
             {{ $jobs->count() }} active orders
         </span>
     </div>
@@ -99,7 +99,7 @@
                 </td>
                 <td class="px-5 py-4 text-right">
                     <a href="/{{ auth()->user()->role === 'admin' ? 'admin' : 'staff' }}/job-cards/{{ $job->id }}"
-                        class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition">
+                        class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                         Open &rarr;
                     </a>
                 </td>

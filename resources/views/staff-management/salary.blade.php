@@ -21,7 +21,7 @@
         @endif
     </a>
     <a href="/admin/staff-management/performance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Performance & KPIs</a>
-    <a href="/staff-management/salary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-xs">Payroll & Salary</a>
+    <a href="/staff-management/salary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm">Payroll & Salary</a>
 </div>
 @else
 <div class="mb-6">
@@ -32,7 +32,7 @@
 
 {{-- Payroll Metrics Summary Cards for Selected Month --}}
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Monthly Budget</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -45,7 +45,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-emerald-200/80 shadow-xs p-5 bg-emerald-50/20 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-emerald-200/80 shadow-sm p-5 bg-emerald-50/20 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Disbursed ({{ $currentCarbon->format('M Y') }})</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -58,7 +58,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-amber-200/80 shadow-xs p-5 bg-amber-50/20 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-amber-200/80 shadow-sm p-5 bg-amber-50/20 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Pending Payout</span>
             <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
@@ -71,7 +71,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Payout Progress</span>
             <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center">
@@ -88,7 +88,7 @@
 </div>
 
 {{-- Record Salary Disbursement Form --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6"
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6"
     x-data="{
         staffId: '',
         period: '{{ $period }}',
@@ -127,7 +127,7 @@
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Staff Personnel *</label>
                 <select name="staff_id" x-model="staffId" @change="onStaffChange()"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
                     <option value="">Select staff / coordinator</option>
                     @foreach($staff as $s)
                     <option value="{{ $s->id }}">
@@ -140,13 +140,13 @@
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Payroll Month *</label>
                 <input type="month" name="period" x-model="period"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Disbursement Method *</label>
                 <select name="method" x-model="method"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
                     <option value="bank_transfer">Bank Transfer (DuitNow/EFT)</option>
                     <option value="cash">Cash (Tunai)</option>
                     <option value="cheque">Cheque</option>
@@ -156,7 +156,7 @@
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Payment Date *</label>
                 <input type="date" name="paid_at" value="{{ now()->toDateString() }}"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
             </div>
         </div>
 
@@ -192,12 +192,12 @@
         <div>
             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Remarks / Payment Reference</label>
             <input type="text" name="notes" placeholder="e.g. Maybank Ref #MBB982138, Attendance bonus included"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
 
         <div class="flex justify-end pt-2">
             <button type="submit"
-                class="bg-slate-900 text-white px-6 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+                class="bg-slate-900 text-white px-6 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
                 <i data-lucide="receipt" class="w-4 h-4"></i>
                 <span>Log Salary Disbursement & Issue Payslip</span>
             </button>
@@ -206,7 +206,7 @@
 </div>
 
 {{-- Historical Disbursement Ledger --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-4">
         <div>
             <h2 class="text-base font-bold text-gray-900 tracking-tight">Payroll Disbursement & Payslip Ledger</h2>
@@ -217,7 +217,7 @@
         <form method="GET" action="/staff-management/salary" class="flex items-center gap-2">
             <label class="text-xs font-semibold text-gray-500">Filter Month:</label>
             <input type="month" name="period" value="{{ $period }}" onchange="this.form.submit()"
-                class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-xs">
+                class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-sm">
             @if($period !== now()->format('Y-m'))
             <a href="/staff-management/salary" class="text-xs text-blue-600 hover:underline">Current Month</a>
             @endif
@@ -286,7 +286,7 @@
 
                     <td class="px-5 py-4 text-right">
                         <a href="/staff-management/salary/{{ $p->id }}/payslip"
-                            class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition">
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                             <i data-lucide="printer" class="w-3.5 h-3.5 text-blue-600"></i>
                             <span>View Payslip</span>
                         </a>

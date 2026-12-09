@@ -16,7 +16,7 @@
             <p class="text-sm text-gray-500 mt-1">Manage administrators, mechanics, coordinators, and corporate fleet accounts</p>
         </div>
         <button @click="showAdd = true"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
             <i data-lucide="plus" class="w-4 h-4"></i> Add New User
         </button>
     </div>
@@ -31,9 +31,9 @@
                 <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input type="text" name="search" value="{{ $search }}"
                     placeholder="Search by name or email..."
-                    class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                    class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
             </div>
-            <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">Search</button>
+            <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">Search</button>
             @if($search)
             <a href="/admin/users" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 flex items-center">Clear</a>
             @endif
@@ -42,24 +42,24 @@
         {{-- Filters --}}
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
             <a href="/admin/users"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('role') && !request('status') ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('role') && !request('status') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
                 All ({{ $totalUsers }})
             </a>
             @foreach(['admin','staff','coordinator','corporate','individual'] as $r)
             <a href="/admin/users?role={{ $r }}"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border capitalize {{ request('role') === $r ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border capitalize {{ request('role') === $r ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
                 {{ ucfirst($r) }}
             </a>
             @endforeach
             <a href="/admin/users?status=inactive"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'inactive' ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'inactive' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
                 Inactive
             </a>
         </div>
     </div>
 
     {{-- User List --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden mb-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden mb-6">
         <div class="overflow-x-auto">
         <table class="w-full text-left">
             <thead>
@@ -187,7 +187,7 @@
                                 @endif
                             </div>
                             <button type="submit"
-                                class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 shrink-0 mt-4 shadow-xs">
+                                class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 shrink-0 mt-4 shadow-sm">
                                 Save Specialties
                             </button>
                         </form>
@@ -211,7 +211,7 @@
 
     {{-- Add User Modal --}}
     <div x-show="showAdd" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-2xl p-6" @click.outside="showAdd = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
@@ -286,7 +286,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Create User
                     </button>
                 </div>

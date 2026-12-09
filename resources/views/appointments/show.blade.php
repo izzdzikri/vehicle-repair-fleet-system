@@ -13,12 +13,12 @@
         };
     @endphp
     <div>
-        <a href="{{ $backUrl }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs transition">
+        <a href="{{ $backUrl }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Appointments
         </a>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <div class="flex justify-between items-start mb-6 pb-5 border-b border-gray-100 flex-wrap gap-4">
             <div>
                 <div class="flex items-center gap-3">
@@ -67,6 +67,7 @@
             @else
             <div class="flex items-center gap-4 p-4 rounded-xl border border-gray-100 bg-gray-50/50">
                 <img src="{{ $appointment->user->avatar_url }}"
+                    alt="{{ $appointment->user->name ?? 'Customer' }}"
                     class="w-12 h-12 rounded-xl object-cover border border-gray-200">
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -261,7 +262,7 @@
                 </div>
                 @if(auth()->user()->role === 'admin')
                 <a href="/admin/job-cards/{{ $appointment->jobCard->id }}"
-                    class="text-xs font-bold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 transition shadow-xs flex items-center gap-1.5">
+                    class="text-xs font-bold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 transition shadow-sm flex items-center gap-1.5">
                     <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> Open Job Card
                 </a>
                 @endif
@@ -298,7 +299,7 @@
                 <textarea name="comment" rows="2" placeholder="Tell us about the repair quality or experience..."
                     class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm mb-3 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"></textarea>
                 <button type="submit" x-bind:disabled="rating === 0"
-                    class="bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-xs">
+                    class="bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
                     Submit Feedback
                 </button>
             </form>
@@ -324,13 +325,13 @@
                 <div class="flex items-center gap-3 flex-wrap">
                     <form method="POST" action="{{ $actionPrefix }}/appointments/{{ $appointment->id }}/confirm">
                         @csrf @method('PATCH')
-                        <button class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold transition shadow-xs flex items-center gap-2">
+                        <button class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold transition shadow-sm flex items-center gap-2">
                             <i data-lucide="check" class="w-4 h-4"></i> Confirm Appointment
                         </button>
                     </form>
                     <form method="POST" action="{{ $actionPrefix }}/appointments/{{ $appointment->id }}/cancel">
                         @csrf @method('PATCH')
-                        <button class="bg-white border border-gray-200 text-rose-600 px-5 py-2.5 rounded-xl hover:bg-rose-50 text-sm font-semibold transition shadow-xs flex items-center gap-2">
+                        <button class="bg-white border border-gray-200 text-rose-600 px-5 py-2.5 rounded-xl hover:bg-rose-50 text-sm font-semibold transition shadow-sm flex items-center gap-2">
                             <i data-lucide="x" class="w-4 h-4"></i> Cancel Booking
                         </button>
                     </form>
@@ -339,13 +340,13 @@
                 <div class="flex items-center gap-3 flex-wrap">
                     @if(!$appointment->jobCard && auth()->user()->role === 'admin')
                     <a href="/admin/job-cards/create?appointment_id={{ $appointment->id }}"
-                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold transition shadow-xs flex items-center gap-2">
+                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold transition shadow-sm flex items-center gap-2">
                         <i data-lucide="clipboard-plus" class="w-4 h-4"></i> Create Job Card
                     </a>
                     @endif
                     <form method="POST" action="{{ $actionPrefix }}/appointments/{{ $appointment->id }}/complete">
                         @csrf @method('PATCH')
-                        <button class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl hover:bg-emerald-700 text-sm font-bold transition shadow-xs flex items-center gap-2">
+                        <button class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl hover:bg-emerald-700 text-sm font-bold transition shadow-sm flex items-center gap-2">
                             <i data-lucide="check-circle" class="w-4 h-4"></i> Mark Completed
                         </button>
                     </form>

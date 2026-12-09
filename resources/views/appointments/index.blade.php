@@ -16,22 +16,22 @@
     <div class="flex items-center gap-2">
         @if(auth()->user()->role === 'admin')
         <a href="/admin/appointments/walkin"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
             <i data-lucide="user-plus" class="w-4 h-4"></i> New Walk-in
         </a>
         @elseif(auth()->user()->role === 'coordinator')
         <a href="/coordinator/appointments/walkin"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
             <i data-lucide="user-plus" class="w-4 h-4"></i> New Walk-in
         </a>
         @elseif(auth()->user()->role === 'staff')
         <a href="/staff/appointments/walkin"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
             <i data-lucide="user-plus" class="w-4 h-4"></i> New Walk-in
         </a>
         @else
         <a href="{{ request()->segment(1) === 'customer' ? '/customer/appointments/create' : '/client/appointments/create' }}"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
             <i data-lucide="calendar-plus" class="w-4 h-4"></i> Book Appointment
         </a>
         @endif
@@ -39,7 +39,7 @@
 </div>
 
 @if(auth()->user()->role === 'admin')
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 mb-6 flex items-center justify-between flex-wrap gap-4">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 mb-6 flex items-center justify-between flex-wrap gap-4">
     <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
             <i data-lucide="gauge" class="w-5 h-5"></i>
@@ -54,7 +54,7 @@
         <label for="capacity-input" class="text-xs font-semibold text-gray-600">Max/Day:</label>
         <input id="capacity-input" type="number" name="daily_appointment_capacity" value="{{ $capacity }}" min="1" max="200"
             class="w-24 border border-gray-200 rounded-lg px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-        <button type="submit" class="bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+        <button type="submit" class="bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
             Save
         </button>
     </form>
@@ -70,9 +70,9 @@
             <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input type="text" name="search" value="{{ $search }}"
                 placeholder="Search plate, customer, or service..."
-                class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
-        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
             Search
         </button>
         @if($search)
@@ -99,33 +99,33 @@
     @endphp
     <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
         <a href="{{ $tabHref() }}"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('status') ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('status') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             All <span class="ml-1 opacity-75 font-normal">({{ $statusCounts['all'] }})</span>
         </a>
         <a href="{{ $tabHref('pending') }}"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'pending' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'pending' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
             Pending <span class="ml-0.5 opacity-75 font-normal">({{ $statusCounts['pending'] }})</span>
         </a>
         <a href="{{ $tabHref('confirmed') }}"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'confirmed' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'confirmed' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             <span class="w-2 h-2 rounded-full bg-blue-400"></span>
             Confirmed <span class="ml-0.5 opacity-75 font-normal">({{ $statusCounts['confirmed'] }})</span>
         </a>
         <a href="{{ $tabHref('completed') }}"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'completed' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'completed' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             Completed <span class="ml-0.5 opacity-75 font-normal">({{ $statusCounts['completed'] }})</span>
         </a>
         <a href="{{ $tabHref('cancelled') }}"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'cancelled' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'cancelled' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             <span class="w-2 h-2 rounded-full bg-rose-400"></span>
             Cancelled <span class="ml-0.5 opacity-75 font-normal">({{ $statusCounts['cancelled'] }})</span>
         </a>
     </div>
 </div>
 
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
     <table class="w-full text-left">
         <thead>
@@ -172,11 +172,11 @@
                         </span>
                         @if($apt->vehicle)
                             @if($apt->vehicle->isFleet())
-                                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
                                     <i data-lucide="building-2" class="w-2.5 h-2.5 text-amber-600"></i> Fleet: {{ $apt->vehicle->company->name ?? 'Corporate' }}
                                 </span>
                             @else
-                                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
                                     <i data-lucide="user" class="w-2.5 h-2.5 text-emerald-600"></i> Individual
                                 </span>
                             @endif
@@ -230,7 +230,7 @@
                         @php $rolePrefix = auth()->user()->role === 'coordinator' ? 'coordinator' : 'admin'; @endphp
                         <div class="flex items-center justify-end gap-1.5">
                             <a href="/{{ $rolePrefix }}/appointments/{{ $apt->id }}"
-                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
+                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
                                 <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400"></i> Details
                             </a>
 
@@ -297,7 +297,7 @@
                                 : "/customer/appointments/{$apt->id}";
                         @endphp
                         <a href="{{ $detailUrl }}"
-                            class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
+                            class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
                             <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400"></i> Details
                         </a>
                     @endif

@@ -30,19 +30,19 @@
     <div class="flex items-center gap-2.5 flex-wrap">
         {{-- Bulk Fleet Check Link --}}
         <a href="{{ route('client.fleet-check') }}"
-            class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-xs transition inline-flex items-center gap-1.5">
+            class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition inline-flex items-center gap-1.5">
             <i data-lucide="cpu" class="w-3.5 h-3.5 text-blue-600"></i> Run Bulk Fleet Check
         </a>
 
         {{-- Export CSV --}}
         <a href="{{ route('client.fleet-health-report.csv') }}"
-            class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-xs transition inline-flex items-center gap-1.5">
+            class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition inline-flex items-center gap-1.5">
             <i data-lucide="download" class="w-3.5 h-3.5 text-gray-600"></i> Download CSV
         </a>
 
         {{-- Print Statement Button --}}
         <button type="button" onclick="window.print()"
-            class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition inline-flex items-center gap-1.5">
+            class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition inline-flex items-center gap-1.5">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Official Report
         </button>
     </div>
@@ -265,7 +265,7 @@
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">3. Operational Fleet Action Guidelines</h3>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
-            <div class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-2xs">
+            <div class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-sm">
                 <span class="font-bold text-rose-700 flex items-center gap-1.5 mb-1">
                     <span class="w-2 h-2 rounded-full bg-rose-600"></span> High Urgency Vehicles
                 </span>
@@ -273,7 +273,7 @@
                     Immediately ground or route to workshop for critical safety inspections. Avoid deploying on long-haul routes or interstate deliveries until cleared by a senior mechanic.
                 </p>
             </div>
-            <div class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-2xs">
+            <div class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-sm">
                 <span class="font-bold text-amber-700 flex items-center gap-1.5 mb-1">
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span> Medium Urgency Vehicles
                 </span>
@@ -281,7 +281,7 @@
                     Schedule preventive maintenance appointments within the next 14 calendar days during scheduled off-peak driver shifts to minimize operational downtime.
                 </p>
             </div>
-            <div class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-2xs">
+            <div class="bg-white p-3.5 rounded-lg border border-slate-200 shadow-sm">
                 <span class="font-bold text-emerald-700 flex items-center gap-1.5 mb-1">
                     <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Low Urgency Vehicles
                 </span>

@@ -41,7 +41,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      HEADER CONTROL CARD
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 mb-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 mb-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
@@ -57,11 +57,11 @@
         </div>
         <div class="flex items-center gap-2 flex-wrap">
             <a href="{{ route('admin.researcher-panel') }}"
-               class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg flex items-center gap-2 transition shadow-2xs">
+               class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm">
                 <i data-lucide="microscope" class="w-4 h-4 text-indigo-300"></i> Open Researcher Panel →
             </a>
             <a href="{{ route('admin.maintenance') }}"
-               class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-sm font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-2 transition shadow-2xs">
+               class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-sm font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-gray-400"></i> Maintenance Alerts
             </a>
         </div>
@@ -72,7 +72,7 @@
      WORKFLOW PIPELINE TABS (1. DATA HUB -> 2. TRAINING -> 3. EVALUATION)
 ══════════════════════════════════════════════════════════════════════════ --}}
 <div x-data="{ tab: '{{ request('tab', 'data') }}' }" class="mb-0">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-gray-200/80 rounded-xl p-2 mb-6 shadow-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-gray-200/80 rounded-xl p-2 mb-6 shadow-sm">
         <div class="flex items-center gap-1 bg-gray-100/80 p-1 rounded-lg overflow-x-auto">
             @foreach([
                 ['key'=>'data',     'num'=>'1', 'icon'=>'database',    'label'=>'Data Hub',             'desc'=>'Upload & Live Export'],
@@ -81,7 +81,7 @@
             ] as $t)
             <button @click="tab = '{{ $t['key'] }}'"
                     :class="tab === '{{ $t['key'] }}' 
-                        ? 'bg-white text-slate-900 shadow-xs border border-gray-200/80 font-bold' 
+                        ? 'bg-white text-slate-900 shadow-sm border border-gray-200/80 font-bold' 
                         : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 border border-transparent font-medium'"
                     class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm transition whitespace-nowrap shrink-0">
                 <span :class="tab === '{{ $t['key'] }}' ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-700'"
@@ -108,7 +108,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
 
             {{-- Upload & Ingest Dataset Card with Column Mapping Wizard --}}
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-6"
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6"
                  x-data="{
                      wizardStep: 1,
                      fileName: null,
@@ -226,7 +226,7 @@
                                 <i data-lucide="zap" class="w-3.5 h-3.5"></i> Direct Upload
                             </button>
                             <button type="button" @click="inspectFile()" :disabled="previewLoading"
-                                    class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs">
+                                    class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
                                 <svg x-show="previewLoading" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -308,7 +308,7 @@
                                 ← Back
                             </button>
                             <button type="submit"
-                                    class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs">
+                                    class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
                                 <i data-lucide="check" class="w-3.5 h-3.5"></i> Import & Preprocess Dataset
                             </button>
                         </div>
@@ -319,7 +319,7 @@
             {{-- Export System Data + Generate Synthetic --}}
             <div class="flex flex-col gap-4">
                 {{-- Export Card --}}
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5">
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
                     <div class="flex items-center gap-3 mb-4">
                         <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
                             <i data-lucide="download-cloud" class="w-5 h-5"></i>
@@ -338,7 +338,7 @@
                 </div>
 
                 {{-- Synthetic Generator Card with Noise Selector --}}
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5"
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5"
                      x-data="{ noise: 8, rows: 600, missing: 0.0, bias: 'none', seed: 42, showAdvanced: false }">
                     <div class="flex items-center gap-3 mb-4">
                         <div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
@@ -394,22 +394,22 @@
                                 <span class="text-[11px] font-semibold text-gray-500 mr-1">Presets:</span>
                                 <button type="button" @click="noise = 0"
                                         class="px-2 py-1 rounded-md text-xs font-semibold transition"
-                                        :class="noise === 0 ? 'bg-violet-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
+                                        :class="noise === 0 ? 'bg-violet-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
                                     Clean 0%
                                 </button>
                                 <button type="button" @click="noise = 8"
                                         class="px-2 py-1 rounded-md text-xs font-semibold transition"
-                                        :class="noise === 8 ? 'bg-violet-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
+                                        :class="noise === 8 ? 'bg-violet-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
                                     Default 8%
                                 </button>
                                 <button type="button" @click="noise = 15"
                                         class="px-2 py-1 rounded-md text-xs font-semibold transition"
-                                        :class="noise === 15 ? 'bg-violet-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
+                                        :class="noise === 15 ? 'bg-violet-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
                                     Harsh 15%
                                 </button>
                                 <button type="button" @click="noise = 30"
                                         class="px-2 py-1 rounded-md text-xs font-semibold transition"
-                                        :class="noise === 30 ? 'bg-violet-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
+                                        :class="noise === 30 ? 'bg-violet-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
                                     Severe 30%
                                 </button>
                             </div>
@@ -481,7 +481,7 @@
 
                         {{-- Submit Button --}}
                         <button type="submit"
-                                class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-xs">
+                                class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
                             <i data-lucide="cpu" class="w-4 h-4"></i>
                             <span>Generate Datasets (<span x-text="rows"></span> rows, <span x-text="noise + '% noise'"></span>)</span>
                         </button>
@@ -494,7 +494,7 @@
         </div>
 
         {{-- Dataset Library --}}
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
                     <i data-lucide="archive" class="w-4 h-4 text-indigo-500"></i>
@@ -539,7 +539,7 @@
                             <td class="px-4 py-3 text-right">
                                 <div class="inline-flex items-center gap-1.5 justify-end">
                                     <a href="{{ route('admin.predictive-analytics.datasets.show', $ds) }}"
-                                       class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60 transition shadow-2xs">
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60 transition shadow-sm">
                                         <i data-lucide="table" class="w-3.5 h-3.5"></i>
                                         <span>View Data</span>
                                     </a>
@@ -578,7 +578,7 @@
     <div x-show="tab === 'train'" x-transition.opacity style="display:none">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {{-- Training Config Form --}}
-            <div class="lg:col-span-1 bg-white rounded-2xl border border-gray-200 shadow-xs p-6">
+            <div class="lg:col-span-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
                 <div class="flex items-center gap-3 mb-6">
                     <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
                         <i data-lucide="settings-2" class="w-5 h-5"></i>
@@ -744,7 +744,7 @@
             </div>
 
             {{-- Experiment History --}}
-            <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100">
                     <h3 class="font-bold text-gray-900 text-base">Experiment History</h3>
                 </div>
@@ -821,7 +821,7 @@
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
             @foreach($evalAlgos as $key => $algo)
             @php $m = $metrics->get($key); @endphp
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-4 relative overflow-hidden">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 relative overflow-hidden">
                 <div class="absolute top-0 left-0 right-0 h-1 {{ $colorMap[$algo['color']]['bg'] ?? 'bg-gray-300' }}"></div>
                 <div class="flex items-center gap-2 mb-3">
                     <div class="w-7 h-7 rounded-lg {{ $colorMap[$algo['color']]['light'] ?? 'bg-gray-50' }} flex items-center justify-center">
@@ -855,7 +855,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             {{-- Benchmark Comparison Chart --}}
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
                 <h3 class="font-bold text-gray-900 text-base mb-4 flex items-center gap-2">
                     <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-500"></i>
                     Synthetic vs. Kaggle Benchmark Accuracy
@@ -864,7 +864,7 @@
             </div>
 
             {{-- Yearly Accuracy Table --}}
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 overflow-auto">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 overflow-auto">
                 <h3 class="font-bold text-gray-900 text-base mb-4 flex items-center gap-2">
                     <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-500"></i>
                     Yearly Accuracy Breakdown (Journal Reporting)
@@ -905,7 +905,7 @@
         </div>
 
         {{-- Confusion Matrices + Feature Importance Tabs --}}
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5" x-data="{ cmTab: 'rule_based' }">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5" x-data="{ cmTab: 'rule_based' }">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
                     <i data-lucide="grid-3x3" class="w-4 h-4 text-indigo-500"></i>

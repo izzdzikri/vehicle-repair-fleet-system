@@ -19,23 +19,23 @@
         {{-- Time Range Filters --}}
         <div class="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200 text-xs font-semibold">
             <a href="{{ route('admin.reports', ['period' => '30days']) }}"
-               class="px-3 py-1.5 rounded-lg transition {{ $period === '30days' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-900' }}">
+               class="px-3 py-1.5 rounded-lg transition {{ $period === '30days' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-500 hover:text-gray-900' }}">
                 30 Days
             </a>
             <a href="{{ route('admin.reports', ['period' => '90days']) }}"
-               class="px-3 py-1.5 rounded-lg transition {{ $period === '90days' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-900' }}">
+               class="px-3 py-1.5 rounded-lg transition {{ $period === '90days' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-500 hover:text-gray-900' }}">
                 90 Days
             </a>
             <a href="{{ route('admin.reports', ['period' => '6months']) }}"
-               class="px-3 py-1.5 rounded-lg transition {{ $period === '6months' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-900' }}">
+               class="px-3 py-1.5 rounded-lg transition {{ $period === '6months' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-500 hover:text-gray-900' }}">
                 6 Months
             </a>
             <a href="{{ route('admin.reports', ['period' => 'ytd']) }}"
-               class="px-3 py-1.5 rounded-lg transition {{ $period === 'ytd' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-900' }}">
+               class="px-3 py-1.5 rounded-lg transition {{ $period === 'ytd' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-500 hover:text-gray-900' }}">
                 YTD 2026
             </a>
             <a href="{{ route('admin.reports', ['period' => 'all']) }}"
-               class="px-3 py-1.5 rounded-lg transition {{ $period === 'all' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-900' }}">
+               class="px-3 py-1.5 rounded-lg transition {{ $period === 'all' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-500 hover:text-gray-900' }}">
                 All Time
             </a>
         </div>
@@ -44,7 +44,7 @@
         <div class="relative" x-data="{ open: false }" @click.outside="open = false">
             <button @click="open = !open"
                     type="button"
-                    class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
+                    class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span>Export CSV</span>
                 <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80" :class="{ 'rotate-180': open }"></i>
@@ -125,7 +125,7 @@
 {{-- Top KPI Cards Grid --}}
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
     {{-- Gross Revenue --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Gross Revenue</span>
             <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="dollar-sign" class="w-4 h-4"></i></span>
@@ -139,7 +139,7 @@
     </div>
 
     {{-- Collection Rate --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Collection Rate</span>
             <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="check-check" class="w-4 h-4"></i></span>
@@ -153,7 +153,7 @@
     </div>
 
     {{-- Receivables Outstanding --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Outstanding</span>
             <span class="p-1.5 {{ $totalOutstanding > 0 ? 'bg-amber-50 text-amber-600' : 'bg-gray-50 text-gray-400' }} rounded-lg">
@@ -171,7 +171,7 @@
     </div>
 
     {{-- Completed Orders --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Completed Jobs</span>
             <span class="p-1.5 bg-purple-50 text-purple-600 rounded-lg"><i data-lucide="wrench" class="w-4 h-4"></i></span>
@@ -185,7 +185,7 @@
     </div>
 
     {{-- Average Ticket Size --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Average Ticket</span>
             <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="tag" class="w-4 h-4"></i></span>
@@ -197,7 +197,7 @@
     </div>
 
     {{-- Turnaround Time --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Avg Turnaround</span>
             <span class="p-1.5 bg-cyan-50 text-cyan-600 rounded-lg"><i data-lucide="timer" class="w-4 h-4"></i></span>
@@ -212,7 +212,7 @@
 {{-- Main Visualizations (Row 1) --}}
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
     {{-- Monthly Revenue Trend (2 cols) --}}
-    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 flex flex-col justify-between">
+    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight">Monthly Revenue Inflow & Workload</h3>
@@ -233,7 +233,7 @@
     </div>
 
     {{-- Revenue by Service Category (1 col) --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 flex flex-col justify-between">
         <div class="mb-4">
             <h3 class="text-base font-bold text-gray-900 tracking-tight">Revenue by Service Category</h3>
             <p class="text-xs text-gray-500 mt-0.5">Share of total completed work order revenue</p>
@@ -289,7 +289,7 @@
 {{-- Secondary Visualizations (Row 2: Pipeline, Channels, Inventory) --}}
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
     {{-- Workshop Bay Pipeline --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight">Active Workshop Pipeline</h3>
@@ -319,7 +319,7 @@
     </div>
 
     {{-- Intake Channels & Lifecycle --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-4">
                 <div>
@@ -353,7 +353,7 @@
     </div>
 
     {{-- Low Stock Warning & Inventory Valuation --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 flex flex-col justify-between">
         <div>
             <div class="flex justify-between items-center mb-4">
                 <div>
@@ -397,7 +397,7 @@
 {{-- Deep Dive Tables: Technician Leaderboard & Top Fleet Accounts --}}
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     {{-- Technician Productivity Leaderboard --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight">Technician Productivity Leaderboard</h3>
@@ -439,7 +439,7 @@
     </div>
 
     {{-- Corporate Fleet Client Performance --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight">Corporate Fleet Client Performance</h3>
@@ -481,7 +481,7 @@
 </div>
 
 {{-- Recently Completed Repair Orders --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
     <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
         <div>
             <h3 class="text-base font-bold text-gray-900 tracking-tight">Recently Completed Repair Orders</h3>

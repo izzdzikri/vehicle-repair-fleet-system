@@ -39,13 +39,13 @@
 
         {{-- Export PDF --}}
         <a href="{{ route('client.statement', ['month' => $month, 'format' => 'pdf']) }}"
-            class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-xs transition inline-flex items-center gap-1.5">
+            class="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition inline-flex items-center gap-1.5">
             <i data-lucide="download" class="w-3.5 h-3.5 text-gray-500"></i> Download PDF
         </a>
 
         {{-- Print Statement Button (Uniform Primary CTA styling) --}}
         <button type="button" onclick="window.print()"
-            class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition inline-flex items-center gap-1.5">
+            class="text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition inline-flex items-center gap-1.5">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Statement
         </button>
     </div>

@@ -9,13 +9,13 @@
 
 {{-- Subnavigation Tabs for Staff & Coordinator --}}
 <div class="flex gap-2 mb-6 flex-wrap">
-    <a href="{{ $actionPrefix }}/staff-management/attendance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-xs">My Attendance</a>
+    <a href="{{ $actionPrefix }}/staff-management/attendance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm">My Attendance</a>
     <a href="{{ $actionPrefix }}/staff-management/leave" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">My Leave Requests</a>
     <a href="{{ $actionPrefix }}/staff-management/salary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">My Salary & Payslips</a>
 </div>
 
 {{-- Today's Attendance Quick Clock-in Card --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6"
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6"
     x-data="{
         currentTime: '{{ now()->format('h:i:s A') }}',
         init() {
@@ -68,14 +68,14 @@
             <form method="POST" action="{{ $actionPrefix }}/staff-management/attendance/clock-in">
                 @csrf
                 <button type="submit" {{ $today && $today->clock_in ? 'disabled' : '' }}
-                    class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-xs transition flex items-center gap-2 active:scale-95">
+                    class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2 active:scale-95">
                     <i data-lucide="log-in" class="w-4 h-4"></i> Clock In Shift
                 </button>
             </form>
             <form method="POST" action="{{ $actionPrefix }}/staff-management/attendance/clock-out">
                 @csrf
                 <button type="submit" {{ !$today || !$today->clock_in || $today->clock_out ? 'disabled' : '' }}
-                    class="bg-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-xs transition flex items-center gap-2 active:scale-95">
+                    class="bg-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2 active:scale-95">
                     <i data-lucide="log-out" class="w-4 h-4"></i> Clock Out Shift
                 </button>
             </form>
@@ -84,7 +84,7 @@
 </div>
 
 {{-- History Table --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
         <div>
             <h2 class="text-base font-bold text-gray-900 tracking-tight">Personal Attendance Log (Last 30 Days)</h2>

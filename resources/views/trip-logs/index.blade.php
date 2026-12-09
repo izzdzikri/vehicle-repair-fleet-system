@@ -14,7 +14,7 @@
         </div>
         @if(!$isSecondaryPic)
         <a href="#log-trip-card"
-            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition shrink-0">
+            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i> Record New Trip
         </a>
         @endif
@@ -22,7 +22,7 @@
 
     {{-- Summary KPI Cards --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl shadow-xs border border-gray-200/80 p-5">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-5">
             <div class="flex items-center justify-between mb-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Total Trips</p>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -33,7 +33,7 @@
             <p class="text-xs text-gray-400 font-medium mt-1">recorded journeys</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow-xs border border-gray-200/80 p-5">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-5">
             <div class="flex items-center justify-between mb-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Total Distance</p>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -44,7 +44,7 @@
             <p class="text-xs text-gray-400 font-medium mt-1">across all logged journeys</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow-xs border border-gray-200/80 p-5">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-5">
             <div class="flex items-center justify-between mb-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Active Rate</p>
                 <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -64,7 +64,7 @@
             @endif
         </div>
 
-        <div class="bg-white rounded-xl shadow-xs border border-gray-200/80 p-5">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-5">
             <div class="flex items-center justify-between mb-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Heuristic Engine</p>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -182,7 +182,7 @@
                 </label>
 
                 <button type="submit"
-                    class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-xs">
+                    class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
                     <i data-lucide="check" class="w-4 h-4"></i> Save Trip & Refresh Predictions
                 </button>
             </div>
@@ -197,7 +197,7 @@
     @endif
 
     {{-- Filter Bar & Table --}}
-    <div class="bg-white rounded-xl shadow-xs border border-gray-200/80 p-6">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight">Trip History & Fleet Odometer Runs</h3>

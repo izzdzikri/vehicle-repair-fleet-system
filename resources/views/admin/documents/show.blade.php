@@ -9,7 +9,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="flex items-center gap-3">
             <a href="{{ route('admin.documents.index') }}"
-                class="p-2 bg-white border border-gray-200 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition shadow-xs">
+                class="p-2 bg-white border border-gray-200 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition shadow-sm">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
             </a>
             <div>
@@ -36,14 +36,14 @@
         <div class="flex items-center gap-2 flex-wrap">
             {{-- Download --}}
             <a href="{{ route('admin.documents.download', $document) }}"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-xs">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
                 <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
                 Download
             </a>
 
             {{-- External Preview --}}
             <a href="{{ route('admin.documents.preview', $document) }}" target="_blank"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-xs">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
                 <i data-lucide="external-link" class="w-4 h-4 text-blue-600"></i>
                 New Tab
             </a>
@@ -51,14 +51,14 @@
             @if(auth()->user()->isAdmin())
             {{-- Edit Metadata --}}
             <button type="button" @click="editModalOpen = true"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-xs">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
                 <i data-lucide="edit-3" class="w-4 h-4 text-gray-500"></i>
                 Edit
             </button>
 
             {{-- Replace File --}}
             <button type="button" @click="replaceModalOpen = true"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-xs">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
                 <i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-600"></i>
                 Replace File
             </button>
@@ -69,7 +69,7 @@
                 @csrf
                 @method('DELETE')
                 <button type="submit"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-100 transition shadow-xs">
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-100 transition shadow-sm">
                     <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
                     Delete
                 </button>
@@ -111,7 +111,7 @@
         {{-- Left: Metadata Cards --}}
         <div class="lg:col-span-1 space-y-6">
             {{-- Document Information --}}
-            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 space-y-4">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Document Information</h3>
 
                 <div class="space-y-3 text-xs">
@@ -155,7 +155,7 @@
             </div>
 
             {{-- File Security & Audit Information --}}
-            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 space-y-4">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">File & Security</h3>
 
                 <div class="space-y-3 text-xs">
@@ -203,7 +203,7 @@
 
         {{-- Right: Integrated Document Previewer --}}
         <div class="lg:col-span-2">
-            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-5 flex flex-col h-full min-h-[600px]">
+            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 flex flex-col h-full min-h-[600px]">
                 <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
                     <div class="flex items-center gap-2">
                         <i data-lucide="file-check-2" class="w-4 h-4 text-blue-600"></i>
@@ -222,7 +222,7 @@
                         <div class="p-4 flex items-center justify-center w-full h-full">
                             <img src="{{ route('admin.documents.preview', $document) }}"
                                 alt="{{ $document->title }}"
-                                class="max-h-[550px] max-w-full rounded-lg object-contain shadow-xs">
+                                class="max-h-[550px] max-w-full rounded-lg object-contain shadow-sm">
                         </div>
                     @else
                         <div class="text-center p-8">
@@ -247,7 +247,7 @@
     {{-- Edit Metadata Modal (Admin Only) --}}
     @if(auth()->user()->isAdmin())
     <div x-show="editModalOpen" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
         style="display:none">
         <div @click.outside="editModalOpen = false"
             class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-xl w-full p-6 text-left my-8">
@@ -323,7 +323,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-xs">
+                        class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-sm">
                         Save Changes
                     </button>
                 </div>
@@ -333,7 +333,7 @@
 
     {{-- Replace File Modal (Admin Only) --}}
     <div x-show="replaceModalOpen" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
         style="display:none">
         <div @click.outside="replaceModalOpen = false"
             class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full p-6 text-left my-8">
@@ -369,7 +369,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5">
+                        class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5">
                         <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                         Confirm & Replace
                     </button>

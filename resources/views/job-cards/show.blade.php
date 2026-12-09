@@ -18,7 +18,7 @@
 
     <div>
         <a href="{{ $backHref }}"
-            class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs transition">
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Job Cards
         </a>
     </div>
@@ -31,7 +31,7 @@
     @endif
 
     {{-- Job Info --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <div class="flex justify-between items-start mb-6 pb-5 border-b border-gray-100 flex-wrap gap-4">
             <div>
                 <div class="flex items-center gap-3">
@@ -106,7 +106,7 @@
                 <div class="flex items-center">
                     <div class="px-3 py-1.5 rounded-lg text-xs font-semibold border
                         {{ $i < $current  ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                          ($i === $current ? 'bg-slate-900 text-white border-slate-900 shadow-xs' :
+                          ($i === $current ? 'bg-slate-900 text-white border-slate-900 shadow-sm' :
                           'bg-gray-50 text-gray-400 border-gray-200') }}">
                         @if($i < $current) &check; @endif
                         {{ ucfirst(str_replace('_', ' ', $stage)) }}
@@ -127,7 +127,7 @@
             @csrf @method('PATCH')
             <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Update Stage:</label>
             <select name="current_stage"
-                class="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
                 @foreach($stages as $stage)
                 <option value="{{ $stage }}" {{ $jobCard->current_stage === $stage ? 'selected' : '' }}>
                     {{ ucfirst(str_replace('_', ' ', $stage)) }}
@@ -135,7 +135,7 @@
                 @endforeach
             </select>
             <button type="submit"
-                class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+                class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
                 Update Stage
             </button>
         </form>
@@ -145,7 +145,7 @@
     {{-- --------------------------------------------------------- --}}
     {{-- Diagnosis & Symptom Checklist                             --}}
     {{-- --------------------------------------------------------- --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 md:p-8">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <h3 class="text-base font-bold text-gray-900 tracking-tight mb-1">Diagnosis & Observed Symptoms</h3>
         <p class="text-xs text-gray-500 mb-5">
             Technician inspection findings mapped against original driver complaints.
@@ -261,7 +261,7 @@
             @endif
 
             <button type="submit"
-                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-xs transition">
+                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition">
                 Save Diagnosis & Symptoms
             </button>
         </form>
@@ -321,7 +321,7 @@
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
             </div>
             <button type="submit"
-                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-xs transition">
+                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition">
                 Upload Photo
             </button>
         </form>
@@ -429,14 +429,14 @@
                     required>
             </div>
             <button type="submit"
-                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-xs transition">
+                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition">
                 Add Part
             </button>
         </form>
 
         {{-- Barcode Scanner Modal --}}
         <div x-show="showScanner" x-transition.opacity
-            class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print"
             style="display:none">
             <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full overflow-hidden" @click.away="closeScanner()">
                 <div class="bg-gray-900 text-white px-4 py-3 flex justify-between items-center">
@@ -586,7 +586,7 @@
             </div>
 
             <button type="submit"
-                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-xs transition mt-2">
+                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition mt-2">
                 Add Labour
             </button>
         </form>
@@ -663,7 +663,7 @@
                 placeholder="e.g. Confirmed with technician — waiting on brake pad delivery, ETA 2pm."
                 class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"></textarea>
             <button type="submit"
-                class="mt-2 bg-slate-900 text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-xs transition">
+                class="mt-2 bg-slate-900 text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition">
                 Log Check-in
             </button>
         </form>

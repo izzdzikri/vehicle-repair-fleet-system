@@ -13,7 +13,7 @@
 </div>
 
 @if(isset($stats))
-<div class="mb-5 bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+<div class="mb-5 bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
     <div class="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-gray-100">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
@@ -86,7 +86,7 @@
 </div>
 @endif
 
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-3">
         <div>
             <h2 class="text-xl font-bold text-gray-900 tracking-tight">
@@ -94,7 +94,7 @@
             </h2>
             <p class="text-xs text-gray-500 mt-0.5">Real-time daily service bay queue</p>
         </div>
-        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white shadow-xs">
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white shadow-sm">
             {{ $appointments->count() }} vehicles scheduled
         </span>
     </div>

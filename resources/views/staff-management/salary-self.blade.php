@@ -12,12 +12,12 @@
 <div class="flex gap-2 mb-6 flex-wrap">
     <a href="{{ $actionPrefix }}/staff-management/attendance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">My Attendance</a>
     <a href="{{ $actionPrefix }}/staff-management/leave" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">My Leave Requests</a>
-    <a href="{{ $actionPrefix }}/staff-management/salary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-xs">My Salary & Payslips</a>
+    <a href="{{ $actionPrefix }}/staff-management/salary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm">My Salary & Payslips</a>
 </div>
 
 {{-- Header & Salary Summary Cards --}}
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Contract Monthly Salary</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -34,7 +34,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-emerald-200/80 shadow-xs p-5 bg-emerald-50/20 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-emerald-200/80 shadow-sm p-5 bg-emerald-50/20 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Total Disbursed ({{ now()->year }})</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -49,7 +49,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-5 flex flex-col justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Payslip Vouchers</span>
             <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center">
@@ -66,7 +66,7 @@
 </div>
 
 {{-- Personal Payslip Table --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
         <div>
             <h2 class="text-base font-bold text-gray-900 tracking-tight">My Historical Salary Vouchers</h2>
@@ -123,7 +123,7 @@
 
                     <td class="px-5 py-4 text-right">
                         <a href="/staff-management/salary/{{ $p->id }}/payslip"
-                            class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 px-3.5 py-1.5 rounded-lg shadow-xs transition">
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 px-3.5 py-1.5 rounded-lg shadow-sm transition">
                             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                             <span>View / Print Payslip</span>
                         </a>
