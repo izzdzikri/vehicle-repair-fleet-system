@@ -363,40 +363,7 @@
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
             @php
-                $crumbLabels = [
-                    'admin' => 'Admin', 'staff' => 'Staff', 'coordinator' => 'Coordinator',
-                    'client' => 'Client', 'customer' => 'Customer', 'pricing' => 'Pricing',
-                    'dashboard' => 'Dashboard', 'users' => 'Users', 'specialties' => 'Specialties',
-                    'role' => 'Role & Permissions',
-                    'toggle' => 'Toggle Status', 'companies' => 'Companies',
-                    'account-requests' => 'Account Requests', 'approve' => 'Approve', 'reject' => 'Reject',
-                    'job-types' => 'Job Types', 'appointments' => 'Appointments', 'walkin' => 'Walk-in',
-                    'queue' => "Today's Queue", 'confirm' => 'Confirm', 'cancel' => 'Cancel',
-                    'complete' => 'Complete', 'job-cards' => 'Job Cards', 'schedule' => 'Job Schedule',
-                    'board' => 'Job Board',
-                    'stage' => 'Update Stage', 'parts' => 'Parts', 'symptoms' => 'Symptoms',
-                    'labour' => 'Labour', 'checkin' => 'Check-in', 'spare-parts' => 'Inventory', 'inventory' => 'Inventory',
-                    'vehicles' => 'Vehicles', 'trip-logs' => 'Trip Logs', 'create' => 'Create', 'edit' => 'Edit', 'reports' => 'Reports',
-                    'export' => 'Export', 'maintenance' => 'Maintenance', 'read' => 'Mark Read', 'invoices' => 'Invoices',
-                    'generate' => 'Generate', 'payments' => 'Payments', 'resend' => 'Resend Email',
-                    'staff-management' => 'Staff Management', 'attendance' => 'Attendance',
-                    'clock-in' => 'Clock In', 'clock-out' => 'Clock Out', 'leave' => 'Leave Requests',
-                    'performance' => 'Performance', 'email' => 'Email Report', 'salary' => 'Salary', 'suppliers' => 'Suppliers',
-                    'purchase-orders' => 'Purchase Orders', 'order' => 'Order', 'receive' => 'Receive',
-                    'company' => 'Company', 'documents' => 'Document Hub', 'profile' => 'Profile', 'activity-log' => 'Activity Log',
-                    'capacity' => 'Booking Capacity', 'feedback' => 'Feedback',
-                    'notifications' => 'Notifications', 'go' => 'Notification', 'read-all' => 'Mark All Read',
-                ];
-
-                $segments = request()->segments();
-                $crumbs   = [];
-                $accum    = '';
-                foreach ($segments as $seg) {
-                    $accum .= '/' . $seg;
-                    if (is_numeric($seg)) continue;
-                    $label = $crumbLabels[$seg] ?? \Illuminate\Support\Str::title(str_replace(['-', '_'], ' ', $seg));
-                    $crumbs[] = ['label' => $label, 'href' => $accum];
-                }
+                $crumbs = \App\Support\BreadcrumbBuilder::build(request(), auth()->user());
             @endphp
 
             {{-- Top bar --}}
@@ -429,13 +396,38 @@
 
                     <div class="min-w-0">
                         @if(count($crumbs) > 1)
-                        <nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-1.5 text-xs text-gray-500 font-medium truncate mb-0.5">
+                        <nav aria-label="Breadcrumb" class="hidden sm:inline-flex items-center gap-0.5 max-w-full overflow-x-auto rounded-md bg-slate-50 border border-slate-200/90 px-1.5 py-0.5 text-[11px] leading-tight mb-1">
                             @foreach($crumbs as $i => $crumb)
-                                @if($i > 0)<span class="text-gray-300" aria-hidden="true">/</span>@endif
+                                @if($i > 0)
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    class="w-3 h-3 text-slate-300 shrink-0" aria-hidden="true">
+                                    <polyline points="9 18 15 12 9 6"/>
+                                </svg>
+                                @endif
                                 @if($i === count($crumbs) - 1)
-                                    <span class="text-gray-700 font-semibold truncate" aria-current="page">{{ $crumb['label'] }}</span>
+                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-white text-slate-900 font-semibold border border-slate-200/80 truncate whitespace-nowrap" aria-current="page">{{ $crumb['label'] }}</span>
+                                @elseif($crumb['href'] !== null)
+                                    <a href="{{ $crumb['href'] }}"
+                                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-slate-600 font-medium hover:bg-white hover:text-blue-600 transition shrink-0 whitespace-nowrap">
+                                        @if($crumb['kind'] === 'root')
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true">
+                                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                            <polyline points="9 22 9 12 15 12 15 22"/>
+                                        </svg>
+                                        @endif
+                                        <span>{{ $crumb['label'] }}</span>
+                                    </a>
                                 @else
-                                    <a href="{{ $crumb['href'] }}" class="hover:text-blue-600 transition shrink-0">{{ $crumb['label'] }}</a>
+                                    <span class="inline-flex items-center gap-1 px-1 py-0.5 text-slate-500 font-medium shrink-0 whitespace-nowrap">
+                                        @if($crumb['kind'] === 'folder')
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="w-3 h-3 text-slate-400/80 shrink-0" aria-hidden="true">
+                                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                                        </svg>
+                                        @endif
+                                        <span>{{ $crumb['label'] }}</span>
+                                    </span>
                                 @endif
                             @endforeach
                         </nav>
