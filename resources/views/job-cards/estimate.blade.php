@@ -60,13 +60,15 @@
     $waPhone = strlen($digits) >= 10 ? $digits : null;
     $plate   = $jobCard->vehicle?->plate_number ?? 'your vehicle';
     $diagSummary = $jobCard->diagnosis ?: ($jobCard->jobType?->name ?? $jobCard->appointment?->service_type ?? 'General Inspection');
+    $publicApprovalUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('estimates.public.show', now()->addDays(14), ['jobCard' => $jobCard->id]);
     $waText = "Sebut Harga / Repair Estimate ({$estNumber})\n"
         . "Job Card #{$jobCard->id} • Plate: {$plate}\n"
         . "Diagnosis: {$diagSummary}\n"
         . "Parts: RM " . number_format($partsCost, 2) . "\n"
         . "Labour: RM " . number_format($labourCost, 2) . "\n"
         . "Estimated Total: RM " . number_format($estTotal, 2) . "\n\n"
-        . "Sila balas 'SETUJU / APPROVE' jika bersetuju untuk kami meneruskan pembaikan. Terima kasih.";
+        . "Review & Approve Online (14-day link):\n{$publicApprovalUrl}\n\n"
+        . "Sila tekan pautan di atas atau balas 'SETUJU / APPROVE' jika bersetuju untuk kami meneruskan pembaikan. Terima kasih.";
     $waUrl = $waPhone ? "https://wa.me/{$waPhone}?text=" . rawurlencode($waText) : null;
 
     $quoteStatus = $jobCard->quote_status ?? 'draft';
@@ -96,6 +98,16 @@
         </a>
 
         <div class="flex items-center gap-2 flex-wrap">
+            @if($isWorkshop && $jobCard->current_stage !== 'completed')
+            <div x-data="{ copied: false }" class="inline-flex">
+                <button type="button"
+                    @click="navigator.clipboard?.writeText(@js($publicApprovalUrl)); copied = true; setTimeout(() => copied = false, 2500)"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold bg-blue-50 border border-blue-200 text-blue-700 px-3.5 py-2 rounded-xl hover:bg-blue-100 transition shadow-sm">
+                    <i data-lucide="link" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span x-text="copied ? 'Copied Link!' : 'Copy Approval Link'"></span>
+                </button>
+            </div>
+            @endif
             @if($isWorkshop && $waUrl)
             <a href="{{ $waUrl }}" target="_blank" rel="noopener"
                 class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition shadow-sm">

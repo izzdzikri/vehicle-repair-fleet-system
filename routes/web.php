@@ -16,6 +16,7 @@ use App\Http\Controllers\MaintenanceAlertController;
 use App\Http\Controllers\PredictiveAnalyticsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicEstimateController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SparePartController;
@@ -51,6 +52,14 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middle
 // this point (see AuthController::login()).
 Route::get('/two-factor-challenge', [TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
 Route::post('/two-factor-challenge', [TwoFactorChallengeController::class, 'verify'])->name('two-factor.verify');
+
+// Public signed repair estimate (Sebut Harga) review & approval — no login required
+Route::get('/estimates/{jobCard}/review', [PublicEstimateController::class, 'show'])
+    ->middleware('signed')
+    ->name('estimates.public.show');
+Route::post('/estimates/{jobCard}/respond', [PublicEstimateController::class, 'respond'])
+    ->middleware(['signed', 'throttle:20,1'])
+    ->name('estimates.public.respond');
 
 // Profile + Notifications + Feedback (all roles)
 Route::middleware(['auth'])->group(function () {

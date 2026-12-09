@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\EstimateMail;
 use App\Models\ActivityLog;
 use App\Models\Appointment;
 use App\Models\JobCard;
@@ -17,7 +18,10 @@ use App\Models\Vehicle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class JobCardController extends Controller
@@ -607,6 +611,7 @@ class JobCardController extends Controller
 
         $estTotal = number_format($jobCard->parts_cost + $jobCard->labour_cost, 2);
         $plate = $jobCard->vehicle?->plate_number ?? '—';
+        $approvalUrl = URL::temporarySignedRoute('estimates.public.show', now()->addDays(14), ['jobCard' => $jobCard->id]);
 
         ActivityLog::record(
             'job_card.quote_sent',
@@ -623,6 +628,14 @@ class JobCardController extends Controller
                 "Please review and approve the repair estimate (RM {$estTotal}) for ".($jobCard->vehicle?->plate_number ?? 'your vehicle').'.',
                 "{$estPrefix}/job-cards/{$jobCard->id}/estimate"
             );
+
+            if (! empty($cust->email)) {
+                try {
+                    Mail::to($cust->email)->send(new EstimateMail($jobCard, $approvalUrl));
+                } catch (\Throwable $e) {
+                    Log::warning('Estimate email failed: '.$e->getMessage());
+                }
+            }
         }
 
         return back()->with('success', 'Estimate (Sebut Harga) sent and job card moved to Awaiting Approval.');
