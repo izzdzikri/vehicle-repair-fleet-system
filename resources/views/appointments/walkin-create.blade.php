@@ -244,7 +244,7 @@
                     </div>
                 </label>
 
-                <div x-show="dispatchNow" x-transition class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-blue-200/70" style="display:none">
+                <div x-show="dispatchNow" x-transition class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-blue-200/70" style="display:none">
                     <div>
                         <label for="walkin-staff-id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                             Assign Mechanic <span class="text-rose-500">*</span>
@@ -273,6 +273,20 @@
                                 <option value="{{ $jt->id }}">{{ $jt->name }}{{ $jt->base_price > 0 ? ' — RM ' . number_format($jt->base_price, 2) : '' }}</option>
                                 @endforeach
                             </optgroup>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="walkin-bay-number" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                            Workshop Bay <span class="font-normal text-gray-400 normal-case">(optional)</span>
+                        </label>
+                        <select id="walkin-bay-number" name="bay_number"
+                            class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                            <option value="">Assign bay later...</option>
+                            @foreach(\App\Models\JobCard::BAYS as $bay)
+                            <option value="{{ $bay }}" {{ old('bay_number') === $bay ? 'selected' : '' }}>
+                                {{ $bay }}{{ isset($occupiedBays[$bay]) ? ' (In use: ' . $occupiedBays[$bay] . ')' : '' }}
+                            </option>
                             @endforeach
                         </select>
                     </div>

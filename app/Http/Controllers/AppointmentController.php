@@ -279,6 +279,11 @@ class AppointmentController extends Controller
             ->get();
 
         $jobTypes = JobType::orderBy('category')->orderBy('name')->get();
+        $occupiedBays = JobCard::with('vehicle:id,plate_number')
+            ->where('current_stage', '!=', 'completed')
+            ->whereNotNull('bay_number')
+            ->get()
+            ->mapWithKeys(fn ($j) => [$j->bay_number => $j->vehicle?->plate_number ?? ('#'.$j->id)]);
         $canInstantDispatch = in_array(auth()->user()->role, ['admin', 'coordinator'], true)
             || auth()->user()->hasPermission('job_cards.manage_all');
 
@@ -287,6 +292,7 @@ class AppointmentController extends Controller
             'vehicleDirectory',
             'staff',
             'jobTypes',
+            'occupiedBays',
             'canInstantDispatch'
         ));
     }
@@ -305,6 +311,7 @@ class AppointmentController extends Controller
             'model' => 'nullable|string|max:60',
             'year' => 'nullable|integer|min:1970|max:'.(date('Y') + 1),
             'odometer_in' => 'nullable|integer|min:0|max:2000000',
+            'bay_number' => 'nullable|string|max:40',
             'dispatch_now' => 'nullable|boolean',
             'staff_id' => 'required_if:dispatch_now,1|nullable|exists:users,id',
             'job_type_id' => 'nullable|exists:job_types,id',
@@ -406,6 +413,7 @@ class AppointmentController extends Controller
                         'current_stage' => 'received',
                         'diagnosis' => $request->notes,
                         'odometer_in' => $request->input('odometer_in'),
+                        'bay_number' => $request->input('bay_number'),
                         'estimated_completion' => $estimatedCompletion,
                     ]);
                 }

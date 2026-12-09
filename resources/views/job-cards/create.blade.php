@@ -238,16 +238,33 @@
                 @endif
             </div>
 
-            {{-- Odometer In --}}
-            <div>
-                <label for="job-odometer-in" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
-                    Odometer In (km)
-                    <span class="font-normal text-gray-400 normal-case">(optional — used for next service reminder)</span>
-                </label>
-                <input id="job-odometer-in" type="number" name="odometer_in" min="0" max="2000000"
-                    value="{{ old('odometer_in') }}"
-                    class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
-                    placeholder="e.g. 85400">
+            {{-- Odometer In & Workshop Bay --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="job-odometer-in" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                        Odometer In (km)
+                        <span class="font-normal text-gray-400 normal-case">(optional)</span>
+                    </label>
+                    <input id="job-odometer-in" type="number" name="odometer_in" min="0" max="2000000"
+                        value="{{ old('odometer_in') }}"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                        placeholder="e.g. 85400">
+                </div>
+                <div>
+                    <label for="job-bay-number" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                        Workshop Bay / Lift
+                        <span class="font-normal text-gray-400 normal-case">(optional)</span>
+                    </label>
+                    <select id="job-bay-number" name="bay_number"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                        <option value="">Assign bay later...</option>
+                        @foreach(\App\Models\JobCard::BAYS as $bay)
+                        <option value="{{ $bay }}" {{ old('bay_number') === $bay ? 'selected' : '' }}>
+                            {{ $bay }}{{ isset($occupiedBays[$bay]) ? ' (In use: ' . $occupiedBays[$bay] . ')' : '' }}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
             {{-- Initial Diagnosis --}}

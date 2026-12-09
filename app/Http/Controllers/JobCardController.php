@@ -99,8 +99,13 @@ class JobCardController extends Controller
             ->where('status', 'active')
             ->get();
         $jobTypes = JobType::orderBy('category')->get();
+        $occupiedBays = JobCard::with('vehicle:id,plate_number')
+            ->where('current_stage', '!=', 'completed')
+            ->whereNotNull('bay_number')
+            ->get()
+            ->mapWithKeys(fn ($j) => [$j->bay_number => $j->vehicle?->plate_number ?? ('#'.$j->id)]);
 
-        return view('job-cards.create', compact('appointments', 'staff', 'jobTypes'));
+        return view('job-cards.create', compact('appointments', 'staff', 'jobTypes', 'occupiedBays'));
     }
 
     public function store(Request $request)
@@ -109,6 +114,7 @@ class JobCardController extends Controller
             'appointment_id' => 'nullable|exists:appointments,id',
             'staff_id' => 'required|exists:users,id',
             'odometer_in' => 'nullable|integer|min:0|max:2000000',
+            'bay_number' => 'nullable|string|max:40',
         ]);
 
         // Walk-in job card: appointment_id may be null if created directly
@@ -144,6 +150,7 @@ class JobCardController extends Controller
             'current_stage' => 'received',
             'diagnosis' => $request->diagnosis,
             'odometer_in' => $request->input('odometer_in'),
+            'bay_number' => $request->input('bay_number'),
             'estimated_completion' => $estimatedCompletion,
         ]);
 
@@ -187,8 +194,9 @@ class JobCardController extends Controller
             ->get();
 
         $grouped = $jobs->groupBy(fn ($j) => $j->staff->name ?? 'Unassigned');
+        $bayOccupancy = $jobs->whereNotNull('bay_number')->keyBy('bay_number');
 
-        return view('job-cards.schedule', compact('jobs', 'grouped'));
+        return view('job-cards.schedule', compact('jobs', 'grouped', 'bayOccupancy'));
     }
 
     // ----------------------------------------------------------------
@@ -325,6 +333,7 @@ class JobCardController extends Controller
             'symptoms.*' => 'string|max:100',
             'diagnosis' => 'nullable|string|max:500',
             'odometer_in' => 'nullable|integer|min:0|max:2000000',
+            'bay_number' => 'nullable|string|max:40',
             'technician_notes' => 'nullable|string|max:2000',
         ]);
 
@@ -337,6 +346,9 @@ class JobCardController extends Controller
         }
         if ($request->has('odometer_in')) {
             $data['odometer_in'] = $request->input('odometer_in');
+        }
+        if ($request->has('bay_number')) {
+            $data['bay_number'] = $request->input('bay_number');
         }
 
         $jobCard->update($data);

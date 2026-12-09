@@ -12,6 +12,36 @@
     </div>
 </div>
 
+{{-- Live Workshop Bay Occupancy --}}
+@php $schedPrefix = auth()->user()->role === 'admin' ? 'admin' : 'staff'; @endphp
+<div class="mb-6">
+    <div class="flex items-center justify-between mb-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Live Workshop Bay Occupancy</h3>
+        <span class="text-xs text-gray-500">{{ $bayOccupancy->count() }} / {{ count(\App\Models\JobCard::BAYS) }} bays occupied</span>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        @foreach(\App\Models\JobCard::BAYS as $bay)
+        @php $occ = $bayOccupancy->get($bay); @endphp
+        @if($occ)
+        <a href="/{{ $schedPrefix }}/job-cards/{{ $occ->id }}"
+            class="block bg-white border-2 border-blue-200 rounded-xl p-3 shadow-sm hover:border-blue-400 transition">
+            <p class="text-[11px] font-bold text-blue-700 truncate">{{ $bay }}</p>
+            <p class="font-mono text-xs font-extrabold text-gray-900 mt-1">{{ $occ->vehicle?->plate_number ?? 'Job #' . $occ->id }}</p>
+            <p class="text-[11px] text-gray-500 truncate mt-0.5">{{ $occ->staff?->name ?? 'Unassigned' }}</p>
+            <span class="inline-block mt-1.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                {{ ucfirst(str_replace('_', ' ', $occ->current_stage)) }}
+            </span>
+        </a>
+        @else
+        <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-gray-700 truncate">{{ $bay }}</p>
+            <p class="text-xs font-bold text-emerald-700 mt-2">Available</p>
+        </div>
+        @endif
+        @endforeach
+    </div>
+</div>
+
 <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-3">
         <div>
@@ -50,6 +80,11 @@
                         {{ $job->vehicle->plate_number ?? '—' }}
                     </span>
                     <p class="text-xs text-gray-500 mt-1">{{ $job->vehicle->brand ?? '' }} {{ $job->vehicle->model ?? '' }}</p>
+                    @if($job->bay_number)
+                    <span class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                        {{ $job->bay_number }}
+                    </span>
+                    @endif
                 </td>
                 <td class="px-5 py-4 text-sm font-semibold text-gray-900">
                     {{ $job->jobType->name ?? $job->appointment->service_type ?? '—' }}

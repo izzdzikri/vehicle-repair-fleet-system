@@ -146,6 +146,13 @@
                         Odometer In: <strong>{{ number_format($jobCard->odometer_in) }} km</strong>
                     </span>
                     @endif
+                    @if($jobCard->bay_number)
+                    <span class="text-xs text-gray-400">&bull;</span>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+                        <i data-lucide="wrench" class="w-3 h-3 text-blue-600" aria-hidden="true"></i>
+                        {{ $jobCard->bay_number }}
+                    </span>
+                    @endif
                 </div>
                 <p class="text-xs text-gray-500 mt-2">
                     Customer:
@@ -317,20 +324,36 @@
             action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/symptoms">
             @csrf
 
-            {{-- Initial diagnosis text + Odometer In --}}
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+            {{-- Initial diagnosis text + Odometer In + Workshop Bay --}}
+            <div class="grid grid-cols-1 md:grid-cols-6 gap-4 mb-4">
                 <div class="md:col-span-3">
                     <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Technician Diagnosis</label>
                     <input type="text" name="diagnosis" value="{{ old('diagnosis', $jobCard->diagnosis) }}"
                         placeholder="e.g. Worn brake pads, low coolant level"
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Odometer In (km)</label>
+                <div class="md:col-span-1">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Odometer (km)</label>
                     <input type="number" name="odometer_in" min="0" max="2000000"
                         value="{{ old('odometer_in', $jobCard->odometer_in) }}"
                         placeholder="e.g. 85400"
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Workshop Bay / Lift</label>
+                    @php
+                        $selectedBay = old('bay_number', $jobCard->bay_number);
+                    @endphp
+                    <select name="bay_number"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Unassigned bay</option>
+                        @if($selectedBay && !in_array($selectedBay, \App\Models\JobCard::BAYS, true))
+                        <option value="{{ $selectedBay }}" selected>{{ $selectedBay }}</option>
+                        @endif
+                        @foreach(\App\Models\JobCard::BAYS as $bay)
+                        <option value="{{ $bay }}" {{ $selectedBay === $bay ? 'selected' : '' }}>{{ $bay }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
 

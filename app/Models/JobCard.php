@@ -19,9 +19,18 @@ class JobCard extends Model
         'completed',
     ];
 
+    public const BAYS = [
+        'Bay 1 — Hydraulic Lift A',
+        'Bay 2 — Hydraulic Lift B',
+        'Bay 3 — Express Service',
+        'Bay 4 — Alignment & Tyres',
+        'Bay 5 — Diagnostics & Electrical',
+        'Bay 6 — Heavy Repair / Engine',
+    ];
+
     protected $fillable = [
         'appointment_id', 'vehicle_id', 'staff_id', 'job_type_id',
-        'current_stage', 'diagnosis', 'odometer_in', 'symptoms', 'technician_notes',
+        'current_stage', 'diagnosis', 'odometer_in', 'bay_number', 'symptoms', 'technician_notes',
         'inspection_photos', 'total_cost', 'estimated_completion', 'completed_at',
         'quote_status', 'quote_sent_at', 'quote_responded_at',
         'quote_approved_by', 'quote_customer_note',

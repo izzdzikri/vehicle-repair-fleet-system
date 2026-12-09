@@ -93,7 +93,15 @@
                     </div>
                 </div>
                 <p class="text-xs text-gray-500 mb-1">{{ $job->vehicle->brand ?? '' }} {{ $job->vehicle->model ?? '' }}</p>
-                <p class="text-sm font-bold text-gray-900 mb-3">{{ $job->jobType->name ?? 'General Repair' }}</p>
+                <p class="text-sm font-bold text-gray-900 {{ $job->bay_number ? 'mb-2' : 'mb-3' }}">{{ $job->jobType->name ?? 'General Repair' }}</p>
+                @if($job->bay_number)
+                <p class="mb-3">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                        <i data-lucide="wrench" class="w-3 h-3 text-slate-500" aria-hidden="true"></i>
+                        {{ $job->bay_number }}
+                    </span>
+                </p>
+                @endif
                 
                 <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs">
                     <span class="font-medium text-gray-600 flex items-center gap-1">
