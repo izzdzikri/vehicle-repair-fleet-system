@@ -38,12 +38,14 @@
         <i data-lucide="info" class="w-4 h-4"></i>
     </div>
     <div class="leading-relaxed">
-        <strong class="font-bold">Interactive Kanban:</strong> Drag any job card across stage columns to instantly update its status.
+        <strong class="font-bold">Interactive Kanban:</strong> Drag any job card across stage columns or use the stage selector on each card to update its status.
         @if($user->role === 'staff' && !$user->hasPermission('job_cards.manage_all'))
         <span class="block text-xs text-blue-700 mt-0.5">Cards marked with 🔒 belong to fellow mechanics and are view-only.</span>
         @endif
     </div>
 </div>
+
+<div id="kanban-live-status" class="sr-only" role="status" aria-live="polite"></div>
 
 <div class="flex gap-4 overflow-x-auto pb-6 items-start" style="min-height: 72vh;">
     @foreach($stages as $stage)
@@ -95,6 +97,22 @@
                     @endif
                 </div>
 
+                @if($canEdit)
+                <div class="mt-2.5">
+                    <label for="stage-select-{{ $job->id }}" class="sr-only">Move job card #{{ $job->id }} to stage</label>
+                    <select id="stage-select-{{ $job->id }}"
+                        class="kanban-stage-select w-full text-xs font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                        data-id="{{ $job->id }}"
+                        data-current-stage="{{ $stage }}"
+                        onmousedown="event.stopPropagation()"
+                        ontouchstart="event.stopPropagation()">
+                        @foreach($stageLabels as $stageKey => $stageLabel)
+                        <option value="{{ $stageKey }}" {{ $stageKey === $stage ? 'selected' : '' }}>{{ $stageLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                @endif
+
                 <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
                     <span class="text-xs font-mono font-semibold text-gray-400">#{{ $job->id }}</span>
                     <a href="{{ $prefix }}/job-cards/{{ $job->id }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline">
@@ -111,14 +129,52 @@
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const columns   = document.querySelectorAll('.kanban-column');
-    const csrfToken = document.querySelector('meta[name=csrf-token]').content;
-    const prefix    = '{{ $prefix }}';
+    const columns    = document.querySelectorAll('.kanban-column');
+    const csrfToken  = document.querySelector('meta[name=csrf-token]').content;
+    const prefix     = '{{ $prefix }}';
+    const liveStatus = document.getElementById('kanban-live-status');
+    const stageNames = @json($stageLabels);
 
     function syncCounts() {
         columns.forEach(col => {
             const badge = document.getElementById('count-' + col.dataset.stage);
             if (badge) badge.textContent = col.children.length;
+        });
+    }
+
+    function persistStageChange(cardEl, oldCol, oldIndex, oldStage, newStage) {
+        const cardId = cardEl.dataset.id;
+        const select = cardEl.querySelector('.kanban-stage-select');
+
+        fetch(`${prefix}/job-cards/${cardId}/stage`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: JSON.stringify({ current_stage: newStage }),
+        })
+        .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.message || 'Failed');
+            if (select) {
+                select.value = newStage;
+                select.dataset.currentStage = newStage;
+            }
+            if (liveStatus) {
+                liveStatus.textContent = `Job card #${cardId} moved to ${stageNames[newStage] || newStage}.`;
+            }
+            return data;
+        })
+        .catch((err) => {
+            notifyToast(err.message || 'Could not update stage. Reverting.', 'error');
+            oldCol.insertBefore(cardEl, oldCol.children[oldIndex] || null);
+            if (select) {
+                select.value = oldStage;
+                select.dataset.currentStage = oldStage;
+            }
+            syncCounts();
         });
     }
 
@@ -132,34 +188,33 @@ document.addEventListener('DOMContentLoaded', function () {
             filter: '.kanban-locked',
             preventOnFilter: true,
             onEnd: function (evt) {
-                const cardId    = evt.item.dataset.id;
-                const newStage  = evt.to.dataset.stage;
-                const oldStage  = evt.from.dataset.stage;
+                const newStage = evt.to.dataset.stage;
+                const oldStage = evt.from.dataset.stage;
 
                 syncCounts();
 
                 if (newStage === oldStage) return;
 
-                fetch(`${prefix}/job-cards/${cardId}/stage`, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                    },
-                    body: JSON.stringify({ current_stage: newStage }),
-                })
-                .then(async res => {
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) throw new Error(data.message || 'Failed');
-                    return data;
-                })
-                .catch((err) => {
-                    alert(err.message || 'Could not update stage. Reverting.');
-                    evt.from.insertBefore(evt.item, evt.from.children[evt.oldIndex] || null);
-                    syncCounts();
-                });
+                persistStageChange(evt.item, evt.from, evt.oldIndex, oldStage, newStage);
             }
+        });
+    });
+
+    document.querySelectorAll('.kanban-stage-select').forEach(select => {
+        select.addEventListener('change', function () {
+            const newStage = this.value;
+            const oldStage = this.dataset.currentStage;
+            if (!newStage || newStage === oldStage) return;
+
+            const cardEl = this.closest('.kanban-card');
+            const oldCol = cardEl ? cardEl.closest('.kanban-column') : null;
+            const targetCol = document.querySelector(`.kanban-column[data-stage="${newStage}"]`);
+            if (!cardEl || !oldCol || !targetCol) return;
+
+            const oldIndex = Array.prototype.indexOf.call(oldCol.children, cardEl);
+            targetCol.appendChild(cardEl);
+            syncCounts();
+            persistStageChange(cardEl, oldCol, oldIndex, oldStage, newStage);
         });
     });
 });

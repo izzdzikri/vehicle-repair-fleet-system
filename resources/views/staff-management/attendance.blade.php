@@ -271,6 +271,8 @@
 
     {{-- Manual Attendance Entry / Adjustment Modal --}}
     <div x-show="showAdjustModal" x-transition.opacity
+        @keydown.escape.window="if (showAdjustModal) showAdjustModal = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
         style="display:none;">
         

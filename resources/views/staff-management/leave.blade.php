@@ -303,6 +303,8 @@
     {{-- Rejection Reason Modal --}}
     @if($isAdmin)
     <div x-show="showRejectModal" x-transition.opacity
+        @keydown.escape.window="if (showRejectModal) showRejectModal = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
         style="display:none;">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full overflow-hidden"

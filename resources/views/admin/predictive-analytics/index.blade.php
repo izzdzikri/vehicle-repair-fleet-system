@@ -552,10 +552,10 @@
 
                                     @if(! $ds->experiments()->exists())
                                     <form action="{{ route('admin.predictive-analytics.datasets.delete', $ds) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('Delete this dataset?')">
+                                          onsubmit="return confirmSubmit(event, {title: 'Delete Dataset', message: 'Delete this dataset? This action cannot be undone.', confirmLabel: 'Delete'})">
                                         @csrf @method('DELETE')
-                                        <button class="inline-flex items-center justify-center w-7 h-7 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs font-medium transition" title="Delete dataset">
-                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        <button type="submit" aria-label="Delete dataset" class="inline-flex items-center justify-center w-7 h-7 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs font-medium transition" title="Delete dataset">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                         </button>
                                     </form>
                                     @else

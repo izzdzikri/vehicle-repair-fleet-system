@@ -244,13 +244,13 @@
                                     class="absolute right-0 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 z-30 text-left"
                                     style="display:none">
                                     @if($apt->status === 'pending')
-                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/confirm" onsubmit="return confirm('Confirm this appointment and reserve shop bay?');">
+                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/confirm" onsubmit="return confirmSubmit(event, {title: 'Confirm Appointment', message: 'Confirm this appointment and reserve shop bay?', confirmLabel: 'Confirm'});">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50">
                                                 <i data-lucide="check-circle" class="w-4 h-4"></i> Confirm Appointment
                                             </button>
                                         </form>
-                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/cancel" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/cancel" onsubmit="return confirmSubmit(event, {title: 'Cancel Booking', message: 'Are you sure you want to cancel this booking?', confirmLabel: 'Cancel Booking'});">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border-t border-gray-100">
                                                 <i data-lucide="x-circle" class="w-4 h-4"></i> Cancel Booking
@@ -273,13 +273,13 @@
                                             <i data-lucide="clipboard-list" class="w-4 h-4"></i> View Job #{{ $apt->jobCard->id }}
                                         </a>
                                         @endif
-                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/complete" onsubmit="return confirm('Mark this appointment as completed?');">
+                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/complete" onsubmit="return confirmSubmit(event, {title: 'Complete Appointment', message: 'Mark this appointment as completed?', confirmLabel: 'Mark Completed'});">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">
                                                 <i data-lucide="check-circle" class="w-4 h-4"></i> Mark Completed
                                             </button>
                                         </form>
-                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/cancel" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/cancel" onsubmit="return confirmSubmit(event, {title: 'Cancel Booking', message: 'Are you sure you want to cancel this booking?', confirmLabel: 'Cancel Booking'});">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border-t border-gray-100">
                                                 <i data-lucide="x-circle" class="w-4 h-4"></i> Cancel Booking

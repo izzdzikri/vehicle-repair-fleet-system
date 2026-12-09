@@ -436,6 +436,8 @@
 
         {{-- Barcode Scanner Modal --}}
         <div x-show="showScanner" x-transition.opacity
+            @keydown.escape.window="if (showScanner) closeScanner()"
+            role="dialog" aria-modal="true"
             class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print"
             style="display:none">
             <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full overflow-hidden" @click.away="closeScanner()">

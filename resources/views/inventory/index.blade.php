@@ -179,6 +179,8 @@
     @if(auth()->user()->hasPermission('inventory.manage'))
     {{-- Add Modal --}}
     <div x-show="showAdd" x-transition.opacity
+        @keydown.escape.window="if (showAdd) showAdd = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6" @click.outside="showAdd = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
@@ -266,6 +268,8 @@
 
     {{-- Edit Modal --}}
     <div x-show="showEdit"
+        @keydown.escape.window="if (showEdit) showEdit = false"
+        role="dialog" aria-modal="true"
         x-transition.opacity
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
         style="display:none">
@@ -354,6 +358,7 @@
          inventory.manage holders, since the "Scan" button next to the
          search bar (usable by anyone) opens it too. --}}
     <div x-show="showScanner" x-transition.opacity
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
         style="display:none"
         @keydown.escape.window="closeScanner()">

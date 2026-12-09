@@ -876,6 +876,8 @@
          MODAL: EXPLAINABLE AI (XAI) PREDICTION AUDIT & REASONING INSPECTOR
     ══════════════════════════════════════════════════════════════════════════ --}}
     <div x-show="auditOpen" x-cloak
+         @keydown.escape.window="if (auditOpen) closeAudit()"
+         role="dialog" aria-modal="true"
          class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
          style="display:none">
         <div class="bg-white rounded-2xl max-w-5xl w-full border border-gray-200 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto"
@@ -1321,7 +1323,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      MODAL: ACADEMIC LATEX TABLE EXPORT GENERATOR
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div id="latexModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none"
+<div id="latexModal" role="dialog" aria-modal="true" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none"
      x-data="{ modalTab: 'table' }">
     <div class="bg-white rounded-2xl max-w-3xl w-full border border-gray-200 shadow-2xl p-6" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
@@ -1382,7 +1384,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      MODAL: PREDICTIVE ANALYTICS & XAI COMPREHENSIVE DATA REPORT
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div id="reportModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" style="display:none">
+<div id="reportModal" role="dialog" aria-modal="true" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" style="display:none">
     <div class="bg-white rounded-2xl max-w-6xl w-full border border-gray-200 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto" onclick="event.stopPropagation()">
 
         {{-- Top Modal Action Header (Navy #111927) --}}
@@ -1859,7 +1861,7 @@ function predictionAuditController() {
             })
             .catch(err => {
                 this.submitting = false;
-                alert('Verification submission failed. Please check connection and try again.');
+                notifyToast('Verification submission failed. Please check connection and try again.', 'error');
             });
         }
     };
@@ -1945,6 +1947,14 @@ function filterReportTable() {
         row.style.display = (query === '' || text.includes(query)) ? '' : 'none';
     });
 }
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const latexModal = document.getElementById('latexModal');
+    if (latexModal && latexModal.style.display !== 'none') closeLatexModal();
+    const reportModal = document.getElementById('reportModal');
+    if (reportModal && reportModal.style.display !== 'none') closeReportModal();
+});
 </script>
 @endpush
 

@@ -247,6 +247,8 @@
     {{-- Edit Metadata Modal (Admin Only) --}}
     @if(auth()->user()->isAdmin())
     <div x-show="editModalOpen" x-transition.opacity
+        @keydown.escape.window="if (editModalOpen) editModalOpen = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
         style="display:none">
         <div @click.outside="editModalOpen = false"
@@ -333,6 +335,8 @@
 
     {{-- Replace File Modal (Admin Only) --}}
     <div x-show="replaceModalOpen" x-transition.opacity
+        @keydown.escape.window="if (replaceModalOpen) replaceModalOpen = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
         style="display:none">
         <div @click.outside="replaceModalOpen = false"

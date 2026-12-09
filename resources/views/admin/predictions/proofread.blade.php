@@ -733,6 +733,8 @@
 
     {{-- Adjust / Override Modal --}}
     <div x-show="showAdjustModal" x-transition.opacity
+        @keydown.escape.window="if (showAdjustModal) showAdjustModal = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md p-6" @click.outside="showAdjustModal = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">

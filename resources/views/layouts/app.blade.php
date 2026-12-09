@@ -665,6 +665,31 @@
     {{-- Chatbot widget --}}
     @include('partials.chatbot')
 
+    {{-- Global toast notification — replaces native alert() popups --}}
+    <div x-data
+        x-show="$store.toast.open"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 -translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        :role="$store.toast.type === 'error' ? 'alert' : 'status'"
+        :aria-live="$store.toast.type === 'error' ? 'assertive' : 'polite'"
+        class="fixed top-4 right-4 z-[70] max-w-sm w-[calc(100vw-2rem)] rounded-xl border px-4 py-3 shadow-lg flex items-start justify-between gap-3 text-xs font-medium no-print"
+        :class="{
+            'bg-rose-50 text-rose-900 border-rose-200': $store.toast.type === 'error',
+            'bg-emerald-50 text-emerald-900 border-emerald-200': $store.toast.type === 'success',
+            'bg-blue-50 text-blue-900 border-blue-200': $store.toast.type === 'info'
+        }"
+        style="display:none">
+        <span class="break-words leading-relaxed" x-text="$store.toast.message"></span>
+        <button type="button" @click="$store.toast.close()" aria-label="Dismiss notification"
+            class="shrink-0 p-1 rounded-md opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+            <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
+        </button>
+    </div>
+
     {{-- Global confirm dialog — replaces native confirm() popups with a
          styled modal. Trigger from any form via:
          onsubmit="return confirmSubmit(event, {title:'...', message:'...', confirmLabel:'Delete'})" --}}
@@ -701,16 +726,41 @@
 
     <script>
         document.addEventListener('alpine:init', () => {
+            Alpine.store('toast', {
+                open: false,
+                message: '',
+                type: 'error',
+                timer: null,
+                show(message, type = 'error', duration = 6000) {
+                    if (this.timer) clearTimeout(this.timer);
+                    this.message = message;
+                    this.type = type;
+                    this.open = true;
+                    if (duration > 0) {
+                        this.timer = setTimeout(() => this.close(), duration);
+                    }
+                },
+                close() {
+                    this.open = false;
+                    if (this.timer) {
+                        clearTimeout(this.timer);
+                        this.timer = null;
+                    }
+                },
+            });
+
             Alpine.store('confirmDialog', {
                 open: false,
                 title: 'Are you sure?',
                 message: 'This action cannot be undone.',
                 confirmLabel: 'Confirm',
                 pendingForm: null,
+                onConfirm: null,
                 previousFocus: null,
                 request(form, options = {}) {
                     this.previousFocus = document.activeElement;
                     this.pendingForm  = form;
+                    this.onConfirm    = options.onConfirm || null;
                     this.title        = options.title || 'Are you sure?';
                     this.message      = options.message || 'This action cannot be undone.';
                     this.confirmLabel = options.confirmLabel || 'Confirm';
@@ -721,12 +771,19 @@
                     });
                 },
                 confirm() {
-                    if (this.pendingForm) this.pendingForm.submit();
+                    const cb = this.onConfirm;
+                    const form = this.pendingForm;
                     this.close();
+                    if (form) {
+                        form.submit();
+                    } else if (typeof cb === 'function') {
+                        cb();
+                    }
                 },
                 close() {
                     this.open = false;
                     this.pendingForm = null;
+                    this.onConfirm = null;
                     if (this.previousFocus && typeof this.previousFocus.focus === 'function') {
                         this.previousFocus.focus();
                     }
@@ -739,6 +796,16 @@
             event.preventDefault();
             window.Alpine.store('confirmDialog').request(event.target, options);
             return false;
+        }
+
+        function confirmAction(options, onConfirm) {
+            window.Alpine.store('confirmDialog').request(null, Object.assign({}, options, { onConfirm }));
+        }
+
+        function notifyToast(message, type = 'error', duration = 6000) {
+            if (window.Alpine && window.Alpine.store('toast')) {
+                window.Alpine.store('toast').show(message, type, duration);
+            }
         }
     </script>
 

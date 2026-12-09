@@ -537,6 +537,8 @@
          ADD ALGORITHM MODEL MODAL
     ══════════════════════════════════════════════════════════════════════ --}}
     <div x-show="openAddModelModal"
+         @keydown.escape.window="if (openAddModelModal) openAddModelModal = false"
+         role="dialog" aria-modal="true"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -1055,24 +1057,28 @@ print(f"  • Mean Confidence: {custom_confs.mean():.2f}%")`
         },
 
         removeCustomModel(cellKey) {
-            if (!confirm('Remove this algorithm model cell from the notebook?')) return;
+            confirmAction({
+                title: 'Remove Model Cell',
+                message: 'Remove this algorithm model cell from the notebook?',
+                confirmLabel: 'Remove',
+            }, () => {
+                if (this.editors[cellKey]) {
+                    this.editors[cellKey].toTextArea();
+                    delete this.editors[cellKey];
+                }
 
-            if (this.editors[cellKey]) {
-                this.editors[cellKey].toTextArea();
-                delete this.editors[cellKey];
-            }
+                this.customCells = this.customCells.filter(c => c.key !== cellKey);
+                this.cellKeys = this.cellKeys.filter(k => k !== cellKey);
+                delete this.cellStates[cellKey];
 
-            this.customCells = this.customCells.filter(c => c.key !== cellKey);
-            this.cellKeys = this.cellKeys.filter(k => k !== cellKey);
-            delete this.cellStates[cellKey];
-
-            if (this.activePane === cellKey) {
-                this.setActivePane('all');
-            } else {
-                this.$nextTick(() => {
-                    if (window.lucide) lucide.createIcons();
-                });
-            }
+                if (this.activePane === cellKey) {
+                    this.setActivePane('all');
+                } else {
+                    this.$nextTick(() => {
+                        if (window.lucide) lucide.createIcons();
+                    });
+                }
+            });
         },
 
         clearCellConsole(cellKey) {
@@ -1211,7 +1217,7 @@ print(f"  • Mean Confidence: {custom_confs.mean():.2f}%")`
                         this.cellStates[k].runCount = 'err';
                     }
                 });
-                alert('Notebook execution error: ' + err.message);
+                notifyToast('Notebook execution error: ' + err.message, 'error');
                 if (window.lucide) lucide.createIcons();
             });
         },
@@ -1238,15 +1244,15 @@ print(f"  • Mean Confidence: {custom_confs.mean():.2f}%")`
             .then(data => {
                 this.isCommitting = false;
                 if (data.status === 'success' && data.redirect_url) {
-                    alert('Experiment saved! Redirecting to Researcher Panel to evaluate predictions and confidence scores...');
-                    window.location.href = data.redirect_url;
+                    notifyToast('Experiment saved! Redirecting to Researcher Panel...', 'success');
+                    setTimeout(() => { window.location.href = data.redirect_url; }, 600);
                 } else {
-                    alert('Commit failed: ' + (data.message || 'Unknown error'));
+                    notifyToast('Commit failed: ' + (data.message || 'Unknown error'), 'error');
                 }
             })
             .catch(err => {
                 this.isCommitting = false;
-                alert('Commit failed: ' + err.message);
+                notifyToast('Commit failed: ' + err.message, 'error');
             });
         },
 
@@ -1305,20 +1311,25 @@ result = numerator / denominator`;
         },
 
         resetCodeToDefaults() {
-            if (!confirm('Reset all base code cells to original default code templates? Any unsaved edits will be lost.')) return;
-            ['cell_1', 'cell_2', 'cell_3', 'cell_4', 'cell_5', 'cell_dev', 'cell_6'].forEach(k => {
-                const code = this.defaultTemplates[k]?.code || '';
-                if (this.editors[k]) {
-                    this.editors[k].setValue(code);
-                }
-                const el = document.getElementById('editor_' + k);
-                if (el) el.value = code;
-                if (this.cellStates[k]) {
-                    this.cellStates[k].stdout = '';
-                    this.cellStates[k].stderr = '';
-                    this.cellStates[k].executionTime = null;
-                    this.cellStates[k].status = 'idle';
-                }
+            confirmAction({
+                title: 'Reset Code Cells',
+                message: 'Reset all base code cells to original default code templates? Any unsaved edits will be lost.',
+                confirmLabel: 'Reset',
+            }, () => {
+                ['cell_1', 'cell_2', 'cell_3', 'cell_4', 'cell_5', 'cell_dev', 'cell_6'].forEach(k => {
+                    const code = this.defaultTemplates[k]?.code || '';
+                    if (this.editors[k]) {
+                        this.editors[k].setValue(code);
+                    }
+                    const el = document.getElementById('editor_' + k);
+                    if (el) el.value = code;
+                    if (this.cellStates[k]) {
+                        this.cellStates[k].stdout = '';
+                        this.cellStates[k].stderr = '';
+                        this.cellStates[k].executionTime = null;
+                        this.cellStates[k].status = 'idle';
+                    }
+                });
             });
         }
     };

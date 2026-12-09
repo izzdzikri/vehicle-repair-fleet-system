@@ -849,7 +849,7 @@ function modelSimulator() {
                         this.sessionHistory.pop();
                     }
                 } else {
-                    alert('Inference error: ' + (data.message || 'Unknown error'));
+                    notifyToast('Inference error: ' + (data.message || 'Unknown error'), 'error');
                 }
                 this.$nextTick(() => {
                     if (window.lucide) lucide.createIcons();
@@ -857,7 +857,7 @@ function modelSimulator() {
             })
             .catch(err => {
                 this.isLoading = false;
-                alert('Inference execution error: ' + err.message);
+                notifyToast('Inference execution error: ' + err.message, 'error');
             });
         },
 

@@ -403,6 +403,8 @@
 
     {{-- MODAL: ASSIGN VENDOR & SUBMIT ORDER --}}
     <div x-show="orderModal.show" x-transition.opacity
+        @keydown.escape.window="if (orderModal.show) orderModal.show = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md p-6 text-left" @click.outside="orderModal.show = false">
             <div class="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
@@ -450,6 +452,8 @@
 
     {{-- MODAL: CREATE MANUAL PURCHASE ORDER --}}
     <div x-show="showAddModal" x-transition.opacity
+        @keydown.escape.window="if (showAddModal) showAddModal = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6 text-left" @click.outside="showAddModal = false">
             <div class="flex items-center gap-3 mb-5 pb-3 border-b border-gray-100">

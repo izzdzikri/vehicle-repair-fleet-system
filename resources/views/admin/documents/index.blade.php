@@ -304,6 +304,8 @@
     {{-- Upload Document Modal (Admin Only) --}}
     @if(auth()->user()->isAdmin())
     <div x-show="uploadModalOpen" x-transition.opacity
+        @keydown.escape.window="if (uploadModalOpen) uploadModalOpen = false"
+        role="dialog" aria-modal="true"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
         style="display:none">
         <div @click.outside="uploadModalOpen = false"
