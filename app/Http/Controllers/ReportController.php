@@ -209,6 +209,9 @@ class ReportController extends Controller
             ->take(10)
             ->get();
 
+        $profitability = $this->computeProfitability($startDate);
+        $arAging = $this->computeArAging();
+
         return view('reports.index', compact(
             'period',
             'stageCounts', 'stages',
@@ -224,7 +227,8 @@ class ReportController extends Controller
             'technicianLeaderboard',
             'topFleetClients',
             'lowStockParts', 'totalPartsCount', 'totalInventoryVal',
-            'recentCompleted'
+            'recentCompleted',
+            'profitability', 'arAging'
         ));
     }
 
@@ -249,6 +253,7 @@ class ReportController extends Controller
 
         return match ($type) {
             'invoices' => $this->exportInvoices($startDate, $timestamp),
+            'ar_aging' => $this->exportArAging($timestamp),
             'jobs' => $this->exportJobs($startDate, $timestamp),
             'inventory' => $this->exportInventory($timestamp),
             'fleet' => $this->exportFleetHistory($startDate, $timestamp),
@@ -363,6 +368,30 @@ class ReportController extends Controller
                     number_format($cSpend, 2, '.', ''),
                 ]);
             }
+
+            // Profitability (Parts COGS & Gross Margin)
+            $profitability = $this->computeProfitability($startDate);
+            $this->putCsvRow($out, []);
+            $this->putCsvRow($out, ['--- PROFITABILITY (PARTS COGS & MARGIN) ---']);
+            $this->putCsvRow($out, ['Parts Revenue (RM)', number_format($profitability['parts_revenue'], 2, '.', '')]);
+            $this->putCsvRow($out, ['Parts COGS (RM)', number_format($profitability['parts_cogs'], 2, '.', '')]);
+            $this->putCsvRow($out, ['Parts Gross Profit (RM)', number_format($profitability['parts_profit'], 2, '.', '')]);
+            $this->putCsvRow($out, ['Parts Margin (%)', $profitability['parts_margin_pct'].'%']);
+            $this->putCsvRow($out, ['Labour Revenue (RM)', number_format($profitability['labour_revenue'], 2, '.', '')]);
+            $this->putCsvRow($out, ['Gross Job Revenue (RM)', number_format($profitability['gross_revenue'], 2, '.', '')]);
+            $this->putCsvRow($out, ['Gross Profit (RM)', number_format($profitability['gross_profit'], 2, '.', '')]);
+            $this->putCsvRow($out, ['Gross Margin (%)', $profitability['gross_margin_pct'].'%']);
+
+            // Accounts Receivable Aging
+            $ar = $this->computeArAging();
+            $this->putCsvRow($out, []);
+            $this->putCsvRow($out, ['--- ACCOUNTS RECEIVABLE AGING ---']);
+            $this->putCsvRow($out, ['Aging Bucket', 'Open Invoices', 'Balance Due (RM)']);
+            foreach ($ar['buckets'] as $bucket) {
+                $this->putCsvRow($out, [$bucket['label'], $bucket['count'], number_format($bucket['amount'], 2, '.', '')]);
+            }
+            $this->putCsvRow($out, ['Total Open Receivables (RM)', '', number_format($ar['total_open'], 2, '.', '')]);
+            $this->putCsvRow($out, ['Total Overdue Receivables (RM)', $ar['overdue_count'], number_format($ar['total_overdue'], 2, '.', '')]);
 
             fclose($out);
         }, $filename, $headers);
@@ -531,8 +560,11 @@ class ReportController extends Controller
                 'Current Stock',
                 'Min Threshold',
                 'Max Threshold',
+                'Cost Price (RM)',
                 'Unit Price (RM)',
+                'Cost Valuation (RM)',
                 'Stock Valuation (RM)',
+                'Gross Margin (%)',
                 'Status',
                 'Supplier Name',
                 'Supplier Contact',
@@ -548,7 +580,10 @@ class ReportController extends Controller
                     $status = 'LOW STOCK WARNING';
                 }
 
+                $costPrice = (float) ($part->cost_price ?? 0);
+                $costValuation = $part->stock * $costPrice;
                 $valuation = $part->stock * $part->unit_price;
+                $margin = $part->profit_margin !== null ? $part->profit_margin.'%' : '-';
 
                 $this->putCsvRow($out, [
                     $part->part_number ?? '-',
@@ -558,8 +593,11 @@ class ReportController extends Controller
                     $part->stock,
                     $part->min_stock,
                     $part->max_stock ?? '-',
+                    number_format($costPrice, 2, '.', ''),
                     number_format($part->unit_price, 2, '.', ''),
+                    number_format($costValuation, 2, '.', ''),
                     number_format($valuation, 2, '.', ''),
+                    $margin,
                     $status,
                     $part->supplier_name ?? '-',
                     $part->supplier_contact ?? '-',
@@ -623,5 +661,167 @@ class ReportController extends Controller
 
             fclose($out);
         }, $filename, $headers);
+    }
+
+    /**
+     * 6. Accounts Receivable Aging & Overdue Invoices CSV
+     */
+    protected function exportArAging(string $timestamp)
+    {
+        $filename = "teraju_ar_aging_{$timestamp}.csv";
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        return response()->streamDownload(function () {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+
+            $this->putCsvRow($out, [
+                'Invoice Number',
+                'Customer Name',
+                'Vehicle Plate',
+                'Issued Date',
+                'Due Date',
+                'Days Overdue',
+                'Aging Bucket',
+                'Status',
+                'Total (RM)',
+                'Paid (RM)',
+                'Balance Due (RM)',
+            ]);
+
+            $ar = $this->computeArAging();
+            foreach ($ar['all_rows'] as $row) {
+                $inv = $row['invoice'];
+                $this->putCsvRow($out, [
+                    $inv->invoice_number,
+                    $inv->customer_name,
+                    $inv->jobCard?->vehicle?->plate_number ?? '-',
+                    $inv->created_at->format('Y-m-d'),
+                    $inv->due_date ? $inv->due_date->format('Y-m-d') : $inv->created_at->format('Y-m-d'),
+                    $row['days_overdue'],
+                    $row['bucket_label'],
+                    strtoupper($inv->status),
+                    number_format((float) $inv->total, 2, '.', ''),
+                    number_format((float) $inv->amount_paid, 2, '.', ''),
+                    number_format($row['balance'], 2, '.', ''),
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, $headers);
+    }
+
+    private function computeProfitability($startDate): array
+    {
+        $partsAgg = DB::table('job_card_parts')
+            ->join('job_cards', 'job_cards.id', '=', 'job_card_parts.job_card_id')
+            ->leftJoin('spare_parts', 'spare_parts.id', '=', 'job_card_parts.spare_part_id')
+            ->where('job_cards.current_stage', 'completed')
+            ->when($startDate, fn ($q) => $q->where('job_cards.updated_at', '>=', $startDate))
+            ->selectRaw('COALESCE(SUM(job_card_parts.quantity * job_card_parts.unit_price), 0) as parts_revenue')
+            ->selectRaw('COALESCE(SUM(job_card_parts.quantity * COALESCE(job_card_parts.unit_cost, spare_parts.cost_price, 0)), 0) as parts_cogs')
+            ->first();
+
+        $labourRevenue = (float) DB::table('labour_charges')
+            ->join('job_cards', 'job_cards.id', '=', 'labour_charges.job_card_id')
+            ->where('job_cards.current_stage', 'completed')
+            ->when($startDate, fn ($q) => $q->where('job_cards.updated_at', '>=', $startDate))
+            ->sum('labour_charges.charge');
+
+        $partsRevenue = round((float) ($partsAgg->parts_revenue ?? 0), 2);
+        $partsCogs = round((float) ($partsAgg->parts_cogs ?? 0), 2);
+        $partsProfit = round($partsRevenue - $partsCogs, 2);
+        $partsMarginPct = $partsRevenue > 0 ? round(($partsProfit / $partsRevenue) * 100, 1) : 0.0;
+
+        $labourRev = round($labourRevenue, 2);
+        $grossRevenue = round($partsRevenue + $labourRev, 2);
+        $grossProfit = round($grossRevenue - $partsCogs, 2);
+        $grossMarginPct = $grossRevenue > 0 ? round(($grossProfit / $grossRevenue) * 100, 1) : 0.0;
+
+        return [
+            'parts_revenue' => $partsRevenue,
+            'parts_cogs' => $partsCogs,
+            'parts_profit' => $partsProfit,
+            'parts_margin_pct' => $partsMarginPct,
+            'labour_revenue' => $labourRev,
+            'gross_revenue' => $grossRevenue,
+            'gross_profit' => $grossProfit,
+            'gross_margin_pct' => $grossMarginPct,
+        ];
+    }
+
+    private function computeArAging(): array
+    {
+        $buckets = [
+            'current' => ['label' => 'Current / Not Due', 'count' => 0, 'amount' => 0.0],
+            '1_30' => ['label' => '1–30 Days Overdue', 'count' => 0, 'amount' => 0.0],
+            '31_60' => ['label' => '31–60 Days Overdue', 'count' => 0, 'amount' => 0.0],
+            '60_plus' => ['label' => '60+ Days Overdue', 'count' => 0, 'amount' => 0.0],
+        ];
+
+        $openInvoices = Invoice::with(['jobCard.vehicle', 'jobCard.appointment.user'])
+            ->whereIn('status', ['unpaid', 'partial'])
+            ->orderByRaw('COALESCE(due_date, created_at) ASC')
+            ->get();
+
+        $today = now()->startOfDay();
+        $totalOpen = 0.0;
+        $totalOverdue = 0.0;
+        $rows = [];
+        $overdue = [];
+
+        foreach ($openInvoices as $inv) {
+            $balance = round((float) $inv->balance, 2);
+            if ($balance <= 0) {
+                continue;
+            }
+
+            $refDate = $inv->due_date
+                ? $inv->due_date->copy()->startOfDay()
+                : $inv->created_at->copy()->startOfDay();
+
+            $daysOverdue = (int) $refDate->diffInDays($today, false);
+
+            $bucketKey = match (true) {
+                $daysOverdue <= 0 => 'current',
+                $daysOverdue <= 30 => '1_30',
+                $daysOverdue <= 60 => '31_60',
+                default => '60_plus',
+            };
+
+            $buckets[$bucketKey]['count']++;
+            $buckets[$bucketKey]['amount'] = round($buckets[$bucketKey]['amount'] + $balance, 2);
+            $totalOpen = round($totalOpen + $balance, 2);
+
+            $entry = [
+                'invoice' => $inv,
+                'balance' => $balance,
+                'days_overdue' => max(0, $daysOverdue),
+                'bucket_key' => $bucketKey,
+                'bucket_label' => $buckets[$bucketKey]['label'],
+            ];
+
+            $rows[] = $entry;
+            if ($daysOverdue > 0) {
+                $totalOverdue = round($totalOverdue + $balance, 2);
+                $overdue[] = $entry;
+            }
+        }
+
+        usort($overdue, function (array $a, array $b) {
+            return ($b['days_overdue'] <=> $a['days_overdue']) ?: ($b['balance'] <=> $a['balance']);
+        });
+
+        return [
+            'buckets' => $buckets,
+            'total_open' => $totalOpen,
+            'total_overdue' => $totalOverdue,
+            'overdue_count' => count($overdue),
+            'overdue_invoices' => collect($overdue)->take(10)->values(),
+            'all_rows' => $rows,
+        ];
     }
 }

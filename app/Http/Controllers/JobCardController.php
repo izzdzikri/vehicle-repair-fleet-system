@@ -401,6 +401,7 @@ class JobCardController extends Controller
                     'spare_part_id' => $lockedPart->id,
                     'quantity' => $request->quantity,
                     'unit_price' => $lockedPart->unit_price,
+                    'unit_cost' => (float) ($lockedPart->cost_price ?? 0),
                 ]);
 
                 $partsCost = $jobCard->parts()->sum(DB::raw('quantity * unit_price'));

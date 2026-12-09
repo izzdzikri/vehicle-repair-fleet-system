@@ -87,6 +87,17 @@
                     </div>
                 </a>
 
+                <a href="{{ route('admin.reports.export', ['type' => 'ar_aging']) }}"
+                   class="flex items-start gap-3 px-4 py-2.5 hover:bg-gray-50 transition group">
+                    <span class="p-2 rounded-lg bg-rose-50 text-rose-600 group-hover:bg-rose-100 transition mt-0.5">
+                        <i data-lucide="clock-alert" class="w-4 h-4" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                        <div class="text-xs font-bold text-gray-900">AR Aging & Overdue Ledger CSV</div>
+                        <div class="text-[11px] text-gray-500">Open receivables bucketed by days overdue</div>
+                    </div>
+                </a>
+
                 <a href="{{ route('admin.reports.export', ['type' => 'jobs', 'period' => $period]) }}"
                    class="flex items-start gap-3 px-4 py-2.5 hover:bg-gray-50 transition group">
                     <span class="p-2 rounded-lg bg-purple-50 text-purple-600 group-hover:bg-purple-100 transition mt-0.5">
@@ -207,6 +218,143 @@
         <div>
             <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $avgTurnaroundHours }} hrs</div>
             <p class="text-[11px] text-gray-500 mt-1">Intake to QC completion</p>
+        </div>
+    </div>
+</div>
+
+{{-- Profit & Loss + Accounts Receivable Aging --}}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    {{-- Profit & Loss Breakdown --}}
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900 tracking-tight">Profit &amp; Loss Breakdown</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Parts revenue vs. COGS cost snapshot &amp; labour revenue</p>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold {{ $profitability['gross_margin_pct'] >= 30 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                    {{ number_format($profitability['gross_margin_pct'], 1) }}% Gross Margin
+                </span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 mb-4 flex items-center justify-between flex-wrap gap-2">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Estimated Gross Profit</p>
+                    <p class="text-2xl font-extrabold text-slate-900 mt-0.5">RM {{ number_format($profitability['gross_profit'], 2) }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-slate-500">Completed Job Revenue</p>
+                    <p class="text-sm font-bold text-slate-800">RM {{ number_format($profitability['gross_revenue'], 2) }}</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-lg border border-gray-100 bg-gray-50/70">
+                    <p class="text-gray-500 font-semibold">Parts Revenue</p>
+                    <p class="text-base font-extrabold text-gray-900 mt-0.5">RM {{ number_format($profitability['parts_revenue'], 2) }}</p>
+                </div>
+                <div class="p-3 rounded-lg border border-gray-100 bg-gray-50/70">
+                    <p class="text-gray-500 font-semibold">Parts COGS</p>
+                    <p class="text-base font-extrabold text-rose-600 mt-0.5">RM {{ number_format($profitability['parts_cogs'], 2) }}</p>
+                </div>
+                <div class="p-3 rounded-lg border border-emerald-100 bg-emerald-50/50">
+                    <p class="text-emerald-800 font-semibold">Parts Net Profit</p>
+                    <p class="text-base font-extrabold text-emerald-700 mt-0.5">
+                        RM {{ number_format($profitability['parts_profit'], 2) }}
+                        <span class="text-[11px] font-semibold">({{ number_format($profitability['parts_margin_pct'], 1) }}%)</span>
+                    </p>
+                </div>
+                <div class="p-3 rounded-lg border border-purple-100 bg-purple-50/50">
+                    <p class="text-purple-800 font-semibold">Labour Revenue</p>
+                    <p class="text-base font-extrabold text-purple-700 mt-0.5">RM {{ number_format($profitability['labour_revenue'], 2) }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+            <span class="text-gray-500">Uses unit cost captured at part issue or current catalog cost</span>
+            <a href="{{ route('admin.spare-parts.index') }}" class="font-semibold text-blue-600 hover:text-blue-800 transition">
+                Manage Part Cost Prices &rarr;
+            </a>
+        </div>
+    </div>
+
+    {{-- Accounts Receivable Aging --}}
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900 tracking-tight">Accounts Receivable Aging</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Open unpaid &amp; partial invoices grouped by days past due</p>
+                </div>
+                <a href="{{ route('admin.reports.export', ['type' => 'ar_aging']) }}"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> Export CSV
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+                @php
+                    $bucketStyles = [
+                        'current' => 'bg-slate-50 border-slate-200 text-slate-900',
+                        '1_30' => 'bg-amber-50 border-amber-200 text-amber-900',
+                        '31_60' => 'bg-orange-50 border-orange-200 text-orange-900',
+                        '60_plus' => 'bg-rose-50 border-rose-200 text-rose-900',
+                    ];
+                @endphp
+                @foreach($arAging['buckets'] as $bKey => $bucket)
+                <div class="p-3 rounded-xl border {{ $bucketStyles[$bKey] ?? 'bg-gray-50 border-gray-200' }}">
+                    <p class="text-[11px] font-bold uppercase tracking-wider opacity-75 truncate">{{ $bucket['label'] }}</p>
+                    <p class="text-sm font-extrabold mt-1">RM {{ number_format($bucket['amount'], 2) }}</p>
+                    <p class="text-[11px] opacity-75 mt-0.5">{{ $bucket['count'] }} invoice{{ $bucket['count'] === 1 ? '' : 's' }}</p>
+                </div>
+                @endforeach
+            </div>
+
+            @if($arAging['overdue_invoices']->isNotEmpty())
+            <div class="overflow-x-auto border border-gray-100 rounded-xl">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="bg-gray-50/80 text-[11px] font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
+                            <th scope="col" class="py-2 px-3">Invoice</th>
+                            <th scope="col" class="py-2 px-3">Customer / Plate</th>
+                            <th scope="col" class="py-2 px-3">Overdue</th>
+                            <th scope="col" class="py-2 px-3 text-right">Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach($arAging['overdue_invoices'] as $row)
+                        @php $ovInv = $row['invoice']; @endphp
+                        <tr class="hover:bg-gray-50/60">
+                            <td class="py-2 px-3 font-mono font-bold">
+                                <a href="/admin/invoices/{{ $ovInv->id }}" class="text-blue-600 hover:underline">{{ $ovInv->invoice_number }}</a>
+                            </td>
+                            <td class="py-2 px-3">
+                                <span class="font-semibold text-gray-900">{{ $ovInv->customer_name }}</span>
+                                <span class="text-gray-400 font-mono ml-1">{{ $ovInv->jobCard?->vehicle?->plate_number ?? '' }}</span>
+                            </td>
+                            <td class="py-2 px-3">
+                                <span class="px-2 py-0.5 rounded font-bold text-[10px] {{ $row['days_overdue'] > 60 ? 'bg-rose-100 text-rose-800' : ($row['days_overdue'] > 30 ? 'bg-orange-100 text-orange-800' : 'bg-amber-100 text-amber-800') }}">
+                                    {{ $row['days_overdue'] }}d overdue
+                                </span>
+                            </td>
+                            <td class="py-2 px-3 text-right font-bold text-gray-900">RM {{ number_format($row['balance'], 2) }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @else
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true"></i>
+                <span>No overdue invoices — all receivables are current!</span>
+            </div>
+            @endif
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <span>Total Open: <strong class="text-gray-900">RM {{ number_format($arAging['total_open'], 2) }}</strong></span>
+            <span>Overdue: <strong class="{{ $arAging['total_overdue'] > 0 ? 'text-rose-600' : 'text-emerald-600' }}">RM {{ number_format($arAging['total_overdue'], 2) }}</strong></span>
         </div>
     </div>
 </div>
