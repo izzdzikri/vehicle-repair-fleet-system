@@ -82,8 +82,11 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'permission:inventory.manage'])->group(function () {
     Route::post('/inventory/spare-parts', [SparePartController::class, 'store'])->name('inventory.spare-parts.store');
     Route::put('/inventory/spare-parts/{sparePart}', [SparePartController::class, 'update'])->name('inventory.spare-parts.update');
+    Route::post('/inventory/spare-parts/{sparePart}/adjust', [SparePartController::class, 'adjustStock'])->name('inventory.spare-parts.adjust');
     Route::delete('/inventory/spare-parts/{sparePart}', [SparePartController::class, 'destroy'])->name('inventory.spare-parts.destroy');
 });
+
+Route::middleware(['auth'])->get('/inventory/movements', [SparePartController::class, 'movements'])->name('inventory.movements');
 
 // Job Type (labour) pricing — same pattern as inventory above. The
 // listing page itself is gated too, since it's an internal pricing

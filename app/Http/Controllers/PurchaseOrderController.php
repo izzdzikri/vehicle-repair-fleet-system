@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\PurchaseOrder;
 use App\Models\SparePart;
+use App\Models\StockMovement;
 use App\Models\Supplier;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PurchaseOrderController extends Controller
 {
@@ -141,18 +143,54 @@ class PurchaseOrderController extends Controller
 
     public function markReceived(PurchaseOrder $purchaseOrder)
     {
-        if ($purchaseOrder->status !== 'ordered') {
-            return back()->with('error', 'Only ordered purchase orders can be received.');
+        try {
+            $result = DB::transaction(function () use ($purchaseOrder) {
+                $lockedPo = PurchaseOrder::where('id', $purchaseOrder->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($lockedPo->status !== 'ordered') {
+                    throw new \InvalidArgumentException('Only ordered purchase orders can be received.');
+                }
+
+                $lockedPo->update([
+                    'status' => 'received',
+                    'received_at' => now(),
+                ]);
+
+                $lockedPart = SparePart::where('id', $lockedPo->spare_part_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $stockBefore = (int) $lockedPart->stock;
+                $qty = (int) $lockedPo->quantity;
+                $lockedPart->increment('stock', $qty);
+                $stockAfter = $stockBefore + $qty;
+
+                $unitCost = (float) ($lockedPo->unit_cost ?? 0);
+                if ($unitCost > 0) {
+                    $lockedPart->update(['cost_price' => $unitCost]);
+                }
+
+                StockMovement::log(
+                    $lockedPart,
+                    'po_receive',
+                    $qty,
+                    $stockBefore,
+                    $stockAfter,
+                    $unitCost > 0 ? $unitCost : (float) ($lockedPart->cost_price ?? 0),
+                    'purchase_order',
+                    $lockedPo->id,
+                    "Received via {$lockedPo->po_number}"
+                );
+
+                return ['po' => $lockedPo, 'part' => $lockedPart];
+            });
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        $purchaseOrder->update([
-            'status' => 'received',
-            'received_at' => now(),
-        ]);
-
-        $purchaseOrder->sparePart->increment('stock', $purchaseOrder->quantity);
-
-        return back()->with('success', "Stock received — {$purchaseOrder->sparePart->name} +{$purchaseOrder->quantity} units. Moved to Completed History (Invoice ready to print).");
+        return back()->with('success', "Stock received — {$result['part']->name} +{$result['po']->quantity} units. Moved to Completed History (Invoice ready to print).");
     }
 
     public function cancel(PurchaseOrder $purchaseOrder)

@@ -11,6 +11,7 @@ use App\Models\LabourCharge;
 use App\Models\Notification;
 use App\Models\ServiceHistory;
 use App\Models\SparePart;
+use App\Models\StockMovement;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
@@ -375,11 +376,25 @@ class JobCardController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if ($lockedPart->stock < $request->quantity) {
-                    throw new \InvalidArgumentException("Not enough stock. Available: {$lockedPart->stock}");
+                $stockBefore = (int) $lockedPart->stock;
+                if ($stockBefore < $request->quantity) {
+                    throw new \InvalidArgumentException("Not enough stock. Available: {$stockBefore}");
                 }
 
                 $lockedPart->decrement('stock', $request->quantity);
+                $stockAfter = $stockBefore - (int) $request->quantity;
+
+                StockMovement::log(
+                    $lockedPart,
+                    'job_card_use',
+                    -(int) $request->quantity,
+                    $stockBefore,
+                    $stockAfter,
+                    (float) ($lockedPart->cost_price ?? 0),
+                    'job_card',
+                    $jobCard->id,
+                    "Used on Job Card #{$jobCard->id}"
+                );
 
                 JobCardPart::create([
                     'job_card_id' => $jobCard->id,
@@ -424,7 +439,21 @@ class JobCardController extends Controller
                     ->lockForUpdate()
                     ->first();
                 if ($lockedPart) {
+                    $stockBefore = (int) $lockedPart->stock;
                     $lockedPart->increment('stock', $qty);
+                    $stockAfter = $stockBefore + (int) $qty;
+
+                    StockMovement::log(
+                        $lockedPart,
+                        'job_card_return',
+                        (int) $qty,
+                        $stockBefore,
+                        $stockAfter,
+                        (float) ($lockedPart->cost_price ?? 0),
+                        'job_card',
+                        $jobCard->id,
+                        "Returned from Job Card #{$jobCard->id}"
+                    );
                 }
             }
 
