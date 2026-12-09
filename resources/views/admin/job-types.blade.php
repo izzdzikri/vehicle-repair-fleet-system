@@ -18,10 +18,16 @@
             <h2 class="text-xl font-extrabold text-gray-900 tracking-tight">Standard Job Types & Labor Rates</h2>
             <p class="text-xs font-medium text-gray-500 mt-0.5">Define service catalog, labor baseline prices, and predictive maintenance trigger cycles</p>
         </div>
-        <button @click="showAdd = true"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-lg text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add Job Type
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ route('pricing.service-packages') }}"
+                class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-lg text-xs font-bold hover:bg-gray-50 flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="layers" class="w-4 h-4 text-blue-600" aria-hidden="true"></i> Service Packages
+            </a>
+            <button @click="showAdd = true"
+                class="bg-slate-900 text-white px-4 py-2.5 rounded-lg text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add Job Type
+            </button>
+        </div>
     </div>
 
     <div class="mb-5 p-4 bg-blue-50/70 border border-blue-200/80 rounded-xl text-xs text-blue-900 flex items-start gap-3">

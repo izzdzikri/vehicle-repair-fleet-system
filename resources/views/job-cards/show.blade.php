@@ -617,6 +617,37 @@
         @endif
     </div>
 
+    @if($canEdit && $jobCard->current_stage !== 'completed' && $servicePackages->isNotEmpty())
+    {{-- Quick Apply Service Package --}}
+    <div class="bg-blue-50/60 border border-blue-200/80 rounded-xl shadow-sm p-5 no-print">
+        <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
+                    Quick Apply Service Package
+                </h3>
+                <p class="text-xs text-slate-600 mt-0.5">Add bundled parts &amp; labour in one click with atomic stock verification</p>
+            </div>
+        </div>
+        <form method="POST" action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/apply-package" class="flex items-center gap-3 flex-wrap">
+            @csrf
+            <select name="service_package_id" required
+                class="flex-1 min-w-64 border border-gray-300 rounded-lg px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">-- Select Service Package --</option>
+                @foreach($servicePackages as $pkg)
+                <option value="{{ $pkg->id }}">
+                    {{ $pkg->name }} ({{ $pkg->items->count() }} part{{ $pkg->items->count() === 1 ? '' : 's' }} + RM {{ number_format((float) $pkg->labour_charge, 2) }} labour &mdash; Est. RM {{ number_format($pkg->estimated_total, 2) }})@if(! $pkg->hasSufficientStock()) [Insufficient Stock]@endif
+                </option>
+                @endforeach
+            </select>
+            <button type="submit"
+                class="bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition shadow-sm shrink-0">
+                Apply Package
+            </button>
+        </form>
+    </div>
+    @endif
+
     {{-- --------------------------------------------------------- --}}
     {{-- Add Parts                                                 --}}
     {{-- --------------------------------------------------------- --}}

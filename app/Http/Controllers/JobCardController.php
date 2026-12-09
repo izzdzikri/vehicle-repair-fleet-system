@@ -11,6 +11,7 @@ use App\Models\JobType;
 use App\Models\LabourCharge;
 use App\Models\Notification;
 use App\Models\ServiceHistory;
+use App\Models\ServicePackage;
 use App\Models\SparePart;
 use App\Models\StockMovement;
 use App\Models\User;
@@ -182,9 +183,14 @@ class JobCardController extends Controller
         $jobCard->load(['vehicle.owner.company', 'staff', 'parts.sparePart', 'appointment.user', 'jobType', 'labourCharges', 'invoice', 'checkins.coordinator']);
         $spareParts = SparePart::where('stock', '>', 0)->orderBy('category')->get();
         $jobTypes = JobType::orderBy('category')->orderBy('name')->get();
+        $servicePackages = ServicePackage::with('items.sparePart')
+            ->where('is_active', true)
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get();
         $canEdit = $jobCard->canBeEditedBy(auth()->user());
 
-        return view('job-cards.show', compact('jobCard', 'spareParts', 'jobTypes', 'canEdit'));
+        return view('job-cards.show', compact('jobCard', 'spareParts', 'jobTypes', 'servicePackages', 'canEdit'));
     }
 
     // ----------------------------------------------------------------
@@ -476,6 +482,114 @@ class JobCardController extends Controller
         });
 
         return back()->with('success', "Removed {$partName} (×{$qty}). Stock has been restored to inventory.");
+    }
+
+    /**
+     * Atomically apply a Service Package bundle (parts + stock ledger + cost snapshot + labour).
+     */
+    public function applyPackage(Request $request, JobCard $jobCard)
+    {
+        $this->assertCanEdit($request, $jobCard);
+
+        if ($jobCard->current_stage === 'completed') {
+            return back()->with('error', 'Cannot apply a service package to a completed job card.');
+        }
+
+        $request->validate([
+            'service_package_id' => 'required|exists:service_packages,id',
+        ]);
+
+        try {
+            $applied = DB::transaction(function () use ($request, $jobCard) {
+                $package = ServicePackage::with('items')->findOrFail($request->service_package_id);
+
+                if (! $package->is_active) {
+                    throw new \InvalidArgumentException('This service package is currently inactive.');
+                }
+
+                if ($package->items->isEmpty() && (float) $package->labour_charge <= 0) {
+                    throw new \InvalidArgumentException('This service package has no parts or labour configured.');
+                }
+
+                $partIds = $package->items->pluck('spare_part_id')->unique()->values();
+                $lockedParts = $partIds->isEmpty()
+                    ? collect()
+                    : SparePart::whereIn('id', $partIds)
+                        ->orderBy('id')
+                        ->lockForUpdate()
+                        ->get()
+                        ->keyBy('id');
+
+                $shortfalls = [];
+                foreach ($package->items as $item) {
+                    $lockedPart = $lockedParts->get($item->spare_part_id);
+                    $available = $lockedPart ? (int) $lockedPart->stock : 0;
+                    if (! $lockedPart || $available < (int) $item->quantity) {
+                        $partLabel = $lockedPart?->name ?? "Part #{$item->spare_part_id}";
+                        $shortfalls[] = "{$partLabel} (need {$item->quantity}, have {$available})";
+                    }
+                }
+
+                if (! empty($shortfalls)) {
+                    throw new \InvalidArgumentException('Insufficient stock to apply package: '.implode(', ', $shortfalls));
+                }
+
+                foreach ($package->items as $item) {
+                    $lockedPart = $lockedParts->get($item->spare_part_id);
+                    $before = (int) $lockedPart->stock;
+                    $qty = (int) $item->quantity;
+
+                    $lockedPart->decrement('stock', $qty);
+                    $after = $before - $qty;
+                    $unitCost = (float) ($lockedPart->cost_price ?? 0);
+
+                    JobCardPart::create([
+                        'job_card_id' => $jobCard->id,
+                        'spare_part_id' => $lockedPart->id,
+                        'quantity' => $qty,
+                        'unit_price' => $lockedPart->unit_price,
+                        'unit_cost' => $unitCost,
+                    ]);
+
+                    StockMovement::log(
+                        $lockedPart,
+                        'job_card_use',
+                        -$qty,
+                        $before,
+                        $after,
+                        $unitCost,
+                        'job_card',
+                        $jobCard->id,
+                        "Package '{$package->name}' applied to Job Card #{$jobCard->id}"
+                    );
+                }
+
+                if ((float) $package->labour_charge > 0) {
+                    LabourCharge::create([
+                        'job_card_id' => $jobCard->id,
+                        'description' => $package->labour_description ?: "{$package->name} (Labour)",
+                        'charge' => (float) $package->labour_charge,
+                        'remark' => "Service Package: {$package->name}",
+                    ]);
+                }
+
+                $partsCost = $jobCard->parts()->sum(DB::raw('quantity * unit_price'));
+                $labourCost = $jobCard->labourCharges()->sum('charge');
+                $jobCard->update(['total_cost' => $partsCost + $labourCost]);
+
+                ActivityLog::record(
+                    'job_card.package_applied',
+                    "Applied service package '{$package->name}' to Job Card #{$jobCard->id}.",
+                    $jobCard
+                );
+
+                return $package;
+            });
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Applied service package '{$applied->name}' to Job Card #{$jobCard->id}.");
     }
 
     public function addLabour(Request $request, JobCard $jobCard)

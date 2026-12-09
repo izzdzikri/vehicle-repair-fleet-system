@@ -73,6 +73,14 @@ class BreadcrumbBuilder
             return self::finalize($crumbs);
         }
 
+        if ($segments[0] === 'pricing' && ($segments[1] ?? '') === 'service-packages') {
+            $role = $user?->role ?? $rootMeta['role'];
+            $crumbs[] = self::folder($role === 'admin' ? 'System' : 'Workshop');
+            $crumbs[] = self::item('Service Packages', '/pricing/service-packages');
+
+            return self::finalize($crumbs);
+        }
+
         if ($segments[0] === 'staff-management' && ($segments[1] ?? '') === 'salary') {
             $role = $user?->role ?? $rootMeta['role'];
             if ($role === 'admin') {

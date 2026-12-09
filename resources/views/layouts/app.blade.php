@@ -198,6 +198,7 @@
 
                     {!! $section('System') !!}
                     {!! $link('/pricing/job-types',             'list-checks',      'Job Types',                 'pricing/job-types*') !!}
+                    {!! $link('/pricing/service-packages',      'layers',           'Service Packages',          'pricing/service-packages*') !!}
                     {!! $link('/admin/predictions/proofread',   'trending-down',    'Demand & Predictions',      'admin/predictions/proofread*') !!}
                     {!! $link('/admin/reports',                 'bar-chart-2',      'Reports',                   'admin/reports') !!}
                     {!! $link('/admin/activity-log',            'history',          'Activity Log',              'admin/activity-log*') !!}
@@ -242,6 +243,7 @@
                     {!! $link('/staff/inventory',       'package',          'Inventory',         'staff/inventory') !!}
                     @if(auth()->user()->hasPermission('pricing.manage'))
                     {!! $link('/pricing/job-types',     'list-checks',      'Job Types',         'pricing/job-types*') !!}
+                    {!! $link('/pricing/service-packages', 'layers',        'Service Packages',  'pricing/service-packages*') !!}
                     @endif
 
                     {!! $section('Finance') !!}

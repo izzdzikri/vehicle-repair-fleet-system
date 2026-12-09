@@ -19,6 +19,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicEstimateController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ServicePackageController;
 use App\Http\Controllers\SparePartController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffManagementController;
@@ -105,6 +106,12 @@ Route::middleware(['auth', 'permission:pricing.manage'])->prefix('pricing')->gro
     Route::post('/job-types', [AdminController::class, 'storeJobType'])->name('pricing.job-types.store');
     Route::put('/job-types/{jobType}', [AdminController::class, 'updateJobType'])->name('pricing.job-types.update');
     Route::delete('/job-types/{jobType}', [AdminController::class, 'deleteJobType'])->name('pricing.job-types.destroy');
+
+    Route::get('/service-packages', [ServicePackageController::class, 'index'])->name('pricing.service-packages');
+    Route::post('/service-packages', [ServicePackageController::class, 'store'])->name('pricing.service-packages.store');
+    Route::put('/service-packages/{servicePackage}', [ServicePackageController::class, 'update'])->name('pricing.service-packages.update');
+    Route::patch('/service-packages/{servicePackage}/toggle', [ServicePackageController::class, 'toggle'])->name('pricing.service-packages.toggle');
+    Route::delete('/service-packages/{servicePackage}', [ServicePackageController::class, 'destroy'])->name('pricing.service-packages.destroy');
 });
 
 // Salary Payments — accountants (or anyone with invoice.manage) can
@@ -179,6 +186,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::resource('job-cards', JobCardController::class)->only(['index', 'create', 'store', 'show'])->names('admin.job-cards');
     Route::patch('/job-cards/{jobCard}/stage', [JobCardController::class, 'updateStage'])->name('job-cards.stage');
     Route::post('/job-cards/{jobCard}/parts', [JobCardController::class, 'addPart'])->name('job-cards.add-part');
+    Route::post('/job-cards/{jobCard}/apply-package', [JobCardController::class, 'applyPackage'])->name('job-cards.apply-package');
     Route::delete('/job-cards/{jobCard}/parts/{jobCardPart}', [JobCardController::class, 'removePart'])->name('job-cards.remove-part');
     Route::post('/job-cards/{jobCard}/symptoms', [JobCardController::class, 'updateSymptoms'])->name('job-cards.symptoms');
     Route::post('/job-cards/{jobCard}/labour', [JobCardController::class, 'addLabour'])->name('job-cards.add-labour');
@@ -326,6 +334,7 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->group(function () {
     Route::get('/job-cards/{jobCard}', [JobCardController::class, 'show'])->name('staff.job-cards.show');
     Route::patch('/job-cards/{jobCard}/stage', [JobCardController::class, 'updateStage'])->name('staff.job-cards.stage');
     Route::post('/job-cards/{jobCard}/parts', [JobCardController::class, 'addPart'])->name('staff.job-cards.add-part');
+    Route::post('/job-cards/{jobCard}/apply-package', [JobCardController::class, 'applyPackage'])->name('staff.job-cards.apply-package');
     Route::delete('/job-cards/{jobCard}/parts/{jobCardPart}', [JobCardController::class, 'removePart'])->name('staff.job-cards.remove-part');
     Route::post('/job-cards/{jobCard}/symptoms', [JobCardController::class, 'updateSymptoms'])->name('staff.job-cards.symptoms');
     Route::get('/inventory', [SparePartController::class, 'index'])->name('staff.inventory');
@@ -384,6 +393,7 @@ Route::middleware(['auth', 'role:coordinator'])->prefix('coordinator')->group(fu
     Route::patch('/job-cards/{jobCard}/stage', [JobCardController::class, 'updateStage'])->name('coordinator.job-cards.stage');
     Route::post('/job-cards/{jobCard}/symptoms', [JobCardController::class, 'updateSymptoms'])->name('coordinator.job-cards.symptoms');
     Route::post('/job-cards/{jobCard}/parts', [JobCardController::class, 'addPart'])->name('coordinator.job-cards.add-part');
+    Route::post('/job-cards/{jobCard}/apply-package', [JobCardController::class, 'applyPackage'])->name('coordinator.job-cards.apply-package');
     Route::delete('/job-cards/{jobCard}/parts/{jobCardPart}', [JobCardController::class, 'removePart'])->name('coordinator.job-cards.remove-part');
     Route::post('/job-cards/{jobCard}/labour', [JobCardController::class, 'addLabour'])->name('coordinator.job-cards.add-labour');
     Route::delete('/job-cards/labour/{labourCharge}', [JobCardController::class, 'removeLabour'])->name('coordinator.job-cards.remove-labour');
