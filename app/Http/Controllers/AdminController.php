@@ -9,18 +9,24 @@ use App\Models\Invoice;
 use App\Models\JobCard;
 use App\Models\JobType;
 use App\Models\MaintenanceAlert;
+use App\Models\Notification;
+use App\Models\Payment;
 use App\Models\PurchaseOrder;
+use App\Models\ServiceHistory;
 use App\Models\SparePart;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Services\MaintenancePredictionService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AdminController extends Controller
@@ -415,8 +421,238 @@ class AdminController extends Controller
     public function showCompany(Company $company)
     {
         $company->load('representatives');
+        $companyUserIds = $company->representatives->pluck('id');
 
-        return view('admin.company-show', compact('company'));
+        $vehicles = $companyUserIds->isEmpty()
+            ? collect()
+            : Vehicle::whereIn('user_id', $companyUserIds)
+                ->with('owner')
+                ->orderBy('plate_number')
+                ->get();
+
+        $invoices = $companyUserIds->isEmpty()
+            ? collect()
+            : Invoice::where('status', '!=', 'void')
+                ->whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $companyUserIds))
+                ->with(['jobCard.vehicle', 'jobCard.appointment.user', 'payments'])
+                ->orderByRaw("CASE WHEN status IN ('unpaid', 'partial') THEN 0 ELSE 1 END")
+                ->orderByRaw('COALESCE(due_date, created_at) ASC')
+                ->get();
+
+        $openInvoices = $invoices->whereIn('status', ['unpaid', 'partial'])->values();
+
+        $totalBilled = round((float) $invoices->sum('total'), 2);
+        $totalPaid = round((float) $invoices->sum('amount_paid'), 2);
+        $outstandingBalance = round((float) $openInvoices->sum(fn ($inv) => $inv->balance), 2);
+        $today = now()->startOfDay();
+        $overdueBalance = round((float) $openInvoices->filter(function ($inv) use ($today) {
+            $due = $inv->due_date ? $inv->due_date->copy()->startOfDay() : $inv->created_at->copy()->startOfDay();
+
+            return $due->lt($today);
+        })->sum(fn ($inv) => $inv->balance), 2);
+
+        return view('admin.company-show', compact(
+            'company',
+            'vehicles',
+            'invoices',
+            'openInvoices',
+            'totalBilled',
+            'totalPaid',
+            'outstandingBalance',
+            'overdueBalance'
+        ));
+    }
+
+    public function batchPayment(Request $request, Company $company)
+    {
+        $validated = $request->validate([
+            'invoice_ids' => 'required|array|min:1',
+            'invoice_ids.*' => 'integer|exists:invoices,id',
+            'method' => 'required|in:cash,duitnow_qr,bank_transfer,card,ewallet,online',
+            'reference_no' => 'nullable|string|max:100',
+            'paid_at' => 'nullable|date',
+            'amount' => 'nullable|numeric|min:0.01',
+            'notes' => 'nullable|string|max:255',
+        ]);
+
+        $companyUserIds = User::where('company_id', $company->id)->pluck('id');
+
+        try {
+            $result = DB::transaction(function () use ($request, $validated, $company, $companyUserIds) {
+                $lockedInvoices = Invoice::whereIn('id', $validated['invoice_ids'])
+                    ->orderByRaw('COALESCE(due_date, created_at) ASC')
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->with('jobCard.appointment')
+                    ->get();
+
+                if ($lockedInvoices->isEmpty()) {
+                    throw new \InvalidArgumentException('No valid invoices selected for settlement.');
+                }
+
+                foreach ($lockedInvoices as $inv) {
+                    $ownerId = $inv->jobCard?->appointment?->user_id;
+                    if (! $ownerId || ! $companyUserIds->contains($ownerId)) {
+                        throw new \InvalidArgumentException('One or more selected invoices do not belong to this company.');
+                    }
+
+                    if (! in_array($inv->status, ['unpaid', 'partial'], true) || (float) $inv->balance <= 0) {
+                        throw new \InvalidArgumentException("Invoice {$inv->invoice_number} is not open for payment.");
+                    }
+                }
+
+                $selectedBalance = round((float) $lockedInvoices->sum(fn ($i) => $i->balance), 2);
+                $lumpSum = $request->filled('amount')
+                    ? round((float) $request->input('amount'), 2)
+                    : $selectedBalance;
+
+                if ($lumpSum > $selectedBalance + 0.001) {
+                    throw new \InvalidArgumentException(
+                        'Payment amount (RM '.number_format($lumpSum, 2).') exceeds the combined balance of selected invoices (RM '.number_format($selectedBalance, 2).').'
+                    );
+                }
+
+                $remaining = $lumpSum;
+                $allocatedTotal = 0.0;
+                $settledNumbers = [];
+                $batchNote = trim(($validated['notes'] ?? '')." [Batch settlement — {$company->name}]");
+
+                foreach ($lockedInvoices as $inv) {
+                    if ($remaining <= 0) {
+                        break;
+                    }
+
+                    $alloc = round(min($remaining, (float) $inv->balance), 2);
+                    if ($alloc <= 0) {
+                        continue;
+                    }
+
+                    Payment::create([
+                        'invoice_id' => $inv->id,
+                        'amount' => $alloc,
+                        'method' => $validated['method'],
+                        'reference_no' => $validated['reference_no'] ?? null,
+                        'paid_at' => $validated['paid_at'] ?? now(),
+                        'recorded_by' => auth()->id(),
+                        'notes' => $batchNote,
+                    ]);
+
+                    $inv->recalculate();
+                    $settledNumbers[] = $inv->invoice_number;
+                    $allocatedTotal = round($allocatedTotal + $alloc, 2);
+                    $remaining = round($remaining - $alloc, 2);
+                }
+
+                ActivityLog::record(
+                    'company.batch_payment',
+                    'Recorded batch payment of RM '.number_format($allocatedTotal, 2).' across '.count($settledNumbers)." invoice(s) for {$company->name}: ".implode(', ', $settledNumbers),
+                    $company
+                );
+
+                return [
+                    'count' => count($settledNumbers),
+                    'total' => $allocatedTotal,
+                    'numbers' => $settledNumbers,
+                ];
+            });
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        if ($companyUserIds->isNotEmpty()) {
+            Notification::sendToMany(
+                $companyUserIds,
+                'Fleet Payment Recorded',
+                'Batch payment of RM '.number_format($result['total'], 2)." recorded across {$result['count']} invoice(s).",
+                '/client/invoices'
+            );
+        }
+
+        return back()->with('success', 'Batch payment of RM '.number_format($result['total'], 2)." recorded across {$result['count']} invoice(s).");
+    }
+
+    public function companyStatementPdf(Request $request, Company $company)
+    {
+        $companyUserIds = User::where('company_id', $company->id)->pluck('id');
+        $vehicles = $companyUserIds->isEmpty()
+            ? collect()
+            : Vehicle::whereIn('user_id', $companyUserIds)->with('owner')->orderBy('plate_number')->get();
+        $vehicleIds = $vehicles->pluck('id');
+
+        $month = (string) $request->input('month', 'all');
+
+        $historyQuery = $vehicleIds->isEmpty()
+            ? ServiceHistory::whereRaw('1 = 0')
+            : ServiceHistory::whereIn('vehicle_id', $vehicleIds)->with(['vehicle', 'jobCard']);
+
+        $invoicesQuery = $companyUserIds->isEmpty()
+            ? Invoice::whereRaw('1 = 0')
+            : Invoice::where('status', '!=', 'void')
+                ->whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $companyUserIds))
+                ->with(['jobCard.vehicle', 'jobCard.appointment.user', 'payments']);
+
+        if ($month !== 'all') {
+            try {
+                $period = Carbon::createFromFormat('Y-m', $month);
+                $historyQuery->whereBetween('service_date', [
+                    $period->copy()->startOfMonth()->toDateString(),
+                    $period->copy()->endOfMonth()->toDateString(),
+                ]);
+                $invoicesQuery->whereBetween('created_at', [
+                    $period->copy()->startOfMonth()->startOfDay(),
+                    $period->copy()->endOfMonth()->endOfDay(),
+                ]);
+            } catch (\Exception $e) {
+                $month = 'all';
+            }
+        }
+
+        $serviceHistory = $historyQuery->latest('service_date')->get();
+        $invoices = $invoicesQuery->latest()->get();
+
+        $totalSpent = (float) $serviceHistory->sum('cost');
+        if ($totalSpent == 0 && $invoices->isNotEmpty()) {
+            $totalSpent = (float) $invoices->sum('total');
+        }
+
+        $totalInvoiced = (float) $invoices->sum('total');
+        $totalPaid = (float) $invoices->sum('amount_paid');
+        $outstandingBalance = (float) $invoices->sum(fn ($i) => $i->balance);
+        $totalServices = $serviceHistory->count();
+
+        $vehicleSummary = $vehicles->map(function ($vehicle) use ($serviceHistory, $invoices) {
+            $vHistory = $serviceHistory->where('vehicle_id', $vehicle->id);
+            $vInvoices = $invoices->filter(fn ($inv) => $inv->jobCard?->vehicle_id === $vehicle->id);
+            $spend = (float) $vHistory->sum('cost');
+            if ($spend == 0 && $vInvoices->isNotEmpty()) {
+                $spend = (float) $vInvoices->sum('total');
+            }
+
+            return [
+                'vehicle' => $vehicle,
+                'service_count' => $vHistory->count(),
+                'total_spend' => $spend,
+                'last_service' => $vHistory->sortByDesc('service_date')->first()?->service_date,
+            ];
+        })->sortByDesc('total_spend')->values();
+
+        $pdf = Pdf::loadView('client.statement-pdf', compact(
+            'company',
+            'vehicles',
+            'serviceHistory',
+            'invoices',
+            'totalSpent',
+            'totalInvoiced',
+            'totalPaid',
+            'outstandingBalance',
+            'totalServices',
+            'vehicleSummary',
+            'month'
+        ))->setPaper('a4', 'portrait');
+
+        $safeName = Str::slug($company->name ?: 'Corporate-Fleet');
+
+        return $pdf->download("Fleet-Statement-{$safeName}-{$month}.pdf");
     }
 
     // Job Types

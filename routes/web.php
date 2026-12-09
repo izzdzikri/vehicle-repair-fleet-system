@@ -165,6 +165,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/companies', [AdminController::class, 'companies'])->name('admin.companies');
     Route::post('/companies', [AdminController::class, 'storeCompany'])->name('admin.companies.store');
     Route::get('/companies/{company}', [AdminController::class, 'showCompany'])->name('admin.companies.show');
+    Route::post('/companies/{company}/batch-payment', [AdminController::class, 'batchPayment'])->name('admin.companies.batch-payment');
+    Route::get('/companies/{company}/statement-pdf', [AdminController::class, 'companyStatementPdf'])->name('admin.companies.statement-pdf');
     Route::get('/account-requests', [AccountRequestController::class, 'index'])->name('admin.account-requests');
     Route::patch('/account-requests/{accountRequest}/approve', [AccountRequestController::class, 'approve'])->name('admin.account-requests.approve');
     Route::patch('/account-requests/{accountRequest}/reject', [AccountRequestController::class, 'reject'])->name('admin.account-requests.reject');
