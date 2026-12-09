@@ -53,13 +53,15 @@
             {{-- Admin Ownership Transfer / Reassignment --}}
             @if(auth()->user()->role === 'admin' && isset($owners) && $owners)
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-800 mb-1">
+                <label for="vehicle-edit-user-id" class="block text-xs font-bold uppercase tracking-wider text-gray-800 mb-1">
                     Reassign Registered Owner / Fleet Company
                 </label>
-                <p class="text-xs text-gray-500 mb-2">
+                <p id="vehicle-edit-user-id-help" class="text-xs text-gray-500 mb-2">
                     You can switch this vehicle between corporate fleet companies or individual customer accounts:
                 </p>
-                <select name="user_id"
+                <select id="vehicle-edit-user-id" name="user_id"
+                    aria-describedby="vehicle-edit-user-id-help @error('user_id') vehicle-edit-user-id-error @enderror"
+                    @error('user_id') aria-invalid="true" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 bg-white">
                     @php
                         $corporateOwners = $owners->filter(fn($u) => $u->role === 'corporate');
@@ -86,34 +88,53 @@
                     </optgroup>
                     @endif
                 </select>
+                @error('user_id')
+                <p id="vehicle-edit-user-id-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
             </div>
             @endif
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Brand / Make *</label>
-                    <input type="text" name="brand" value="{{ old('brand', $vehicle->brand) }}"
+                    <label for="vehicle-edit-brand" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Brand / Make *</label>
+                    <input id="vehicle-edit-brand" type="text" name="brand" value="{{ old('brand', $vehicle->brand) }}"
+                        @error('brand') aria-invalid="true" aria-describedby="vehicle-edit-brand-error" @enderror
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500" required>
+                    @error('brand')
+                    <p id="vehicle-edit-brand-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Model *</label>
-                    <input type="text" name="model" value="{{ old('model', $vehicle->model) }}"
+                    <label for="vehicle-edit-model" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Model *</label>
+                    <input id="vehicle-edit-model" type="text" name="model" value="{{ old('model', $vehicle->model) }}"
+                        @error('model') aria-invalid="true" aria-describedby="vehicle-edit-model-error" @enderror
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500" required>
+                    @error('model')
+                    <p id="vehicle-edit-model-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Year *</label>
-                    <input type="number" name="year" value="{{ old('year', $vehicle->year) }}"
+                    <label for="vehicle-edit-year" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Year *</label>
+                    <input id="vehicle-edit-year" type="number" name="year" value="{{ old('year', $vehicle->year) }}"
                         min="1980" max="{{ date('Y') + 1 }}"
+                        @error('year') aria-invalid="true" aria-describedby="vehicle-edit-year-error" @enderror
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500" required>
+                    @error('year')
+                    <p id="vehicle-edit-year-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Current Mileage (km)</label>
-                    <input type="number" name="mileage" value="{{ old('mileage', $vehicle->mileage) }}"
+                    <label for="vehicle-edit-mileage" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Current Mileage (km)</label>
+                    <input id="vehicle-edit-mileage" type="number" name="mileage" value="{{ old('mileage', $vehicle->mileage) }}"
                         step="0.01"
+                        @error('mileage') aria-invalid="true" aria-describedby="vehicle-edit-mileage-error" @enderror
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500">
+                    @error('mileage')
+                    <p id="vehicle-edit-mileage-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 

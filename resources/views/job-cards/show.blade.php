@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('page-title', 'Job Card #' . $jobCard->id)
+@section('hide-global-errors', '1')
 
 @section('content')
 @php
@@ -326,7 +327,7 @@
             </button>
         </form>
         @if($errors->any())
-        <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">
+        <div role="alert" aria-live="assertive" class="mb-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">
             <ul class="list-disc list-inside space-y-1">
                 @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
             </ul>

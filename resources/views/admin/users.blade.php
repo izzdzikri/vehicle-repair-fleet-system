@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('page-title', 'User Management')
+@section('hide-global-errors', '1')
 
 @section('content')
 
@@ -227,7 +228,7 @@
                 </button>
             </div>
             @if($errors->any())
-            <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs">
+            <div role="alert" aria-live="assertive" class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs">
                 @foreach($errors->all() as $e)<p>{{ $e }}</p>@endforeach
             </div>
             @endif

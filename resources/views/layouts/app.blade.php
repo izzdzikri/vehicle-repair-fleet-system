@@ -655,6 +655,34 @@
             </div>
             @endif
 
+            @if($errors->any() && !View::hasSection('hide-global-errors'))
+            <div x-data="{ show: true }" x-show="show" x-init="$nextTick(() => $el.focus())"
+                id="validation-error-summary"
+                role="alert"
+                aria-live="assertive"
+                aria-labelledby="validation-error-heading"
+                tabindex="-1"
+                class="mx-4 mt-4 p-4 bg-rose-50 text-rose-900 rounded-xl text-sm border border-rose-200 no-print shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true"></i>
+                        <div class="min-w-0">
+                            <p id="validation-error-heading" class="font-bold text-rose-900">Please fix the following {{ $errors->count() === 1 ? 'error' : 'errors' }}:</p>
+                            <ul class="mt-1 list-disc list-inside space-y-0.5 text-xs text-rose-800">
+                                @foreach($errors->all() as $err)
+                                    <li class="break-words">{{ $err }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                    <button type="button" @click="show = false" aria-label="Dismiss validation errors"
+                        class="text-rose-500 hover:text-rose-800 p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 transition shrink-0" title="Dismiss">
+                        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            @endif
+
             {{-- Page content --}}
             <main id="main-content" class="flex-1 overflow-y-auto p-4 pb-24 lg:p-6 lg:pb-10 focus:outline-none" tabindex="-1">
                 @yield('content')

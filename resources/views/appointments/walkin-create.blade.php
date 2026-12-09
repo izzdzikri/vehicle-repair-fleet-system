@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('page-title', 'Walk-in Appointment')
+@section('hide-global-errors', '1')
 
 @section('content')
 <div class="max-w-2xl mx-auto">
@@ -38,7 +39,9 @@
         </div>
 
         @if($errors->any())
-        <div class="mb-5 p-4 bg-rose-50 border border-rose-200 rounded-xl text-sm text-rose-800">
+        <div x-data x-init="$nextTick(() => $el.focus())"
+            role="alert" aria-live="assertive" tabindex="-1"
+            class="mb-5 p-4 bg-rose-50 border border-rose-200 rounded-xl text-sm text-rose-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
             <ul class="list-disc list-inside space-y-1">
                 @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
             </ul>
@@ -50,79 +53,105 @@
 
             {{-- Customer Info --}}
             <div class="mb-6">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Customer Information</h3>
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Customer Information</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                        <label for="walkin-name" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                             Customer Name <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="walkin_name" value="{{ old('walkin_name', request('walkin_name')) }}"
+                        <input id="walkin-name" type="text" name="walkin_name" value="{{ old('walkin_name', request('walkin_name')) }}"
                             placeholder="e.g. Ahmad bin Razak"
+                            @error('walkin_name') aria-invalid="true" aria-describedby="walkin-name-error" @enderror
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             required>
+                        @error('walkin_name')
+                        <p id="walkin-name-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Contact Number</label>
-                        <input type="text" name="walkin_contact" value="{{ old('walkin_contact', request('walkin_contact')) }}"
+                        <label for="walkin-contact" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Contact Number</label>
+                        <input id="walkin-contact" type="text" name="walkin_contact" value="{{ old('walkin_contact', request('walkin_contact')) }}"
                             placeholder="e.g. 011-23456789"
+                            @error('walkin_contact') aria-invalid="true" aria-describedby="walkin-contact-error" @enderror
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        @error('walkin_contact')
+                        <p id="walkin-contact-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>
 
             {{-- Vehicle Info --}}
             <div class="mb-6 pt-5 border-t border-gray-100">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Vehicle Details</h3>
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Vehicle Details</h3>
 
                 <div class="mb-4">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                    <label for="plate_number" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                         Plate Number <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" name="plate_number" id="plate_number"
                         value="{{ old('plate_number', request('plate_number')) }}"
                         placeholder="e.g. VKK 3456"
+                        aria-describedby="plate-number-help @error('plate_number') plate-number-error @enderror"
+                        @error('plate_number') aria-invalid="true" @enderror
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 uppercase"
                         required>
-                    <p class="text-xs text-gray-400 mt-1">
+                    <p id="plate-number-help" class="text-xs text-gray-500 mt-1">
                         If this plate is already in the database, the existing record will be updated automatically.
                     </p>
+                    @error('plate_number')
+                    <p id="plate-number-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Brand</label>
-                        <input type="text" name="brand" value="{{ old('brand', request('brand')) }}"
+                        <label for="walkin-brand" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Brand</label>
+                        <input id="walkin-brand" type="text" name="brand" value="{{ old('brand', request('brand')) }}"
                             placeholder="e.g. Proton"
+                            @error('brand') aria-invalid="true" aria-describedby="walkin-brand-error" @enderror
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        @error('brand')
+                        <p id="walkin-brand-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Model</label>
-                        <input type="text" name="model" value="{{ old('model', request('model')) }}"
+                        <label for="walkin-model" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Model</label>
+                        <input id="walkin-model" type="text" name="model" value="{{ old('model', request('model')) }}"
                             placeholder="e.g. Saga"
+                            @error('model') aria-invalid="true" aria-describedby="walkin-model-error" @enderror
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        @error('model')
+                        <p id="walkin-model-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Year</label>
-                        <input type="number" name="year" value="{{ old('year', request('year', date('Y'))) }}"
+                        <label for="walkin-year" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Year</label>
+                        <input id="walkin-year" type="number" name="year" value="{{ old('year', request('year', date('Y'))) }}"
                             placeholder="e.g. 2021" min="1970" max="{{ date('Y') + 1 }}"
+                            @error('year') aria-invalid="true" aria-describedby="walkin-year-error" @enderror
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        @error('year')
+                        <p id="walkin-year-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>
 
             {{-- Service Info --}}
             <div class="mb-6 pt-5 border-t border-gray-100">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Service & Schedule</h3>
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Service & Schedule</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                        <label for="walkin-service-type" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                             Service Type <span class="text-rose-500">*</span>
                         </label>
                         @php
                             $reqWalkinType = old('service_type', request('service_type', ''));
                             $walkinTypes = ['Oil Change', 'Tyre Replacement', 'Brake Service', 'Engine Diagnostics', 'Full Service', 'Battery Check', 'Air Filter', 'Other'];
                         @endphp
-                        <select name="service_type"
+                        <select id="walkin-service-type" name="service_type"
+                            @error('service_type') aria-invalid="true" aria-describedby="walkin-service-type-error" @enderror
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                             required>
                             <option value="">Select service...</option>
@@ -133,30 +162,45 @@
                                 <option value="{{ $t }}" {{ $reqWalkinType === $t ? 'selected' : '' }}>{{ $t }}</option>
                             @endforeach
                         </select>
+                        @error('service_type')
+                        <p id="walkin-service-type-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                        <label for="walkin-date" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                             Date <span class="text-rose-500">*</span>
                         </label>
-                        <input type="date" name="date" value="{{ old('date', request('date', date('Y-m-d'))) }}"
+                        <input id="walkin-date" type="date" name="date" value="{{ old('date', request('date', date('Y-m-d'))) }}"
+                            @error('date') aria-invalid="true" aria-describedby="walkin-date-error" @enderror
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             required>
+                        @error('date')
+                        <p id="walkin-date-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                        <label for="walkin-time" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                             Time <span class="text-rose-500">*</span>
                         </label>
-                        <input type="time" name="time" value="{{ old('time', request('time', date('H:i'))) }}"
+                        <input id="walkin-time" type="time" name="time" value="{{ old('time', request('time', date('H:i'))) }}"
+                            @error('time') aria-invalid="true" aria-describedby="walkin-time-error" @enderror
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             required>
+                        @error('time')
+                        <p id="walkin-time-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Customer Notes (Optional)</label>
-                    <textarea name="notes" rows="3"
+                    <label for="walkin-notes" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Customer Notes (Optional)</label>
+                    <textarea id="walkin-notes" name="notes" rows="3"
+                        @error('notes') aria-invalid="true" aria-describedby="walkin-notes-error" @enderror
                         placeholder="Customer complaints, specific concerns, or instructions..."
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">{{ old('notes') }}</textarea>
+                    @error('notes')
+                    <p id="walkin-notes-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 

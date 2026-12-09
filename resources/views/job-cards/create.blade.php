@@ -44,8 +44,9 @@
 
         <form method="POST" action="/admin/job-cards" class="space-y-4"
             x-data="{
-                selectedJobType: '',
-                selectedAppointmentId: '{{ request('appointment_id', '') }}',
+                selectedJobType: '{{ old('job_type_id', '') }}',
+                selectedAppointmentId: '{{ old('appointment_id', request('appointment_id', '')) }}',
+                selectedStaffId: '{{ old('staff_id', '') }}',
                 appointmentNotes: {{ $appointments->mapWithKeys(fn($a) => [(string)$a->id => $cleanNoteFn($a->notes)])->toJson() }},
                 diagnosisText: {{ json_encode(old('diagnosis', $cleanNoteFn($appointments->firstWhere('id', request('appointment_id'))?->notes))) }},
 
@@ -116,18 +117,19 @@
 
             {{-- Appointment --}}
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label for="job-appointment-id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                     Confirmed Appointment <span class="text-rose-500">*</span>
                 </label>
-                <select name="appointment_id"
+                <select id="job-appointment-id" name="appointment_id"
                     x-model="selectedAppointmentId"
                     @change="onAppointmentChange($event)"
+                    @error('appointment_id') aria-invalid="true" aria-describedby="job-appointment-id-error" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
                     required>
                     <option value="">Select confirmed appointment...</option>
                     @foreach($appointments as $apt)
                     <option value="{{ $apt->id }}"
-                        {{ request('appointment_id') == $apt->id ? 'selected' : '' }}>
+                        {{ (string)old('appointment_id', request('appointment_id')) === (string)$apt->id ? 'selected' : '' }}>
                         #{{ $apt->id }} — {{ $apt->vehicle->plate_number ?? '?' }}
                         | {{ $apt->service_type }}
                         | {{ \Carbon\Carbon::parse($apt->date)->format('d M Y') }} {{ $apt->time }}
@@ -135,19 +137,23 @@
                     </option>
                     @endforeach
                 </select>
+                @error('appointment_id')
+                <p id="job-appointment-id-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- Job Type --}}
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Job Type & Standard Rate</label>
-                <select name="job_type_id"
+                <label for="job-type-id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Job Type & Standard Rate</label>
+                <select id="job-type-id" name="job_type_id"
                     x-model="selectedJobType"
+                    @error('job_type_id') aria-invalid="true" aria-describedby="job-type-id-error" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                     <option value="">Select standard job type (optional)...</option>
                     @foreach($jobTypes->groupBy('category') as $cat => $types)
                     <optgroup label="{{ $cat }}">
                         @foreach($types as $jt)
-                        <option value="{{ $jt->id }}">
+                        <option value="{{ $jt->id }}" {{ (string)old('job_type_id') === (string)$jt->id ? 'selected' : '' }}>
                             {{ $jt->name }}
                             @php
                                 $mins = $jt->estimated_minutes;
@@ -161,6 +167,9 @@
                     </optgroup>
                     @endforeach
                 </select>
+                @error('job_type_id')
+                <p id="job-type-id-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
 
                 {{-- Job type info pill --}}
                 <div x-show="selectedJobType" class="mt-2.5 flex gap-2 flex-wrap" style="display:none">
@@ -175,7 +184,7 @@
 
             {{-- Assign Staff --}}
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label for="job-staff-id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                     Assign Technician / Mechanic <span class="text-rose-500">*</span>
                 </label>
 
@@ -186,16 +195,22 @@
                 </div>
                 @else
 
-                <select name="staff_id"
+                <select id="job-staff-id" name="staff_id"
+                    x-model="selectedStaffId"
+                    @error('staff_id') aria-invalid="true" aria-describedby="job-staff-id-error" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
                     required>
                     <option value="">Select technician...</option>
                     <template x-for="s in filteredStaff" :key="s.id">
                         <option :value="s.id"
+                            :selected="String(s.id) === String(selectedStaffId)"
                             x-text="s.name + ' (' + s.active_jobs + ' active job' + (s.active_jobs !== 1 ? 's' : '') + ')'">
                         </option>
                     </template>
                 </select>
+                @error('staff_id')
+                <p id="job-staff-id-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
 
                 {{-- Staff filter status --}}
                 <div class="mt-2 text-xs">
@@ -218,14 +233,18 @@
 
             {{-- Initial Diagnosis --}}
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label for="job-diagnosis" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                     Initial Diagnosis / Work Instructions
                     <span class="font-normal text-gray-400 normal-case">(optional)</span>
                 </label>
-                <textarea name="diagnosis" rows="4"
+                <textarea id="job-diagnosis" name="diagnosis" rows="4"
                     x-model="diagnosisText"
+                    @error('diagnosis') aria-invalid="true" aria-describedby="job-diagnosis-error" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     placeholder="e.g. Engine ticking on idle, inspect brake pads and rotor wear..."></textarea>
+                @error('diagnosis')
+                <p id="job-diagnosis-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="pt-3">

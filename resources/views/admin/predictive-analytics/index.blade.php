@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('page-title', 'ML Data Hub & Training Engine')
+@section('hide-global-errors', '1')
 
 @push('head')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -594,10 +595,10 @@
                     @csrf
 
                     @if($errors->any())
-                    <div class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs space-y-1">
+                    <div role="alert" aria-live="assertive" class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs space-y-1">
                         @foreach($errors->all() as $err)
                         <div class="flex items-center gap-1.5">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0 text-rose-500"></i>
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0 text-rose-500" aria-hidden="true"></i>
                             <span>{{ $err }}</span>
                         </div>
                         @endforeach
