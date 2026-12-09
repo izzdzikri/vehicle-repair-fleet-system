@@ -44,16 +44,28 @@ class AdminController extends Controller
                 $q->where('current_stage', '!=', 'completed');
             }])->get();
 
-        $totalVehicles = Vehicle::count();
-        $alertCounts = MaintenanceAlert::where('is_read', false)
-            ->selectRaw("
-                sum(case when urgency = 'high' then 1 else 0 end) as urgent_cnt,
-                sum(case when urgency = 'medium' then 1 else 0 end) as medium_cnt,
-                sum(case when urgency = 'low' then 1 else 0 end) as low_cnt
-            ")->first();
-        $urgentAlerts = (int) ($alertCounts->urgent_cnt ?? 0);
-        $mediumAlerts = (int) ($alertCounts->medium_cnt ?? 0);
-        $lowAlerts = (int) ($alertCounts->low_cnt ?? 0);
+        $today = today()->toDateString();
+        $staleCutoff = now()->subHours(3)->toDateTimeString();
+        $kpi = DB::selectOne("
+            SELECT
+                (SELECT COUNT(*) FROM vehicles) as total_vehicles,
+                (SELECT COUNT(*) FROM users) as total_users,
+                (SELECT COUNT(*) FROM job_cards WHERE current_stage != 'completed') as pending_jobs,
+                (SELECT COUNT(*) FROM job_cards WHERE current_stage != 'completed' AND updated_at < ?) as stale_jobs,
+                (SELECT COUNT(*) FROM spare_parts WHERE stock <= min_stock) as low_stock,
+                (SELECT COUNT(*) FROM appointments WHERE date = ?) as today_appointments,
+                (SELECT COUNT(*) FROM appointments WHERE status = 'pending') as pending_appts,
+                (SELECT COUNT(*) FROM maintenance_alerts WHERE is_read = 0 AND urgency = 'high') as urgent_cnt,
+                (SELECT COUNT(*) FROM maintenance_alerts WHERE is_read = 0 AND urgency = 'medium') as medium_cnt,
+                (SELECT COUNT(*) FROM maintenance_alerts WHERE is_read = 0 AND urgency = 'low') as low_cnt,
+                (SELECT COUNT(DISTINCT vehicle_id) FROM maintenance_alerts WHERE is_read = 0 AND urgency IN ('high', 'medium')) as vehicles_at_risk
+        ", [$staleCutoff, $today]);
+
+        $totalVehicles = (int) ($kpi->total_vehicles ?? 0);
+        $urgentAlerts = (int) ($kpi->urgent_cnt ?? 0);
+        $mediumAlerts = (int) ($kpi->medium_cnt ?? 0);
+        $lowAlerts = (int) ($kpi->low_cnt ?? 0);
+        $vehiclesAtRisk = (int) ($kpi->vehicles_at_risk ?? 0);
 
         $upcomingPredictions = MaintenanceAlert::with(['vehicle.owner.company', 'jobType', 'verifier'])
             ->where('is_read', false)
@@ -62,18 +74,12 @@ class AdminController extends Controller
             ->take(6)
             ->get();
 
-        $topHighUrgencyAlerts = MaintenanceAlert::with(['vehicle.owner.company', 'jobType', 'verifier'])
-            ->where('is_read', false)
+        $topHighUrgencyAlerts = $upcomingPredictions
             ->where('urgency', 'high')
-            ->orderBy('predicted_due_date')
             ->take(5)
-            ->get();
+            ->values();
 
         // Calculate fleet health index percentage
-        $vehiclesAtRisk = MaintenanceAlert::whereIn('urgency', ['high', 'medium'])
-            ->where('is_read', false)
-            ->distinct('vehicle_id')
-            ->count('vehicle_id');
         $fleetHealthScore = $totalVehicles > 0
             ? max(0, min(100, round((($totalVehicles - $vehiclesAtRisk) / $totalVehicles) * 100)))
             : 100;
@@ -89,14 +95,12 @@ class AdminController extends Controller
 
         return view('admin.dashboard', [
             'totalVehicles' => $totalVehicles,
-            'totalUsers' => User::count(),
-            'pendingJobs' => JobCard::where('current_stage', '!=', 'completed')->count(),
-            'lowStock' => SparePart::whereColumn('stock', '<=', 'min_stock')->count(),
-            'todayAppointments' => Appointment::where('date', today()->toDateString())->count(),
-            'pendingAppts' => Appointment::where('status', 'pending')->count(),
-            'staleJobs' => JobCard::where('current_stage', '!=', 'completed')
-                ->where('updated_at', '<', now()->subHours(3))
-                ->count(),
+            'totalUsers' => (int) ($kpi->total_users ?? 0),
+            'pendingJobs' => (int) ($kpi->pending_jobs ?? 0),
+            'lowStock' => (int) ($kpi->low_stock ?? 0),
+            'todayAppointments' => (int) ($kpi->today_appointments ?? 0),
+            'pendingAppts' => (int) ($kpi->pending_appts ?? 0),
+            'staleJobs' => (int) ($kpi->stale_jobs ?? 0),
             'recentJobs' => $recentJobs,
             'staffWorkload' => $staffWorkload,
             'urgentAlerts' => $urgentAlerts,
