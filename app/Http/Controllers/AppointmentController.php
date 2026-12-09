@@ -23,7 +23,11 @@ class AppointmentController extends Controller
     {
         $user = auth()->user();
         $search = trim((string) $request->input('search'));
-        $perPage = 15;
+        $requestedView = $request->input('view');
+        $viewMode = in_array($requestedView, ['tree', 'table'], true)
+            ? $requestedView
+            : (in_array($user->role, ['admin', 'coordinator'], true) ? 'tree' : 'table');
+        $perPage = $viewMode === 'tree' ? 30 : 15;
 
         if (in_array($user->role, ['admin', 'coordinator'])) {
             $base = Appointment::query();
@@ -66,17 +70,127 @@ class AppointmentController extends Controller
             'cancelled' => (int) ($counts->cancelled_cnt ?? 0),
         ];
 
-        $query = (clone $base)->with(['vehicle.owner.company', 'user.company', 'jobCard']);
+        $query = (clone $base)->with(['vehicle.owner.company', 'user.company', 'jobCard.staff', 'jobCard.invoice']);
         if ($request->status) {
             $query->where('status', $request->status);
         }
         $applySearch($query);
 
-        $appointments = $query->latest()->paginate($perPage)->withQueryString();
+        $today = today()->toDateString();
+        if ($viewMode === 'tree') {
+            $query->orderByRaw('CASE WHEN date = ? THEN 0 WHEN date > ? THEN 1 ELSE 2 END', [$today, $today])
+                ->orderByRaw('CASE WHEN date >= ? THEN date ELSE NULL END ASC', [$today])
+                ->orderByRaw('CASE WHEN date < ? THEN date ELSE NULL END DESC', [$today])
+                ->orderBy('time', 'asc')
+                ->orderByDesc('id');
+        } else {
+            $query->latest();
+        }
 
-        $capacity = $user->role === 'admin' ? (int) Setting::get('daily_appointment_capacity', 20) : null;
+        $appointments = $query->paginate($perPage)->withQueryString();
 
-        return view('appointments.index', compact('appointments', 'search', 'statusCounts', 'capacity'));
+        $dailyCapacity = (int) Setting::get('daily_appointment_capacity', 20);
+        $capacity = $user->role === 'admin' ? $dailyCapacity : null;
+
+        $dateTree = [];
+        if ($viewMode === 'tree' && $appointments->getCollection()->isNotEmpty()) {
+            $items = $appointments->getCollection();
+            $dates = $items->map(fn ($apt) => $apt->date ? Carbon::parse($apt->date)->toDateString() : null)
+                ->filter()
+                ->unique()
+                ->values();
+
+            $dailySlotCounts = $dates->isNotEmpty()
+                ? Appointment::whereIn('date', $dates)
+                    ->whereIn('status', ['pending', 'confirmed'])
+                    ->selectRaw('DATE(date) as apt_date, COUNT(*) as cnt')
+                    ->groupBy('apt_date')
+                    ->pluck('cnt', 'apt_date')
+                : collect();
+
+            $buckets = [
+                'today' => [],
+                'upcoming' => [],
+                'past' => [],
+            ];
+
+            foreach ($items as $apt) {
+                $dateStr = $apt->date ? Carbon::parse($apt->date)->toDateString() : $today;
+                $sectionKey = $dateStr === $today ? 'today' : ($dateStr > $today ? 'upcoming' : 'past');
+                $buckets[$sectionKey][$dateStr][] = $apt;
+            }
+
+            $tomorrow = today()->addDay()->toDateString();
+            $yesterday = today()->subDay()->toDateString();
+            $hasActiveDates = ! empty($buckets['today']) || ! empty($buckets['upcoming']);
+            $forceExpandAll = $search !== '' || $request->filled('status');
+
+            $sectionMeta = [
+                'today' => ['label' => 'Today', 'default_open' => true],
+                'upcoming' => ['label' => 'Upcoming Schedule', 'default_open' => true],
+                'past' => ['label' => 'Past & Archive', 'default_open' => $forceExpandAll || ! $hasActiveDates],
+            ];
+
+            foreach ($sectionMeta as $sectionKey => $meta) {
+                if (empty($buckets[$sectionKey])) {
+                    continue;
+                }
+
+                $days = [];
+                $sectionTotal = 0;
+
+                foreach ($buckets[$sectionKey] as $dateStr => $dayAppointments) {
+                    $dayCollection = collect($dayAppointments);
+                    $sectionTotal += $dayCollection->count();
+
+                    $bookedSlots = (int) ($dailySlotCounts[$dateStr] ?? 0);
+                    $utilizationPct = $dailyCapacity > 0
+                        ? min(100, (int) round(($bookedSlots / $dailyCapacity) * 100))
+                        : 0;
+
+                    $relative = match ($dateStr) {
+                        $today => 'Today',
+                        $tomorrow => 'Tomorrow',
+                        $yesterday => 'Yesterday',
+                        default => null,
+                    };
+
+                    $days[] = [
+                        'date' => $dateStr,
+                        'label' => Carbon::parse($dateStr)->format('D, d M Y'),
+                        'relative' => $relative,
+                        'booked_slots' => $bookedSlots,
+                        'capacity' => $dailyCapacity,
+                        'utilization_pct' => $utilizationPct,
+                        'status_counts' => [
+                            'pending' => $dayCollection->where('status', 'pending')->count(),
+                            'confirmed' => $dayCollection->where('status', 'confirmed')->count(),
+                            'completed' => $dayCollection->where('status', 'completed')->count(),
+                            'cancelled' => $dayCollection->where('status', 'cancelled')->count(),
+                        ],
+                        'appointments' => $dayCollection,
+                    ];
+                }
+
+                $dateTree[] = [
+                    'key' => $sectionKey,
+                    'label' => $meta['label'],
+                    'total_count' => $sectionTotal,
+                    'default_open' => $meta['default_open'],
+                    'days' => $days,
+                ];
+            }
+        }
+
+        return view('appointments.index', compact(
+            'appointments',
+            'search',
+            'statusCounts',
+            'capacity',
+            'dailyCapacity',
+            'viewMode',
+            'dateTree',
+        ));
     }
 
     public function show(Appointment $appointment)
