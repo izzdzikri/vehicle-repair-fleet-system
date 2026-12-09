@@ -49,8 +49,53 @@
     $totalRm = number_format($jobCard->parts_cost + $jobCard->labour_cost, 2);
     $waText = "Hi, update for Job Card #{$jobCard->id} ({$plate}): Stage is {$stageLabel}. Current total: RM {$totalRm}.";
     $waUrl = $waPhone ? "https://wa.me/{$waPhone}?text=" . rawurlencode($waText) : null;
+
+    $stageTranslationsMs = [
+        'received'          => 'Diterima',
+        'diagnosing'        => 'Pemeriksaan / Diagnosis',
+        'awaiting_approval' => 'Menunggu Kelulusan',
+        'waiting_parts'     => 'Menunggu Alat Ganti',
+        'repairing'         => 'Sedang Dibaiki',
+        'quality_check'     => 'Semakan Kualiti (QC)',
+        'completed'         => 'Siap',
+    ];
+    $categoryTranslationsMs = [
+        'Engine'                => 'Enjin',
+        'Brakes'                => 'Brek',
+        'Transmission'          => 'Transmisi / Kotak Gear',
+        'Electrical'            => 'Elektrikal',
+        'Suspension & Steering' => 'Suspensi & Stereng',
+        'Cooling & Fluids'      => 'Penyejukan & Bendalir',
+    ];
+    $symptomTranslations = [
+        'Engine warning light on'                  => 'Lampu amaran enjin menyala (Check Engine)',
+        'Engine stalling or misfiring'             => 'Enjin mati mengejut / semput',
+        'Unusual engine noise'                     => 'Bunyi enjin luar biasa',
+        'Excessive exhaust smoke'                  => 'Asap ekzos berlebihan',
+        'Oil leak'                                 => 'Kebocoran minyak enjin',
+        'Overheating'                              => 'Enjin panas melampau (Overheat)',
+        'Squeaking / grinding brakes'              => 'Brek berbunyi / bergeser',
+        'Brake pedal soft or spongy'               => 'Pedal brek lembut / tenggelam',
+        'Vibration when braking'                   => 'Gegaran semasa membrek',
+        'Vehicle pulls to one side when braking'   => 'Kenderaan tertarik ke sebelah semasa membrek',
+        'Gear slipping'                            => 'Gear tergelincir (Slip)',
+        'Delayed engagement'                       => 'Gear lambat masuk',
+        'Transmission fluid leak'                  => 'Kebocoran minyak gear / ATF',
+        'Unusual transmission noise'               => 'Bunyi kotak gear luar biasa',
+        'Battery warning light'                    => 'Lampu amaran bateri menyala',
+        'Lights flickering'                        => 'Lampu berkelip-kelip',
+        'Starter motor issue'                      => 'Masalah motor pemula (Starter)',
+        'Electrical accessories not working'       => 'Aksesori elektrikal tidak berfungsi',
+        'Excessive vibration while driving'        => 'Gegaran kuat semasa memandu',
+        'Pulling to one side'                      => 'Kenderaan tertarik ke satu arah (Alignment)',
+        'Unusual tyre wear'                        => 'Haus tayar tidak sekata',
+        'Steering loose or stiff'                  => 'Stereng longgar atau berat',
+        'Coolant leak'                             => 'Kebocoran air penyejuk (Coolant)',
+        'Low fluid levels'                         => 'Paras bendalir / minyak rendah',
+        'Radiator issue'                           => 'Masalah radiator',
+    ];
 @endphp
-<div class="max-w-4xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-6" x-data="jobCardLangToggle()">
 
     <div class="flex justify-between items-center flex-wrap gap-3 no-print">
         <a href="{{ $backHref }}"
@@ -59,6 +104,18 @@
         </a>
 
         <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex items-center rounded-xl border border-gray-200 bg-white p-0.5 shadow-sm" role="group" aria-label="Job card language">
+                <button type="button" @click="setLang('en')" :aria-pressed="(lang === 'en').toString()"
+                    :class="lang === 'en' ? 'bg-slate-900 text-white' : 'text-gray-600 hover:text-gray-900'"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">
+                    EN
+                </button>
+                <button type="button" @click="setLang('ms')" :aria-pressed="(lang === 'ms').toString()"
+                    :class="lang === 'ms' ? 'bg-slate-900 text-white' : 'text-gray-600 hover:text-gray-900'"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">
+                    BM
+                </button>
+            </div>
             <a href="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/estimate"
                 class="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800 px-3.5 py-2 rounded-xl hover:bg-amber-100 transition shadow-sm">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-600" aria-hidden="true"></i> Estimate / Sebut Harga
@@ -184,7 +241,7 @@
 
         {{-- Stage Tracker --}}
         <div class="mb-6">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Lifecycle Progress</h3>
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3" x-text="lang === 'ms' ? 'Kemajuan Kerja' : 'Lifecycle Progress'">Lifecycle Progress</h3>
             <div class="flex items-center gap-1.5 flex-wrap">
                 @php
                     $stages  = ['received','diagnosing','awaiting_approval','waiting_parts','repairing','quality_check','completed'];
@@ -197,7 +254,7 @@
                           ($i === $current ? 'bg-slate-900 text-white border-slate-900 shadow-sm' :
                           'bg-gray-50 text-gray-400 border-gray-200') }}">
                         @if($i < $current) &check; @endif
-                        {{ ucfirst(str_replace('_', ' ', $stage)) }}
+                        <span x-text="tStage('{{ $stage }}', '{{ ucfirst(str_replace('_', ' ', $stage)) }}')">{{ ucfirst(str_replace('_', ' ', $stage)) }}</span>
                     </div>
                     @if(!$loop->last)
                     <div class="w-3 h-0.5 mx-1 {{ $i < $current ? 'bg-emerald-500' : 'bg-gray-200' }}"></div>
@@ -273,7 +330,7 @@
                 <button type="submit"
                     class="inline-flex items-center gap-2 min-h-[44px] bg-blue-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-blue-700 transition shadow-sm">
                     <i data-lucide="arrow-right-circle" class="w-4 h-4" aria-hidden="true"></i>
-                    Advance to {{ ucfirst(str_replace('_', ' ', $nextStage)) }}
+                    <span x-text="lang === 'ms' ? 'Teruskan ke ' + tStage('{{ $nextStage }}', '{{ ucfirst(str_replace('_', ' ', $nextStage)) }}') : 'Advance to {{ ucfirst(str_replace('_', ' ', $nextStage)) }}'">Advance to {{ ucfirst(str_replace('_', ' ', $nextStage)) }}</span>
                 </button>
             </form>
             @endif
@@ -281,7 +338,7 @@
                 action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/stage"
                 class="flex gap-2 items-center flex-wrap">
                 @csrf @method('PATCH')
-                <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Update Stage:</label>
+                <label class="text-xs font-bold text-gray-700 uppercase tracking-wider" x-text="lang === 'ms' ? 'Tukar Peringkat:' : 'Update Stage:'">Update Stage:</label>
                 <select name="current_stage"
                     class="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
                     @foreach($stages as $stage)
@@ -303,8 +360,8 @@
     {{-- Diagnosis & Symptom Checklist                             --}}
     {{-- --------------------------------------------------------- --}}
     <div class="job-sheet-card bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
-        <h3 class="text-base font-bold text-gray-900 tracking-tight mb-1">Diagnosis & Observed Symptoms</h3>
-        <p class="text-xs text-gray-500 mb-5">
+        <h3 class="text-base font-bold text-gray-900 tracking-tight mb-1" x-text="lang === 'ms' ? 'Diagnosis & Simptom Kenderaan' : 'Diagnosis & Observed Symptoms'">Diagnosis & Observed Symptoms</h3>
+        <p class="text-xs text-gray-500 mb-5" x-text="lang === 'ms' ? 'Hasil pemeriksaan mekanik berpandukan aduan asal pelanggan.' : 'Technician inspection findings mapped against original driver complaints.'">
             Technician inspection findings mapped against original driver complaints.
         </p>
 
@@ -327,20 +384,20 @@
             {{-- Initial diagnosis text + Odometer In + Workshop Bay --}}
             <div class="grid grid-cols-1 md:grid-cols-6 gap-4 mb-4">
                 <div class="md:col-span-3">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Technician Diagnosis</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5" x-text="lang === 'ms' ? 'Diagnosis Mekanik' : 'Technician Diagnosis'">Technician Diagnosis</label>
                     <input type="text" name="diagnosis" value="{{ old('diagnosis', $jobCard->diagnosis) }}"
                         placeholder="e.g. Worn brake pads, low coolant level"
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
                 </div>
                 <div class="md:col-span-1">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Odometer (km)</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5" x-text="lang === 'ms' ? 'Odometer (km)' : 'Odometer (km)'">Odometer (km)</label>
                     <input type="number" name="odometer_in" min="0" max="2000000"
                         value="{{ old('odometer_in', $jobCard->odometer_in) }}"
                         placeholder="e.g. 85400"
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
                 </div>
                 <div class="md:col-span-2">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Workshop Bay / Lift</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5" x-text="lang === 'ms' ? 'Ruang Kerja / Lif' : 'Workshop Bay / Lift'">Workshop Bay / Lift</label>
                     @php
                         $selectedBay = old('bay_number', $jobCard->bay_number);
                     @endphp
@@ -359,7 +416,7 @@
 
             {{-- Symptom checklist --}}
             <div class="mb-4">
-                <p class="text-sm font-medium text-gray-700 mb-2">Observed Symptoms (tick all that apply)</p>
+                <p class="text-sm font-medium text-gray-700 mb-2" x-text="lang === 'ms' ? 'Simptom Dikesan (tandakan yang berkaitan)' : 'Observed Symptoms (tick all that apply)'">Observed Symptoms (tick all that apply)</p>
                 @php
                     $allSymptoms = [
                         'Engine' => [
@@ -406,13 +463,13 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($allSymptoms as $category => $items)
                     <div class="border rounded-lg p-3">
-                        <p class="text-xs font-semibold text-gray-500 uppercase mb-2">{{ $category }}</p>
+                        <p class="text-xs font-semibold text-gray-500 uppercase mb-2" x-text='tCat(@json($category))'>{{ $category }}</p>
                         @foreach($items as $symptom)
                         <label class="flex items-center gap-2 text-sm text-gray-700 py-0.5 hover:text-gray-900 cursor-pointer">
                             <input type="checkbox" name="symptoms[]" value="{{ $symptom }}"
                                 {{ in_array($symptom, $savedSymptoms) ? 'checked' : '' }}
                                 class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                            {{ $symptom }}
+                            <span x-text='tSymptom(@json($symptom))'>{{ $symptom }}</span>
                         </label>
                         @endforeach
                     </div>
@@ -422,7 +479,7 @@
 
             {{-- Technician notes --}}
             <div class="mb-4">
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Technician Notes</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5" x-text="lang === 'ms' ? 'Nota Mekanik' : 'Technician Notes'">Technician Notes</label>
                 <textarea name="technician_notes" rows="3"
                     placeholder="Additional observations, parts needed, recommendations..."
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">{{ old('technician_notes', $jobCard->technician_notes) }}</textarea>
@@ -432,40 +489,43 @@
             @if($jobCard->symptoms && count($jobCard->symptoms) > 0)
             <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded text-sm">
                 <p class="text-xs font-semibold text-blue-700 uppercase mb-1">
-                    Recorded Symptoms ({{ count($jobCard->symptoms) }})
+                    <span x-text="lang === 'ms' ? 'Simptom Direkodkan' : 'Recorded Symptoms'">Recorded Symptoms</span> ({{ count($jobCard->symptoms) }})
                 </p>
                 <div class="flex flex-wrap gap-1 mt-1">
                     @foreach($jobCard->symptoms as $s)
-                    <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">{{ $s }}</span>
+                    <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full" x-text='tSymptom(@json($s))'>{{ $s }}</span>
                     @endforeach
                 </div>
             </div>
             @endif
 
             <button type="submit"
-                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition no-print">
+                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition no-print"
+                x-text="lang === 'ms' ? 'Simpan Diagnosis & Simptom' : 'Save Diagnosis & Symptoms'">
                 Save Diagnosis & Symptoms
             </button>
         </form>
         @else
         {{-- Read-only view for non-owners --}}
         <div class="mb-4">
-            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">Technician Diagnosis</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1" x-text="lang === 'ms' ? 'Diagnosis Mekanik' : 'Technician Diagnosis'">Technician Diagnosis</p>
             <p class="text-sm text-gray-700">{{ $jobCard->diagnosis ?? 'Not yet recorded.' }}</p>
         </div>
         @if($jobCard->symptoms && count($jobCard->symptoms) > 0)
         <div class="mb-4">
-            <p class="text-xs font-semibold text-gray-500 uppercase mb-2">Recorded Symptoms ({{ count($jobCard->symptoms) }})</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
+                <span x-text="lang === 'ms' ? 'Simptom Direkodkan' : 'Recorded Symptoms'">Recorded Symptoms</span> ({{ count($jobCard->symptoms) }})
+            </p>
             <div class="flex flex-wrap gap-1">
                 @foreach($jobCard->symptoms as $s)
-                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{{ $s }}</span>
+                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full" x-text='tSymptom(@json($s))'>{{ $s }}</span>
                 @endforeach
             </div>
         </div>
         @endif
         @if($jobCard->technician_notes)
         <div>
-            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">Technician Notes</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1" x-text="lang === 'ms' ? 'Nota Mekanik' : 'Technician Notes'">Technician Notes</p>
             <p class="text-sm text-gray-600 italic">"{{ $jobCard->technician_notes }}"</p>
         </div>
         @endif
@@ -476,7 +536,7 @@
     {{-- Inspection Photos                                         --}}
     {{-- --------------------------------------------------------- --}}
     <div class="job-sheet-card bg-white rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold text-gray-700 mb-1">Inspection Photos</h3>
+        <h3 class="text-lg font-semibold text-gray-700 mb-1" x-text="lang === 'ms' ? 'Gambar Pemeriksaan' : 'Inspection Photos'">Inspection Photos</h3>
         <p class="text-xs text-gray-400 mb-4 no-print">
             Photo documentation of the vehicle's condition — captured at whichever stage the job was in at upload time.
         </p>
@@ -562,7 +622,7 @@
     {{-- --------------------------------------------------------- --}}
     <div class="job-sheet-card bg-white rounded-lg shadow p-6" x-data="jobPartsScanner()">
         <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
-            <h3 class="text-lg font-semibold text-gray-700">Spare Parts Used</h3>
+            <h3 class="text-lg font-semibold text-gray-700" x-text="lang === 'ms' ? 'Alat Ganti Digunakan' : 'Spare Parts Used'">Spare Parts Used</h3>
             @if($canEdit)
             <button type="button" @click="openScanner()"
                 class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-500 text-blue-700 rounded-lg text-xs font-semibold hover:bg-blue-100 transition shadow-sm no-print">
@@ -713,7 +773,7 @@
 
     {{-- Labour Charges --}}
     <div class="job-sheet-card bg-white rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold text-gray-700 mb-4">Labour Charges</h3>
+        <h3 class="text-lg font-semibold text-gray-700 mb-4" x-text="lang === 'ms' ? 'Caj Upah / Buruh' : 'Labour Charges'">Labour Charges</h3>
 
         @if($canEdit)
         <form method="POST"
@@ -897,6 +957,39 @@
 </div>
 
 <script>
+function jobCardLangToggle() {
+    let savedLang = 'en';
+    try {
+        savedLang = localStorage.getItem('workshop_jobcard_lang') || 'en';
+    } catch (e) {}
+
+    return {
+        lang: savedLang === 'ms' ? 'ms' : 'en',
+        stageMs: @json($stageTranslationsMs),
+        symptomMs: @json($symptomTranslations),
+        catMs: @json($categoryTranslationsMs),
+
+        setLang(code) {
+            this.lang = code === 'ms' ? 'ms' : 'en';
+            try {
+                localStorage.setItem('workshop_jobcard_lang', this.lang);
+            } catch (e) {}
+        },
+
+        tStage(key, fallback) {
+            return this.lang === 'ms' ? (this.stageMs[key] || fallback) : fallback;
+        },
+
+        tCat(key) {
+            return this.lang === 'ms' ? (this.catMs[key] || key) : key;
+        },
+
+        tSymptom(key) {
+            return this.lang === 'ms' ? (this.symptomMs[key] || key) : key;
+        },
+    };
+}
+
 function jobPartsScanner() {
     return {
         showScanner: false,
