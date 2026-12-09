@@ -60,7 +60,7 @@
             class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('stage') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             All <span class="ml-1 opacity-75 font-normal">({{ $stageCounts['all'] }})</span>
         </a>
-        @foreach(['received','diagnosing','waiting_parts','repairing','quality_check','completed'] as $stage)
+        @foreach(['received','diagnosing','awaiting_approval','waiting_parts','repairing','quality_check','completed'] as $stage)
         <a href="{{ $tabHref($stage) }}"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border capitalize {{ request('stage') === $stage ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             {{ ucfirst(str_replace('_',' ',$stage)) }} <span class="ml-1 opacity-75 font-normal">({{ $stageCounts[$stage] }})</span>
@@ -123,13 +123,15 @@
                         {{ $job->current_stage === 'completed'     ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                           ($job->current_stage === 'repairing'     ? 'bg-blue-50 text-blue-700 border-blue-200' :
                           ($job->current_stage === 'quality_check' ? 'bg-purple-50 text-purple-700 border-purple-200' :
+                          ($job->current_stage === 'awaiting_approval' ? 'bg-orange-50 text-orange-700 border-orange-200' :
                           ($job->current_stage === 'waiting_parts' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                          'bg-amber-50 text-amber-700 border-amber-200'))) }}">
+                          'bg-amber-50 text-amber-700 border-amber-200')))) }}">
                         <span class="w-1.5 h-1.5 rounded-full
                             {{ $job->current_stage === 'completed' ? 'bg-emerald-500' :
                               ($job->current_stage === 'repairing' ? 'bg-blue-500' :
                               ($job->current_stage === 'quality_check' ? 'bg-purple-500' :
-                              ($job->current_stage === 'waiting_parts' ? 'bg-rose-500' : 'bg-amber-500'))) }}"></span>
+                              ($job->current_stage === 'awaiting_approval' ? 'bg-orange-500' :
+                              ($job->current_stage === 'waiting_parts' ? 'bg-rose-500' : 'bg-amber-500')))) }}"></span>
                         {{ ucfirst(str_replace('_',' ',$job->current_stage)) }}
                     </span>
                 </td>

@@ -166,9 +166,10 @@
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border
                         {{ $job->current_stage === 'repairing' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                           ($job->current_stage === 'quality_check' ? 'bg-purple-50 text-purple-700 border-purple-200' :
+                          ($job->current_stage === 'awaiting_approval' ? 'bg-orange-50 text-orange-700 border-orange-200' :
                           ($job->current_stage === 'waiting_parts' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                          'bg-amber-50 text-amber-700 border-amber-200')) }}">
-                        <span class="w-1.5 h-1.5 rounded-full {{ $job->current_stage === 'repairing' ? 'bg-blue-500' : ($job->current_stage === 'quality_check' ? 'bg-purple-500' : ($job->current_stage === 'waiting_parts' ? 'bg-rose-500' : 'bg-amber-500')) }}"></span>
+                          'bg-amber-50 text-amber-700 border-amber-200'))) }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $job->current_stage === 'repairing' ? 'bg-blue-500' : ($job->current_stage === 'quality_check' ? 'bg-purple-500' : ($job->current_stage === 'awaiting_approval' ? 'bg-orange-500' : ($job->current_stage === 'waiting_parts' ? 'bg-rose-500' : 'bg-amber-500'))) }}"></span>
                         {{ ucfirst(str_replace('_',' ',$job->current_stage)) }}
                     </span>
                 </td>

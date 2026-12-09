@@ -117,7 +117,7 @@ class AppointmentController extends Controller
 
         $dailyCapacity = (int) Setting::get('daily_appointment_capacity', 25);
         $totalBooked = $appointments->count();
-        $activeInBay = JobCard::whereIn('current_stage', ['diagnosing', 'waiting_parts', 'repairing', 'quality_check'])->count();
+        $activeInBay = JobCard::whereIn('current_stage', ['diagnosing', 'awaiting_approval', 'waiting_parts', 'repairing', 'quality_check'])->count();
         $completedToday = JobCard::where('current_stage', 'completed')
             ->whereDate('completed_at', today())
             ->count();

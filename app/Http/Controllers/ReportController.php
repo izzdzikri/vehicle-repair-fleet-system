@@ -33,7 +33,7 @@ class ReportController extends Controller
         };
 
         // 1. Job cards by stage (Live workshop workload) - single aggregated query
-        $stages = ['received', 'diagnosing', 'waiting_parts', 'repairing', 'quality_check', 'completed'];
+        $stages = ['received', 'diagnosing', 'awaiting_approval', 'waiting_parts', 'repairing', 'quality_check', 'completed'];
         $rawStageCounts = JobCard::query()
             ->selectRaw('current_stage, count(*) as count')
             ->groupBy('current_stage')
@@ -340,7 +340,7 @@ class ReportController extends Controller
             // Current Workshop Pipeline
             $this->putCsvRow($out, ['--- CURRENT WORKSHOP BAY WORKLOAD ---']);
             $this->putCsvRow($out, ['Workflow Stage', 'Active Job Cards']);
-            $stages = ['received' => 'Received / Pending Inspection', 'diagnosing' => 'Diagnostic Assessment', 'waiting_parts' => 'Waiting for Spare Parts', 'repairing' => 'Under Active Repair', 'quality_check' => 'Final Quality Check (QC)', 'completed' => 'Completed / Delivered'];
+            $stages = ['received' => 'Received / Pending Inspection', 'diagnosing' => 'Diagnostic Assessment', 'awaiting_approval' => 'Awaiting Customer Approval', 'waiting_parts' => 'Waiting for Spare Parts', 'repairing' => 'Under Active Repair', 'quality_check' => 'Final Quality Check (QC)', 'completed' => 'Completed / Delivered'];
             foreach ($stages as $key => $label) {
                 $this->putCsvRow($out, [$label, JobCard::where('current_stage', $key)->count()]);
             }

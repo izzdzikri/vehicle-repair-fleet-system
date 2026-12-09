@@ -50,7 +50,7 @@ class WorkshopJobCardFloorFlowTest extends TestCase
             ->get('/staff/job-cards/'.$jobCard->id)
             ->assertStatus(200)
             ->assertSee('Worn front brake pads and glazed rotors')
-            ->assertSee('Advance to Waiting parts');
+            ->assertSee('Advance to Awaiting approval');
     }
 
     public function test_completed_job_card_shows_generate_invoice_cta_and_switches_to_view_invoice(): void

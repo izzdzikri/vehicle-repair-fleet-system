@@ -655,18 +655,19 @@ document.addEventListener('DOMContentLoaded', function () {
         new Chart(stageCtx, {
             type: 'bar',
             data: {
-                labels: ['Received', 'Diagnosing', 'Waiting Parts', 'Repairing', 'QC', 'Completed'],
+                labels: ['Received', 'Diagnosing', 'Awaiting Approval', 'Waiting Parts', 'Repairing', 'QC', 'Completed'],
                 datasets: [{
                     label: 'Job Cards',
                     data: [
                         {{ $stageCounts['received'] ?? 0 }},
                         {{ $stageCounts['diagnosing'] ?? 0 }},
+                        {{ $stageCounts['awaiting_approval'] ?? 0 }},
                         {{ $stageCounts['waiting_parts'] ?? 0 }},
                         {{ $stageCounts['repairing'] ?? 0 }},
                         {{ $stageCounts['quality_check'] ?? 0 }},
                         {{ $stageCounts['completed'] ?? 0 }}
                     ],
-                    backgroundColor: ['#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4', '#10B981'],
+                    backgroundColor: ['#3B82F6', '#F59E0B', '#F97316', '#EF4444', '#8B5CF6', '#06B6D4', '#10B981'],
                     borderRadius: 6,
                 }]
             },

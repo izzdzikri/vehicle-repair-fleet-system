@@ -9,15 +9,29 @@ class JobCard extends Model
 {
     use HasFactory;
 
+    public const STAGES = [
+        'received',
+        'diagnosing',
+        'awaiting_approval',
+        'waiting_parts',
+        'repairing',
+        'quality_check',
+        'completed',
+    ];
+
     protected $fillable = [
         'appointment_id', 'vehicle_id', 'staff_id', 'job_type_id',
         'current_stage', 'diagnosis', 'symptoms', 'technician_notes',
         'inspection_photos', 'total_cost', 'estimated_completion', 'completed_at',
+        'quote_status', 'quote_sent_at', 'quote_responded_at',
+        'quote_approved_by', 'quote_customer_note',
     ];
 
     protected $casts = [
         'estimated_completion' => 'datetime',
         'completed_at' => 'datetime',
+        'quote_sent_at' => 'datetime',
+        'quote_responded_at' => 'datetime',
         'symptoms' => 'array',
         'inspection_photos' => 'array',
     ];

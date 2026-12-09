@@ -247,25 +247,47 @@
 
         {{-- Linked Job Card (if any) --}}
         @if($appointment->jobCard)
-        <div class="mb-6 p-4 bg-purple-50/60 border border-purple-200/80 rounded-xl">
+        @php
+            $estRolePrefix = match(auth()->user()->role) {
+                'admin'       => 'admin',
+                'coordinator' => 'coordinator',
+                'staff'       => 'staff',
+                'corporate'   => 'client',
+                default       => 'customer',
+            };
+            $needsApproval = $appointment->jobCard->current_stage === 'awaiting_approval' || $appointment->jobCard->quote_status === 'sent';
+        @endphp
+        <div class="mb-6 p-4 {{ $needsApproval ? 'bg-orange-50/70 border-orange-300' : 'bg-purple-50/60 border-purple-200/80' }} border rounded-xl">
             <div class="flex justify-between items-center flex-wrap gap-3">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-bold text-purple-900">Job Card #{{ $appointment->jobCard->id }}</span>
-                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm font-bold {{ $needsApproval ? 'text-orange-950' : 'text-purple-900' }}">Job Card #{{ $appointment->jobCard->id }}</span>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full {{ $needsApproval ? 'bg-orange-100 text-orange-800 border-orange-200' : 'bg-purple-100 text-purple-800 border-purple-200' }} border">
                             {{ ucfirst(str_replace('_', ' ', $appointment->jobCard->current_stage)) }}
                         </span>
+                        @if($needsApproval)
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-600 text-white">
+                            Approval Needed
+                        </span>
+                        @endif
                     </div>
-                    <p class="text-xs font-medium text-purple-700 mt-1">
+                    <p class="text-xs font-medium {{ $needsApproval ? 'text-orange-800' : 'text-purple-700' }} mt-1">
                         Total Order: RM {{ number_format($appointment->jobCard->total_cost, 2) }} &bull; Assigned to {{ $appointment->jobCard->staff->name ?? 'Unassigned' }}
                     </p>
                 </div>
-                @if(auth()->user()->role === 'admin')
-                <a href="/admin/job-cards/{{ $appointment->jobCard->id }}"
-                    class="text-xs font-bold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 transition shadow-sm flex items-center gap-1.5">
-                    <i data-lucide="clipboard-list" class="w-3.5 h-3.5" aria-hidden="true"></i> Open Job Card
-                </a>
-                @endif
+                <div class="flex items-center gap-2 flex-wrap">
+                    <a href="/{{ $estRolePrefix }}/job-cards/{{ $appointment->jobCard->id }}/estimate"
+                        class="text-xs font-bold {{ $needsApproval ? 'bg-orange-600 text-white hover:bg-orange-700' : 'bg-white border border-gray-200 text-gray-800 hover:bg-gray-50' }} px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                        {{ $needsApproval ? 'Review & Approve Estimate' : 'View Estimate / Sebut Harga' }}
+                    </a>
+                    @if(in_array(auth()->user()->role, ['admin', 'coordinator'], true))
+                    <a href="/{{ $estRolePrefix }}/job-cards/{{ $appointment->jobCard->id }}"
+                        class="text-xs font-bold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 transition shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="clipboard-list" class="w-3.5 h-3.5" aria-hidden="true"></i> Open Job Card
+                    </a>
+                    @endif
+                </div>
             </div>
         </div>
         @endif

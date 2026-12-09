@@ -2223,7 +2223,7 @@ class ChatbotController extends Controller
             $activeJobs = JobCard::where('staff_id', $user->id)
                 ->where('current_stage', '!=', 'completed')
                 ->with(['vehicle', 'jobType', 'appointment'])
-                ->orderByRaw("CASE current_stage WHEN 'repairing' THEN 1 WHEN 'waiting_parts' THEN 2 WHEN 'diagnosing' THEN 3 WHEN 'received' THEN 4 WHEN 'quality_check' THEN 5 ELSE 6 END")
+                ->orderByRaw("CASE current_stage WHEN 'repairing' THEN 1 WHEN 'waiting_parts' THEN 2 WHEN 'awaiting_approval' THEN 3 WHEN 'diagnosing' THEN 4 WHEN 'received' THEN 5 WHEN 'quality_check' THEN 6 ELSE 7 END")
                 ->get();
 
             if ($activeJobs->isEmpty()) {
@@ -2244,6 +2244,7 @@ class ChatbotController extends Controller
             $stageLabelsMs = [
                 'received' => '📥 Baru Diterima',
                 'diagnosing' => '🔍 Sedang Didiagnosis',
+                'awaiting_approval' => '📝 Menunggu Kelulusan Pelanggan',
                 'waiting_parts' => '⏳ Menunggu Alat Ganti',
                 'repairing' => '🔧 Sedang Dibaiki',
                 'quality_check' => '✅ Ujian Kualiti (QC)',
@@ -3174,7 +3175,9 @@ class ChatbotController extends Controller
                 $stageBadge = match ($jobCard->current_stage) {
                     'received' => '🟡 Kenderaan Diterima (Received)',
                     'inspection' => '🔍 Sedang Diperiksa (Inspection)',
+                    'diagnosing' => '🔍 Sedang Didiagnosis (Diagnosing)',
                     'diagnosis' => '🧪 Diagnosis & Sebut Harga (Diagnosis)',
+                    'awaiting_approval' => '📝 Menunggu Kelulusan Sebut Harga (Awaiting Approval)',
                     'waiting_parts' => '⏳ Menunggu Alat Ganti (Waiting Parts)',
                     'repairing' => '⚙️ Sedang Dibaiki (Repairing)',
                     'completed' => '✅ Siap Dibaiki (Completed)',
@@ -3259,7 +3262,9 @@ class ChatbotController extends Controller
                 $stageBadge = match ($jobCard->current_stage) {
                     'received' => '🟡 Vehicle Received',
                     'inspection' => '🔍 Inspection in Progress',
+                    'diagnosing' => '🔍 Diagnosing',
                     'diagnosis' => '🧪 Diagnosis & Quote',
+                    'awaiting_approval' => '📝 Awaiting Customer Approval',
                     'waiting_parts' => '⏳ Waiting Parts',
                     'repairing' => '⚙️ Repairing in Bay',
                     'completed' => '✅ Completed',

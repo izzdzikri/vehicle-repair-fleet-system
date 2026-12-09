@@ -114,7 +114,7 @@ class QuickSearchController extends Controller
                         'title' => "Job #{$jc->id} • {$plate}",
                         'subtitle' => trim(($jc->vehicle?->brand ?? '').' '.($jc->vehicle?->model ?? '')." • Tech: {$tech}"),
                         'badge' => $stageLabel,
-                        'badge_tone' => $jc->current_stage === 'completed' ? 'emerald' : ($jc->current_stage === 'waiting_parts' ? 'rose' : 'blue'),
+                        'badge_tone' => $jc->current_stage === 'completed' ? 'emerald' : ($jc->current_stage === 'waiting_parts' ? 'rose' : ($jc->current_stage === 'awaiting_approval' ? 'amber' : 'blue')),
                         'url' => "{$jobPrefix}/job-cards/{$jc->id}",
                     ];
                 })

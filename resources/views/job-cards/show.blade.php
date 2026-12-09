@@ -59,6 +59,11 @@
         </a>
 
         <div class="flex items-center gap-2 flex-wrap">
+            <a href="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/estimate"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800 px-3.5 py-2 rounded-xl hover:bg-amber-100 transition shadow-sm">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-600" aria-hidden="true"></i> Estimate / Sebut Harga
+            </a>
+
             @if($waUrl && in_array(auth()->user()->role, ['admin', 'staff', 'coordinator']))
             <a href="{{ $waUrl }}" target="_blank" rel="noopener"
                 class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition shadow-sm">
@@ -169,7 +174,7 @@
             <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Lifecycle Progress</h3>
             <div class="flex items-center gap-1.5 flex-wrap">
                 @php
-                    $stages  = ['received','diagnosing','waiting_parts','repairing','quality_check','completed'];
+                    $stages  = ['received','diagnosing','awaiting_approval','waiting_parts','repairing','quality_check','completed'];
                     $current = array_search($jobCard->current_stage, $stages);
                 @endphp
                 @foreach($stages as $i => $stage)
@@ -187,6 +192,59 @@
                 </div>
                 @endforeach
             </div>
+        </div>
+
+        {{-- Quotation Approval Bar --}}
+        @php
+            $qStatus = $jobCard->quote_status ?? 'draft';
+            $qBadge = match($qStatus) {
+                'approved' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
+                'sent'     => 'bg-orange-50 text-orange-700 border-orange-200',
+                default    => 'bg-gray-100 text-gray-600 border-gray-200',
+            };
+            $qLabel = match($qStatus) {
+                'approved' => 'Approved',
+                'rejected' => 'Revision Requested',
+                'sent'     => 'Awaiting Customer Approval',
+                default    => 'Draft Estimate',
+            };
+        @endphp
+        <div class="mb-4 p-3.5 bg-gray-50/80 border border-gray-200 rounded-xl flex items-center justify-between flex-wrap gap-3 no-print">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Quotation Status:</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border {{ $qBadge }}">
+                    {{ $qLabel }}
+                </span>
+                @if($jobCard->quote_approved_by)
+                <span class="text-xs text-gray-600">
+                    ({{ $jobCard->quote_approved_by }}@if($jobCard->quote_customer_note) — "{{ $jobCard->quote_customer_note }}"@endif)
+                </span>
+                @endif
+            </div>
+            @if($canEdit && $jobCard->current_stage !== 'completed')
+            <div class="flex items-center gap-2 flex-wrap">
+                @if($jobCard->quote_status !== 'approved' && $jobCard->quote_status !== 'sent' && $jobCard->current_stage !== 'awaiting_approval')
+                <form method="POST" action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/estimate/send">
+                    @csrf
+                    <button type="submit"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white px-3 py-1.5 rounded-lg hover:bg-slate-800 transition shadow-sm">
+                        <i data-lucide="send" class="w-3.5 h-3.5" aria-hidden="true"></i> Send Estimate for Approval
+                    </button>
+                </form>
+                @endif
+                @if($jobCard->current_stage === 'awaiting_approval' || $jobCard->quote_status === 'sent')
+                <form method="POST" action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/estimate/respond">
+                    @csrf
+                    <input type="hidden" name="decision" value="approved">
+                    <button type="submit"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-700 transition shadow-sm">
+                        <i data-lucide="phone-call" class="w-3.5 h-3.5" aria-hidden="true"></i> Record Approval (Phone / WA)
+                    </button>
+                </form>
+                @endif
+            </div>
+            @endif
         </div>
 
         {{-- Update Stage --}}

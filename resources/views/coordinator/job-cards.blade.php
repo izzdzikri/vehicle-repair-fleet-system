@@ -67,8 +67,9 @@
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold inline-block
                             {{ $job->current_stage === 'repairing' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
                               ($job->current_stage === 'quality_check' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
+                              ($job->current_stage === 'awaiting_approval' ? 'bg-orange-50 text-orange-700 border border-orange-200' :
                               ($job->current_stage === 'waiting_parts' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
-                              'bg-amber-50 text-amber-700 border border-amber-200')) }}">
+                              'bg-amber-50 text-amber-700 border border-amber-200'))) }}">
                             {{ ucfirst(str_replace('_',' ',$job->current_stage)) }}
                         </span>
                     </td>

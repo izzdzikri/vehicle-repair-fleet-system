@@ -59,6 +59,7 @@ class JobCardController extends Controller
                 count(*) as all_count,
                 sum(case when current_stage = 'received' then 1 else 0 end) as received,
                 sum(case when current_stage = 'diagnosing' then 1 else 0 end) as diagnosing,
+                sum(case when current_stage = 'awaiting_approval' then 1 else 0 end) as awaiting_approval,
                 sum(case when current_stage = 'waiting_parts' then 1 else 0 end) as waiting_parts,
                 sum(case when current_stage = 'repairing' then 1 else 0 end) as repairing,
                 sum(case when current_stage = 'quality_check' then 1 else 0 end) as quality_check,
@@ -69,6 +70,7 @@ class JobCardController extends Controller
             'all' => (int) ($rawCounts->all_count ?? 0),
             'received' => (int) ($rawCounts->received ?? 0),
             'diagnosing' => (int) ($rawCounts->diagnosing ?? 0),
+            'awaiting_approval' => (int) ($rawCounts->awaiting_approval ?? 0),
             'waiting_parts' => (int) ($rawCounts->waiting_parts ?? 0),
             'repairing' => (int) ($rawCounts->repairing ?? 0),
             'quality_check' => (int) ($rawCounts->quality_check ?? 0),
@@ -194,7 +196,7 @@ class JobCardController extends Controller
             ->orderByRaw('estimated_completion IS NULL, estimated_completion ASC')
             ->get();
 
-        $stages = ['received', 'diagnosing', 'waiting_parts', 'repairing', 'quality_check', 'completed'];
+        $stages = JobCard::STAGES;
         $grouped = collect($stages)->mapWithKeys(fn ($s) => [$s => $jobs->where('current_stage', $s)->values()]);
 
         return view('job-cards.board', compact('grouped', 'stages'));
@@ -227,7 +229,7 @@ class JobCardController extends Controller
         $this->assertCanEdit($request, $jobCard);
 
         $request->validate([
-            'current_stage' => 'required|in:received,diagnosing,waiting_parts,repairing,quality_check,completed',
+            'current_stage' => 'required|in:received,diagnosing,awaiting_approval,waiting_parts,repairing,quality_check,completed',
         ]);
 
         $currentStage = $jobCard->current_stage;
@@ -237,9 +239,10 @@ class JobCardController extends Controller
         if ($currentStage !== $targetStage) {
             $allowedTransitions = [
                 'received' => ['diagnosing'],
-                'diagnosing' => ['waiting_parts', 'repairing'],
-                'waiting_parts' => ['repairing', 'diagnosing'],
-                'repairing' => ['waiting_parts', 'quality_check'],
+                'diagnosing' => ['awaiting_approval', 'waiting_parts', 'repairing'],
+                'awaiting_approval' => ['diagnosing', 'waiting_parts', 'repairing'],
+                'waiting_parts' => ['repairing', 'diagnosing', 'awaiting_approval'],
+                'repairing' => ['waiting_parts', 'quality_check', 'awaiting_approval'],
                 'quality_check' => ['completed', 'repairing'],
                 'completed' => auth()->user()->role === 'admin' ? ['repairing', 'quality_check'] : [],
             ];
@@ -504,5 +507,162 @@ class JobCardController extends Controller
         $jobCard->update(['inspection_photos' => $photos]);
 
         return back()->with('success', 'Inspection photo removed.');
+    }
+
+    /**
+     * Render printable / WhatsApp-shareable Estimate (Sebut Harga) for workshop or customer.
+     */
+    public function estimate(JobCard $jobCard)
+    {
+        abort_unless(auth()->user()->can('view', $jobCard), 403);
+
+        $jobCard->load([
+            'vehicle.owner.company',
+            'staff',
+            'parts.sparePart',
+            'appointment.user',
+            'jobType',
+            'labourCharges',
+        ]);
+
+        return view('job-cards.estimate', compact('jobCard'));
+    }
+
+    /**
+     * Mark quotation sent and transition job card to Awaiting Customer Approval.
+     */
+    public function sendEstimate(Request $request, JobCard $jobCard)
+    {
+        $this->assertCanEdit($request, $jobCard);
+
+        if ($jobCard->current_stage === 'completed') {
+            return back()->with('error', 'Cannot send an estimate for a completed job card.');
+        }
+
+        $jobCard->loadMissing(['vehicle', 'appointment.user', 'parts', 'labourCharges']);
+
+        $jobCard->update([
+            'current_stage' => 'awaiting_approval',
+            'quote_status' => 'sent',
+            'quote_sent_at' => now(),
+            'quote_responded_at' => null,
+            'quote_approved_by' => null,
+            'quote_customer_note' => null,
+        ]);
+
+        $estTotal = number_format($jobCard->parts_cost + $jobCard->labour_cost, 2);
+        $plate = $jobCard->vehicle?->plate_number ?? '—';
+
+        ActivityLog::record(
+            'job_card.quote_sent',
+            "Sent estimate (RM {$estTotal}) for Job Card #{$jobCard->id} ({$plate}).",
+            $jobCard
+        );
+
+        if ($jobCard->appointment && ! $jobCard->appointment->is_walkin && $jobCard->appointment->user) {
+            $cust = $jobCard->appointment->user;
+            $estPrefix = $cust->role === 'corporate' ? '/client' : '/customer';
+            Notification::send(
+                $cust->id,
+                "Estimate Ready — Job Card #{$jobCard->id}",
+                "Please review and approve the repair estimate (RM {$estTotal}) for ".($jobCard->vehicle?->plate_number ?? 'your vehicle').'.',
+                "{$estPrefix}/job-cards/{$jobCard->id}/estimate"
+            );
+        }
+
+        return back()->with('success', 'Estimate (Sebut Harga) sent and job card moved to Awaiting Approval.');
+    }
+
+    /**
+     * Record customer or Primary PIC estimate decision (approved or revision requested).
+     */
+    public function respondEstimate(Request $request, JobCard $jobCard)
+    {
+        $user = auth()->user();
+
+        if (in_array($user->role, ['admin', 'staff', 'coordinator'], true)) {
+            $this->assertCanEdit($request, $jobCard);
+            $isWorkshopRecorder = true;
+        } else {
+            abort_unless($user->can('view', $jobCard), 403);
+            if ($user->role === 'corporate' && $user->isSecondaryPic()) {
+                return back()->with('error', 'Only the Primary PIC can approve or request revisions on repair estimates.');
+            }
+            $isWorkshopRecorder = false;
+        }
+
+        if ($jobCard->current_stage === 'completed') {
+            return back()->with('error', 'This job card is already completed.');
+        }
+
+        $request->validate([
+            'decision' => 'required|in:approved,rejected',
+            'customer_note' => 'nullable|string|max:500',
+        ]);
+
+        $jobCard->loadMissing('vehicle');
+
+        $actorLabel = $isWorkshopRecorder
+            ? "Phone/WhatsApp — recorded by {$user->name}"
+            : ($user->role === 'corporate' ? "{$user->name} (Corporate PIC)" : "{$user->name} (Customer Portal)");
+
+        if ($request->decision === 'approved') {
+            $update = [
+                'quote_status' => 'approved',
+                'quote_responded_at' => now(),
+                'quote_approved_by' => $actorLabel,
+                'quote_customer_note' => $request->input('customer_note'),
+            ];
+            if ($jobCard->current_stage === 'awaiting_approval') {
+                $update['current_stage'] = 'repairing';
+            }
+            $jobCard->update($update);
+
+            ActivityLog::record(
+                'job_card.quote_approved',
+                "Estimate approved for Job Card #{$jobCard->id} by {$actorLabel}.",
+                $jobCard
+            );
+
+            if (! $isWorkshopRecorder && $jobCard->staff_id) {
+                Notification::send(
+                    $jobCard->staff_id,
+                    "Estimate Approved — Job Card #{$jobCard->id}",
+                    ($jobCard->vehicle?->plate_number ?? 'Vehicle')." estimate was approved by {$user->name}. Ready to proceed with repair.",
+                    "/staff/job-cards/{$jobCard->id}"
+                );
+            }
+
+            return back()->with('success', 'Estimate approved. Job card is ready to proceed with repair.');
+        }
+
+        $update = [
+            'quote_status' => 'rejected',
+            'quote_responded_at' => now(),
+            'quote_approved_by' => $actorLabel,
+            'quote_customer_note' => $request->input('customer_note'),
+        ];
+        if ($jobCard->current_stage === 'awaiting_approval') {
+            $update['current_stage'] = 'diagnosing';
+        }
+        $jobCard->update($update);
+
+        ActivityLog::record(
+            'job_card.quote_rejected',
+            "Revision requested for Job Card #{$jobCard->id} by {$actorLabel}.",
+            $jobCard
+        );
+
+        if (! $isWorkshopRecorder && $jobCard->staff_id) {
+            Notification::send(
+                $jobCard->staff_id,
+                "Estimate Revision Requested — Job Card #{$jobCard->id}",
+                ($jobCard->vehicle?->plate_number ?? 'Vehicle').' customer requested estimate changes.'
+                    .($request->input('customer_note') ? " Note: {$request->input('customer_note')}" : ''),
+                "/staff/job-cards/{$jobCard->id}"
+            );
+        }
+
+        return back()->with('success', 'Revision requested. Job card returned to Diagnosing for quote adjustment.');
     }
 }

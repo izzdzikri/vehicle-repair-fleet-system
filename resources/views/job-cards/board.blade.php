@@ -7,12 +7,13 @@
     $prefix = auth()->user()->role === 'admin' ? '/admin' : '/staff';
     $user   = auth()->user();
     $stageLabels = [
-        'received' => 'Received', 'diagnosing' => 'Diagnosing', 'waiting_parts' => 'Waiting Parts',
+        'received' => 'Received', 'diagnosing' => 'Diagnosing', 'awaiting_approval' => 'Awaiting Approval', 'waiting_parts' => 'Waiting Parts',
         'repairing' => 'Repairing', 'quality_check' => 'Quality Check', 'completed' => 'Completed',
     ];
     $stageAccents = [
         'received' => 'border-t-4 border-amber-400',
         'diagnosing' => 'border-t-4 border-blue-400',
+        'awaiting_approval' => 'border-t-4 border-orange-400',
         'waiting_parts' => 'border-t-4 border-rose-400',
         'repairing' => 'border-t-4 border-indigo-500',
         'quality_check' => 'border-t-4 border-cyan-400',
