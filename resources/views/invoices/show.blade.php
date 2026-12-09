@@ -9,12 +9,35 @@
             'admin' => '/admin', 'staff' => '/staff', 'coordinator' => '/coordinator',
             'corporate' => '/client', default => '/customer',
         };
+        $jc = $invoice->jobCard;
+        $rawInvPhone = ($jc?->appointment?->is_walkin)
+            ? ($jc?->appointment?->walkin_contact ?? null)
+            : ($jc?->appointment?->user?->contact_no ?? $jc?->vehicle?->owner?->contact_no);
+        $invDigits = $rawInvPhone ? preg_replace('/\D+/', '', $rawInvPhone) : '';
+        if ($invDigits !== '') {
+            if (str_starts_with($invDigits, '0')) {
+                $invDigits = '60' . substr($invDigits, 1);
+            } elseif (!str_starts_with($invDigits, '60')) {
+                $invDigits = '60' . $invDigits;
+            }
+        }
+        $invWaPhone = strlen($invDigits) >= 10 ? $invDigits : null;
+        $invPlate = $jc?->vehicle?->plate_number ?? 'your vehicle';
+        $invAmount = number_format((float) $invoice->total, 2);
+        $invWaText = "Hi, Invoice {$invoice->invoice_number} for {$invPlate} is ready. Total: RM {$invAmount} (Status: " . strtoupper($invoice->status) . ").";
+        $invWaUrl = $invWaPhone ? "https://wa.me/{$invWaPhone}?text=" . rawurlencode($invWaText) : null;
     @endphp
     <div class="flex justify-between items-center no-print flex-wrap gap-3">
         <a href="{{ $backPrefix }}/invoices" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Invoices
         </a>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+            @if($invWaUrl && in_array(auth()->user()->role, ['admin','staff','coordinator']))
+            <a href="{{ $invWaUrl }}" target="_blank" rel="noopener"
+                class="flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition shadow-sm">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5" aria-hidden="true"></i> WhatsApp Customer
+            </a>
+            @endif
             @if(in_array(auth()->user()->role, ['admin','staff']))
             <form method="POST" action="{{ $backPrefix }}/invoices/{{ $invoice->id }}/resend">
                 @csrf

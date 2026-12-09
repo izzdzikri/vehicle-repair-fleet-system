@@ -2,6 +2,23 @@
 @section('page-title', 'Job Card #' . $jobCard->id)
 @section('hide-global-errors', '1')
 
+@push('head')
+<style>
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+    }
+    .job-sheet-card {
+        border: 1px solid #e5e7eb !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+</style>
+@endpush
+
 @section('content')
 @php
     $prefix = match(auth()->user()->role) {
@@ -14,25 +31,77 @@
         'coordinator' => '/coordinator/job-cards',
         default       => '/staff/job-cards/board',
     };
+
+    $rawPhone = ($jobCard->appointment && $jobCard->appointment->is_walkin)
+        ? ($jobCard->appointment->walkin_contact ?? null)
+        : ($jobCard->appointment?->user?->contact_no ?? $jobCard->vehicle?->owner?->contact_no);
+    $digits = $rawPhone ? preg_replace('/\D+/', '', $rawPhone) : '';
+    if ($digits !== '') {
+        if (str_starts_with($digits, '0')) {
+            $digits = '60' . substr($digits, 1);
+        } elseif (!str_starts_with($digits, '60')) {
+            $digits = '60' . $digits;
+        }
+    }
+    $waPhone = strlen($digits) >= 10 ? $digits : null;
+    $plate = $jobCard->vehicle?->plate_number ?? 'your vehicle';
+    $stageLabel = ucfirst(str_replace('_', ' ', $jobCard->current_stage));
+    $totalRm = number_format($jobCard->parts_cost + $jobCard->labour_cost, 2);
+    $waText = "Hi, update for Job Card #{$jobCard->id} ({$plate}): Stage is {$stageLabel}. Current total: RM {$totalRm}.";
+    $waUrl = $waPhone ? "https://wa.me/{$waPhone}?text=" . rawurlencode($waText) : null;
 @endphp
 <div class="max-w-4xl mx-auto space-y-6">
 
-    <div>
+    <div class="flex justify-between items-center flex-wrap gap-3 no-print">
         <a href="{{ $backHref }}"
             class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Job Cards
         </a>
+
+        <div class="flex items-center gap-2 flex-wrap">
+            @if($waUrl && in_array(auth()->user()->role, ['admin', 'staff', 'coordinator']))
+            <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-600 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition shadow-sm">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5" aria-hidden="true"></i> WhatsApp Customer
+            </a>
+            @endif
+
+            <button type="button" onclick="window.print()"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl hover:bg-gray-50 transition shadow-sm">
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-500" aria-hidden="true"></i> Print Job Sheet
+            </button>
+
+            @if($jobCard->current_stage === 'completed')
+                @if($jobCard->invoice)
+                <a href="/{{ $prefix }}/invoices/{{ $jobCard->invoice->id }}"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold bg-blue-600 text-white px-3.5 py-2 rounded-xl hover:bg-blue-700 transition shadow-sm">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5" aria-hidden="true"></i> View Invoice #{{ $jobCard->invoice->invoice_number }}
+                </a>
+                @elseif(in_array(auth()->user()->role, ['admin', 'staff']) && auth()->user()->hasPermission('invoice.manage'))
+                <form method="POST" action="/{{ $prefix }}/invoices/generate" class="inline-flex">
+                    @csrf
+                    <input type="hidden" name="job_card_id" value="{{ $jobCard->id }}">
+                    <input type="hidden" name="tax_rate" value="0">
+                    <input type="hidden" name="due_date" value="{{ now()->addDays(14)->toDateString() }}">
+                    <button type="submit"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-900 text-white px-3.5 py-2 rounded-xl hover:bg-slate-800 transition shadow-sm">
+                        <i data-lucide="receipt" class="w-3.5 h-3.5" aria-hidden="true"></i> Generate Invoice
+                    </button>
+                </form>
+                @endif
+            @endif
+        </div>
     </div>
 
     @if(!$canEdit)
-    <div class="p-4 bg-gray-100 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 flex items-center gap-2.5">
+    <div class="p-4 bg-gray-100 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 flex items-center gap-2.5 no-print">
         <i data-lucide="lock" class="w-4 h-4 shrink-0 text-gray-500" aria-hidden="true"></i>
         <span>This job card is assigned to <strong>{{ $jobCard->staff->name ?? 'another staff member' }}</strong>. You are in read-only mode.</span>
     </div>
     @endif
 
     {{-- Job Info --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
+    <div class="job-sheet-card bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <div class="flex justify-between items-start mb-6 pb-5 border-b border-gray-100 flex-wrap gap-4">
             <div>
                 <div class="flex items-center gap-3">
@@ -122,31 +191,47 @@
 
         {{-- Update Stage --}}
         @if($canEdit)
-        <form method="POST"
-            action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/stage"
-            class="flex gap-2 items-center pt-4 border-t border-gray-100 flex-wrap">
-            @csrf @method('PATCH')
-            <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Update Stage:</label>
-            <select name="current_stage"
-                class="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
-                @foreach($stages as $stage)
-                <option value="{{ $stage }}" {{ $jobCard->current_stage === $stage ? 'selected' : '' }}>
-                    {{ ucfirst(str_replace('_', ' ', $stage)) }}
-                </option>
-                @endforeach
-            </select>
-            <button type="submit"
-                class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
-                Update Stage
-            </button>
-        </form>
+        @php
+            $nextStage = ($current !== false && isset($stages[$current + 1])) ? $stages[$current + 1] : null;
+        @endphp
+        <div class="pt-4 border-t border-gray-100 flex items-center justify-between flex-wrap gap-3 no-print">
+            @if($nextStage)
+            <form method="POST" action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/stage">
+                @csrf @method('PATCH')
+                <input type="hidden" name="current_stage" value="{{ $nextStage }}">
+                <button type="submit"
+                    class="inline-flex items-center gap-2 min-h-[44px] bg-blue-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-blue-700 transition shadow-sm">
+                    <i data-lucide="arrow-right-circle" class="w-4 h-4" aria-hidden="true"></i>
+                    Advance to {{ ucfirst(str_replace('_', ' ', $nextStage)) }}
+                </button>
+            </form>
+            @endif
+            <form method="POST"
+                action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/stage"
+                class="flex gap-2 items-center flex-wrap">
+                @csrf @method('PATCH')
+                <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Update Stage:</label>
+                <select name="current_stage"
+                    class="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
+                    @foreach($stages as $stage)
+                    <option value="{{ $stage }}" {{ $jobCard->current_stage === $stage ? 'selected' : '' }}>
+                        {{ ucfirst(str_replace('_', ' ', $stage)) }}
+                    </option>
+                    @endforeach
+                </select>
+                <button type="submit"
+                    class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
+                    Update Stage
+                </button>
+            </form>
+        </div>
         @endif
     </div>
 
     {{-- --------------------------------------------------------- --}}
     {{-- Diagnosis & Symptom Checklist                             --}}
     {{-- --------------------------------------------------------- --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
+    <div class="job-sheet-card bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 md:p-8">
         <h3 class="text-base font-bold text-gray-900 tracking-tight mb-1">Diagnosis & Observed Symptoms</h3>
         <p class="text-xs text-gray-500 mb-5">
             Technician inspection findings mapped against original driver complaints.
@@ -262,7 +347,7 @@
             @endif
 
             <button type="submit"
-                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition">
+                class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition no-print">
                 Save Diagnosis & Symptoms
             </button>
         </form>
@@ -294,9 +379,9 @@
     {{-- --------------------------------------------------------- --}}
     {{-- Inspection Photos                                         --}}
     {{-- --------------------------------------------------------- --}}
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="job-sheet-card bg-white rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-gray-700 mb-1">Inspection Photos</h3>
-        <p class="text-xs text-gray-400 mb-4">
+        <p class="text-xs text-gray-400 mb-4 no-print">
             Photo documentation of the vehicle's condition — captured at whichever stage the job was in at upload time.
         </p>
 
@@ -304,14 +389,14 @@
         <form method="POST"
             action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/photos"
             enctype="multipart/form-data"
-            class="flex gap-3 items-end flex-wrap mb-5">
+            class="flex gap-3 items-end flex-wrap mb-5 no-print">
             @csrf
             <div class="flex-1 min-w-48">
                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Photo</label>
-                <input type="file" name="photo" accept="image/jpeg,image/png"
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment"
                     class="w-full text-sm text-gray-500 border border-gray-300 rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                     required>
-                <p class="text-xs text-gray-400 mt-1">JPG or PNG, max 5MB</p>
+                <p class="text-xs text-gray-400 mt-1">JPG, PNG, or WebP, max 10MB</p>
             </div>
             <div class="flex-1 min-w-48">
                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
@@ -358,7 +443,7 @@
                 @if($canEdit)
                 <form method="POST"
                     action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/photos/{{ $photo['id'] }}"
-                    class="absolute top-1.5 right-1.5"
+                    class="absolute top-1.5 right-1.5 no-print"
                     onsubmit="return confirmSubmit(event, {title:'Delete photo?', message:'This will permanently remove this inspection photo. This cannot be undone.', confirmLabel:'Delete'})">
                     @csrf @method('DELETE')
                     <button type="submit"
@@ -379,12 +464,12 @@
     {{-- --------------------------------------------------------- --}}
     {{-- Add Parts                                                 --}}
     {{-- --------------------------------------------------------- --}}
-    <div class="bg-white rounded-lg shadow p-6" x-data="jobPartsScanner()">
+    <div class="job-sheet-card bg-white rounded-lg shadow p-6" x-data="jobPartsScanner()">
         <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
             <h3 class="text-lg font-semibold text-gray-700">Spare Parts Used</h3>
             @if($canEdit)
             <button type="button" @click="openScanner()"
-                class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-500 text-blue-700 rounded-lg text-xs font-semibold hover:bg-blue-100 transition shadow-sm">
+                class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-500 text-blue-700 rounded-lg text-xs font-semibold hover:bg-blue-100 transition shadow-sm no-print">
                 <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
                 <span>Scan Part Barcode / QR</span>
             </button>
@@ -394,7 +479,7 @@
         @if($canEdit)
         {{-- Scanned success feedback --}}
         <div x-show="scannedPart" x-transition
-            class="mb-3 p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-xs text-emerald-800 flex items-center justify-between"
+            class="mb-3 p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-xs text-emerald-800 flex items-center justify-between no-print"
             style="display:none">
             <div class="flex items-center gap-2">
                 <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
@@ -405,23 +490,27 @@
 
         <form method="POST"
             action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/parts"
-            class="flex gap-3 items-end flex-wrap mb-4">
+            class="flex gap-3 items-end flex-wrap mb-4 no-print">
             @csrf
-            <div class="flex-1 min-w-48">
+            <div class="flex-1 min-w-56">
                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Part</label>
+                <input type="search" x-model="partSearch"
+                    placeholder="Filter parts by name, SKU, or brand..."
+                    aria-label="Filter spare parts"
+                    class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
                 <select name="spare_part_id" x-model="selectedPartId" id="job-card-part-select"
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                     required>
                     <option value="">Select part or scan barcode above</option>
-                    @foreach($spareParts as $part)
-                    <option value="{{ $part->id }}">
-                        {{ $part->name }}
-                        @if($part->brand) ({{ $part->brand }}) @endif
-                        [{{ $part->part_number }}]
-                        — Stock: {{ $part->stock }} — RM {{ number_format($part->unit_price, 2) }}
-                    </option>
-                    @endforeach
+                    <template x-for="part in filteredParts()" :key="part.id">
+                        <option :value="String(part.id)"
+                            x-text="`${part.name}${part.brand ? ' (' + part.brand + ')' : ''} [${part.part_number}] — Stock: ${part.stock} — RM ${Number(part.unit_price).toFixed(2)}`">
+                        </option>
+                    </template>
                 </select>
+                <p class="text-[11px] text-gray-400 mt-1" x-show="partSearch.trim() !== ''" style="display:none">
+                    Showing <span x-text="filteredParts().length"></span> of <span x-text="parts.length"></span> in-stock parts
+                </p>
             </div>
             <div class="w-28">
                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Qty</label>
@@ -503,6 +592,7 @@
                 @if($canEdit && $jobCard->current_stage !== 'completed')
                 <form method="POST"
                     action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/parts/{{ $p->id }}"
+                    class="no-print"
                     onsubmit="return confirmSubmit(event, {title:'Return part to stock?', message:'This will remove &quot;{{ addslashes($p->sparePart->name ?? 'Part') }}&quot; ({{ $p->quantity }}x) from this job card and return {{ $p->quantity }} item(s) back to warehouse inventory.', confirmLabel:'Return to Stock'})">
                     @csrf @method('DELETE')
                     <button type="submit" class="text-xs text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition" title="Remove part & restore stock">
@@ -526,19 +616,24 @@
     </div>
 
     {{-- Labour Charges --}}
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="job-sheet-card bg-white rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-gray-700 mb-4">Labour Charges</h3>
 
         @if($canEdit)
         <form method="POST"
             action="/{{ $prefix }}/job-cards/{{ $jobCard->id }}/labour"
-            class="flex gap-3 items-end flex-wrap mb-4"
+            class="flex gap-3 items-end flex-wrap mb-4 no-print"
             x-data="{
                 selected: '',
+                customDescription: '',
                 charge: '',
                 jobTypes: {{ $jobTypes->map(fn($j) => ['name' => $j->name, 'price' => $j->base_price])->values()->toJson() }},
                 onSelect(val) {
                     this.selected = val;
+                    if (val === '__custom__') {
+                        this.$nextTick(() => document.getElementById('custom-labour-input')?.focus());
+                        return;
+                    }
                     const found = this.jobTypes.find(j => j.name === val);
                     if (found && found.price > 0) {
                         this.charge = found.price;
@@ -546,14 +641,16 @@
                 }
             }">
             @csrf
+            <input type="hidden" name="description" :value="selected === '__custom__' ? customDescription : selected">
             <div class="flex-1 min-w-48">
                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Service / Labour Description</label>
-                <select name="description"
+                <select
                     x-model="selected"
                     @change="onSelect($event.target.value)"
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                     required>
                     <option value="">Select job type</option>
+                    <option value="__custom__">+ Custom / Ad-hoc Labour...</option>
                     @foreach($jobTypes->groupBy('category') as $category => $types)
                     <optgroup label="{{ $category }}">
                         @foreach($types as $jt)
@@ -567,6 +664,15 @@
                     </optgroup>
                     @endforeach
                 </select>
+                <div x-show="selected === '__custom__'" class="mt-2" style="display:none">
+                    <input type="text"
+                        id="custom-labour-input"
+                        x-model="customDescription"
+                        maxlength="150"
+                        :required="selected === '__custom__'"
+                        placeholder="e.g. Seized bolt extraction / Exhaust welding"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                </div>
             </div>
             <div class="w-36">
                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Charge (RM)</label>
@@ -613,6 +719,7 @@
                     @if($canEdit)
                     <form method="POST"
                         action="/{{ $prefix }}/job-cards/labour/{{ $labour->id }}"
+                        class="no-print"
                         onsubmit="return confirmSubmit(event, {title:'Remove labour charge?', message:'This will remove &quot;{{ addslashes($labour->description) }}&quot; (RM {{ number_format($labour->charge, 2) }}) from this job card and recalculate the total cost.', confirmLabel:'Remove'})">
                         @csrf @method('DELETE')
                         <button class="text-xs text-red-400 hover:text-red-600">Remove</button>
@@ -656,7 +763,7 @@
     {{-- shared mechanic edit surface above.                        --}}
     {{-- --------------------------------------------------------- --}}
     @if(auth()->user()->role === 'coordinator')
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="bg-white rounded-lg shadow p-6 no-print">
         <h3 class="text-lg font-semibold text-gray-700 mb-4">Progress Check-ins</h3>
 
         <form method="POST" action="/coordinator/job-cards/{{ $jobCard->id }}/checkin" class="mb-5">
@@ -697,11 +804,23 @@
 function jobPartsScanner() {
     return {
         showScanner: false,
+        partSearch: '',
         selectedPartId: '',
         scannedPart: null,
         manualCode: '',
         parts: @json($spareParts),
         scannerInstance: null,
+
+        filteredParts() {
+            const q = this.partSearch.trim().toLowerCase();
+            if (!q) return this.parts;
+            return this.parts.filter(p =>
+                (p.name && p.name.toLowerCase().includes(q)) ||
+                (p.part_number && p.part_number.toLowerCase().includes(q)) ||
+                (p.brand && p.brand.toLowerCase().includes(q)) ||
+                (p.category && p.category.toLowerCase().includes(q))
+            );
+        },
 
         openScanner() {
             this.showScanner = true;
@@ -778,6 +897,7 @@ function jobPartsScanner() {
 
             if (found) {
                 this.playBeep();
+                this.partSearch = '';
                 this.selectedPartId = String(found.id);
                 this.scannedPart = found;
                 this.closeScanner();

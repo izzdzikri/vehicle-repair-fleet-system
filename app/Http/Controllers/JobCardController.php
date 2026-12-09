@@ -160,7 +160,7 @@ class JobCardController extends Controller
 
     public function show(JobCard $jobCard)
     {
-        $jobCard->load(['vehicle', 'staff', 'parts.sparePart', 'appointment.user', 'jobType', 'labourCharges', 'checkins.coordinator']);
+        $jobCard->load(['vehicle.owner.company', 'staff', 'parts.sparePart', 'appointment.user', 'jobType', 'labourCharges', 'invoice', 'checkins.coordinator']);
         $spareParts = SparePart::where('stock', '>', 0)->orderBy('category')->get();
         $jobTypes = JobType::orderBy('category')->orderBy('name')->get();
         $canEdit = $jobCard->canBeEditedBy(auth()->user());
@@ -315,13 +315,19 @@ class JobCardController extends Controller
         $request->validate([
             'symptoms' => 'nullable|array',
             'symptoms.*' => 'string|max:100',
+            'diagnosis' => 'nullable|string|max:500',
             'technician_notes' => 'nullable|string|max:2000',
         ]);
 
-        $jobCard->update([
+        $data = [
             'symptoms' => $request->symptoms ?? [],
             'technician_notes' => $request->technician_notes,
-        ]);
+        ];
+        if ($request->has('diagnosis')) {
+            $data['diagnosis'] = $request->input('diagnosis');
+        }
+
+        $jobCard->update($data);
 
         return back()->with('success', 'Diagnosis updated.');
     }
@@ -460,7 +466,7 @@ class JobCardController extends Controller
         $this->assertCanEdit($request, $jobCard);
 
         $request->validate([
-            'photo' => 'required|image|mimes:jpg,jpeg,png|max:5120',
+            'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
             'caption' => 'nullable|string|max:150',
         ]);
 

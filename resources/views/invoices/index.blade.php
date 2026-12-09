@@ -3,19 +3,6 @@
 
 @section('content')
 
-@if(session('success'))
-<div class="mb-5 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-medium text-emerald-800 flex items-center gap-2">
-    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true"></i>
-    <span>{{ session('success') }}</span>
-</div>
-@endif
-@if(session('error'))
-<div class="mb-5 p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs font-medium text-rose-800 flex items-center gap-2">
-    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true"></i>
-    <span>{{ session('error') }}</span>
-</div>
-@endif
-
 <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
     <div>
         <div class="flex items-center gap-3">
