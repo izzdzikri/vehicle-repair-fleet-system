@@ -389,6 +389,8 @@ Route::middleware(['auth', 'role:coordinator'])->prefix('coordinator')->group(fu
     Route::patch('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])->name('coordinator.appointments.complete');
 
     Route::get('/job-cards', [CoordinatorController::class, 'jobCards'])->name('coordinator.job-cards');
+    Route::get('/job-cards/schedule', [JobCardController::class, 'schedule'])->name('coordinator.job-cards.schedule');
+    Route::get('/job-cards/board', [JobCardController::class, 'board'])->name('coordinator.job-cards.board');
     Route::get('/job-cards/create', [JobCardController::class, 'create'])->name('coordinator.job-cards.create');
     Route::post('/job-cards', [JobCardController::class, 'store'])->name('coordinator.job-cards.store');
     Route::get('/job-cards/{jobCard}', [JobCardController::class, 'show'])->name('coordinator.job-cards.show');

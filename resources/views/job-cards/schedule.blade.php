@@ -13,7 +13,13 @@
 </div>
 
 {{-- Live Workshop Bay Occupancy --}}
-@php $schedPrefix = auth()->user()->role === 'admin' ? 'admin' : 'staff'; @endphp
+@php
+    $schedPrefix = match (auth()->user()->role) {
+        'admin' => 'admin',
+        'coordinator' => 'coordinator',
+        default => 'staff',
+    };
+@endphp
 <div class="mb-6">
     <div class="flex items-center justify-between mb-2.5">
         <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Live Workshop Bay Occupancy</h3>
@@ -48,9 +54,21 @@
             <h2 class="text-xl font-bold text-gray-900 tracking-tight">Active Jobs by Deadline Priority</h2>
             <p class="text-xs text-gray-500 mt-0.5">Shop floor dispatch order and update health</p>
         </div>
-        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white shadow-sm">
-            {{ $jobs->count() }} active orders
-        </span>
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="/{{ $schedPrefix }}/job-cards/board"
+                class="bg-white border border-gray-200 text-gray-700 px-3.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm inline-flex items-center gap-1.5">
+                <i data-lucide="kanban" class="w-3.5 h-3.5 text-purple-600" aria-hidden="true"></i> Kanban Board
+            </a>
+            @if(in_array(auth()->user()->role, ['admin', 'coordinator'], true))
+            <a href="/{{ $schedPrefix }}/job-cards"
+                class="bg-white border border-gray-200 text-gray-700 px-3.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm inline-flex items-center gap-1.5">
+                <i data-lucide="list" class="w-3.5 h-3.5 text-gray-500" aria-hidden="true"></i> Table View
+            </a>
+            @endif
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 text-white shadow-sm">
+                {{ $jobs->count() }} active orders
+            </span>
+        </div>
     </div>
     <div class="overflow-x-auto">
     <table class="w-full text-left">
@@ -135,7 +153,7 @@
                     @endif
                 </td>
                 <td class="px-5 py-4 text-right">
-                    <a href="/{{ auth()->user()->role === 'admin' ? 'admin' : 'staff' }}/job-cards/{{ $job->id }}"
+                    <a href="/{{ $schedPrefix }}/job-cards/{{ $job->id }}"
                         class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                         Open &rarr;
                     </a>

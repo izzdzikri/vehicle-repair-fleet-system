@@ -19,10 +19,20 @@
             Overdue ({{ $overdueTotal }})
         </a>
     </div>
-    <a href="/coordinator/job-cards/create"
-        class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm inline-flex items-center gap-1.5">
-        <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i> Dispatch Job Card
-    </a>
+    <div class="flex items-center gap-2 flex-wrap">
+        <a href="/coordinator/job-cards/schedule"
+            class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm inline-flex items-center gap-1.5">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true"></i> Job Schedule (EDF)
+        </a>
+        <a href="/coordinator/job-cards/board"
+            class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm inline-flex items-center gap-1.5">
+            <i data-lucide="kanban" class="w-3.5 h-3.5 text-purple-600" aria-hidden="true"></i> Kanban Board
+        </a>
+        <a href="/coordinator/job-cards/create"
+            class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm inline-flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i> Dispatch Job Card
+        </a>
+    </div>
 </div>
 
 {{-- Job Cards Table --}}

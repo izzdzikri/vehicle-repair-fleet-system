@@ -48,7 +48,11 @@
 @section('content')
 
 @php
-    $prefix = auth()->user()->role === 'admin' ? '/admin' : '/staff';
+    $prefix = match (auth()->user()->role) {
+        'admin' => '/admin',
+        'coordinator' => '/coordinator',
+        default => '/staff',
+    };
     $user   = auth()->user();
     $stageLabels = [
         'received' => 'Received', 'diagnosing' => 'Diagnosing', 'awaiting_approval' => 'Awaiting Approval', 'waiting_parts' => 'Waiting Parts',
@@ -99,10 +103,16 @@
             <i data-lucide="eye-off" class="w-3.5 h-3.5" aria-hidden="true"></i>
             <span x-text="hideCompleted ? 'Show Completed' : 'Hide Completed'">Hide Completed</span>
         </button>
+        <a href="{{ $prefix }}/job-cards/schedule"
+            class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-600" aria-hidden="true"></i> Job Schedule (EDF)
+        </a>
+        @if(in_array($user->role, ['admin', 'coordinator'], true))
         <a href="{{ $prefix }}/job-cards"
             class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
             <i data-lucide="list" class="w-4 h-4 text-gray-500" aria-hidden="true"></i> Table View
         </a>
+        @endif
     </div>
 </div>
 

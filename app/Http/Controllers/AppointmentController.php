@@ -23,29 +23,16 @@ class AppointmentController extends Controller
     {
         $user = auth()->user();
         $search = trim((string) $request->input('search'));
-        $folder = in_array($request->input('folder'), ['today', 'upcoming', 'past'], true)
-            ? (string) $request->input('folder')
-            : '';
-        $type = in_array($request->input('type'), ['walkin', 'corporate', 'individual'], true)
-            ? (string) $request->input('type')
-            : '';
-        $rawMonth = trim((string) $request->input('month'));
-        $month = preg_match('/^\d{4}-\d{2}$/', $rawMonth) ? $rawMonth : '';
-        $sort = in_array($request->input('sort'), ['latest', 'date_asc', 'date_desc', 'status'], true)
-            ? (string) $request->input('sort')
-            : 'latest';
-        $isWorkshop = in_array($user->role, ['admin', 'coordinator'], true);
         $perPage = 15;
-        $today = today()->toDateString();
 
-        if ($isWorkshop) {
+        if (in_array($user->role, ['admin', 'coordinator'])) {
             $base = Appointment::query();
         } elseif ($user->role === 'corporate') {
             abort_unless($user->company_id, 403, 'Your corporate account has not been assigned to a company.');
             $companyUserIds = User::where('company_id', $user->company_id)->pluck('id');
-            $base = Appointment::whereIn('appointments.user_id', $companyUserIds);
+            $base = Appointment::whereIn('user_id', $companyUserIds);
         } else {
-            $base = Appointment::where('appointments.user_id', $user->id);
+            $base = Appointment::where('user_id', $user->id);
         }
 
         $applySearch = function ($query) use ($search) {
@@ -53,8 +40,8 @@ class AppointmentController extends Controller
                 return;
             }
             $query->where(function ($q) use ($search) {
-                $q->where('appointments.service_type', 'like', "%{$search}%")
-                    ->orWhere('appointments.walkin_name', 'like', "%{$search}%")
+                $q->where('service_type', 'like', "%{$search}%")
+                    ->orWhere('walkin_name', 'like', "%{$search}%")
                     ->orWhereHas('vehicle', fn ($v) => $v->where('plate_number', 'like', "%{$search}%"))
                     ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
             });
@@ -63,20 +50,13 @@ class AppointmentController extends Controller
         $countScope = clone $base;
         $applySearch($countScope);
         $counts = (clone $countScope)
-            ->leftJoin('users as apt_users', 'appointments.user_id', '=', 'apt_users.id')
             ->selectRaw("
                 count(*) as all_count,
-                sum(case when appointments.status = 'pending' then 1 else 0 end) as pending_cnt,
-                sum(case when appointments.status = 'confirmed' then 1 else 0 end) as confirmed_cnt,
-                sum(case when appointments.status = 'completed' then 1 else 0 end) as completed_cnt,
-                sum(case when appointments.status = 'cancelled' then 1 else 0 end) as cancelled_cnt,
-                sum(case when date(appointments.date) = ? then 1 else 0 end) as today_cnt,
-                sum(case when date(appointments.date) > ? then 1 else 0 end) as upcoming_cnt,
-                sum(case when date(appointments.date) < ? then 1 else 0 end) as past_cnt,
-                sum(case when appointments.is_walkin = 1 then 1 else 0 end) as walkin_cnt,
-                sum(case when appointments.is_walkin = 0 and apt_users.role = 'corporate' then 1 else 0 end) as corporate_cnt,
-                sum(case when appointments.is_walkin = 0 and (apt_users.id is null or apt_users.role != 'corporate') then 1 else 0 end) as individual_cnt
-            ", [$today, $today, $today])->first();
+                sum(case when status = 'pending' then 1 else 0 end) as pending_cnt,
+                sum(case when status = 'confirmed' then 1 else 0 end) as confirmed_cnt,
+                sum(case when status = 'completed' then 1 else 0 end) as completed_cnt,
+                sum(case when status = 'cancelled' then 1 else 0 end) as cancelled_cnt
+            ")->first();
 
         $statusCounts = [
             'all' => (int) ($counts->all_count ?? 0),
@@ -86,81 +66,17 @@ class AppointmentController extends Controller
             'cancelled' => (int) ($counts->cancelled_cnt ?? 0),
         ];
 
-        $explorerCounts = [
-            'today' => (int) ($counts->today_cnt ?? 0),
-            'upcoming' => (int) ($counts->upcoming_cnt ?? 0),
-            'past' => (int) ($counts->past_cnt ?? 0),
-            'walkin' => (int) ($counts->walkin_cnt ?? 0),
-            'corporate' => (int) ($counts->corporate_cnt ?? 0),
-            'individual' => (int) ($counts->individual_cnt ?? 0),
-        ];
-
-        $monthFolders = $isWorkshop
-            ? (clone $base)
-                ->selectRaw("DATE_FORMAT(date, '%Y-%m') as ym, COUNT(*) as total")
-                ->whereNotNull('date')
-                ->groupBy('ym')
-                ->orderByDesc('ym')
-                ->limit(12)
-                ->get()
-            : collect();
-
         $query = (clone $base)->with(['vehicle.owner.company', 'user.company', 'jobCard']);
         if ($request->status) {
             $query->where('status', $request->status);
         }
-        if ($folder === 'today') {
-            $query->whereDate('date', $today);
-        } elseif ($folder === 'upcoming') {
-            $query->whereDate('date', '>', $today);
-        } elseif ($folder === 'past') {
-            $query->whereDate('date', '<', $today);
-        }
-
-        if ($type === 'walkin') {
-            $query->where('is_walkin', true);
-        } elseif ($type === 'corporate') {
-            $query->where('is_walkin', false)
-                ->whereHas('user', fn ($u) => $u->where('role', 'corporate'));
-        } elseif ($type === 'individual') {
-            $query->where('is_walkin', false)->where(function ($q) {
-                $q->whereNull('user_id')
-                    ->orWhereHas('user', fn ($u) => $u->where('role', '!=', 'corporate'));
-            });
-        }
-
-        if ($month !== '') {
-            $query->whereRaw("DATE_FORMAT(date, '%Y-%m') = ?", [$month]);
-        }
-
         $applySearch($query);
 
-        if ($sort === 'date_asc') {
-            $query->orderBy('date', 'asc')->orderBy('time', 'asc');
-        } elseif ($sort === 'date_desc') {
-            $query->orderBy('date', 'desc')->orderBy('time', 'desc');
-        } elseif ($sort === 'status') {
-            $query->orderByRaw("FIELD(status, 'pending', 'confirmed', 'completed', 'cancelled')")->latest('id');
-        } else {
-            $query->latest();
-        }
+        $appointments = $query->latest()->paginate($perPage)->withQueryString();
 
-        $appointments = $query->paginate($perPage)->withQueryString();
+        $capacity = $user->role === 'admin' ? (int) Setting::get('daily_appointment_capacity', 25) : null;
 
-        $capacity = $user->role === 'admin' ? (int) Setting::get('daily_appointment_capacity', 20) : null;
-
-        return view('appointments.index', compact(
-            'appointments',
-            'search',
-            'statusCounts',
-            'capacity',
-            'folder',
-            'type',
-            'month',
-            'sort',
-            'explorerCounts',
-            'monthFolders',
-        ));
+        return view('appointments.index', compact('appointments', 'search', 'statusCounts', 'capacity'));
     }
 
     public function show(Appointment $appointment)
@@ -291,7 +207,7 @@ class AppointmentController extends Controller
         // Daily booking capacity check with atomic transaction lock
         try {
             $appointment = DB::transaction(function () use ($user, $request) {
-                $capacity = (int) Setting::get('daily_appointment_capacity', 20);
+                $capacity = (int) Setting::get('daily_appointment_capacity', 25);
                 $existingCount = Appointment::whereDate('date', $request->date)
                     ->whereIn('status', ['pending', 'confirmed'])
                     ->lockForUpdate()
@@ -422,7 +338,7 @@ class AppointmentController extends Controller
 
         try {
             $result = DB::transaction(function () use ($request, $dispatchNow) {
-                $capacity = (int) Setting::get('daily_appointment_capacity', 20);
+                $capacity = (int) Setting::get('daily_appointment_capacity', 25);
                 $existingCount = Appointment::whereDate('date', $request->date)
                     ->whereIn('status', ['pending', 'confirmed'])
                     ->lockForUpdate()

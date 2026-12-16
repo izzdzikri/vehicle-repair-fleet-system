@@ -13,7 +13,11 @@
         </div>
         <p class="text-sm text-gray-500 mt-1">Manage workshop repair work orders, assigned mechanics, and stage lifecycles</p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 flex-wrap">
+        <a href="/admin/job-cards/schedule"
+            class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-600" aria-hidden="true"></i> Job Schedule (EDF)
+        </a>
         <a href="/admin/job-cards/board"
             class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
             <i data-lucide="kanban" class="w-4 h-4 text-purple-600" aria-hidden="true"></i> Kanban Board

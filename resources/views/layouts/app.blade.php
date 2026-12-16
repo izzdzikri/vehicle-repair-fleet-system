@@ -278,7 +278,9 @@
                     {!! $link('/coordinator/appointments/queue', 'clock',           'Today\'s Queue', 'coordinator/appointments/queue', $coordStats['appts'] ?: null) !!}
 
                     {!! $section('Repair Progress') !!}
-                    {!! $link('/coordinator/job-cards',          'clipboard-check', 'Job Cards',      'coordinator/job-cards*', $coordStats['stale'] ?: null) !!}
+                    {!! $link('/coordinator/job-cards',          'clipboard-check', 'Job Cards',      'coordinator/job-cards*', $coordStats['stale'] ?: null, ['coordinator/job-cards/schedule', 'coordinator/job-cards/board']) !!}
+                    {!! $link('/coordinator/job-cards/board',    'layout-grid',     'Job Board',      'coordinator/job-cards/board') !!}
+                    {!! $link('/coordinator/job-cards/schedule', 'list-ordered',    'Job Schedule',   'coordinator/job-cards/schedule') !!}
 
                     {!! $section('Inventory') !!}
                     {!! $link('/coordinator/inventory',          'package',         'Inventory',      'coordinator/inventory*', $coordStats['low_stock'] ?: null) !!}

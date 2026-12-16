@@ -3,10 +3,6 @@
 
 @section('content')
 
-@if(in_array(auth()->user()->role, ['admin', 'coordinator']))
-    @include('appointments.partials.explorer')
-@else
-
 <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
     <div>
         <div class="flex items-center gap-3">
@@ -323,5 +319,4 @@
     </div>
     @endif
 </div>
-@endif
 @endsection
