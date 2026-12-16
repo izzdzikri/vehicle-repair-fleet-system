@@ -7,6 +7,7 @@
     $base = auth()->user()->role === 'admin' ? '/admin' :
            (auth()->user()->role === 'corporate' ? '/client' : '/customer');
     $isAdmin = auth()->user()->role === 'admin';
+    $canManageVehicles = ! (auth()->user()->role === 'corporate' && auth()->user()->isSecondaryPic());
 @endphp
 
 <div x-data="{ ownershipFilter: 'all' }">
@@ -37,10 +38,12 @@
             <a href="{{ $base }}/vehicles" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 flex items-center">Clear</a>
             @endif
         </form>
+        @if($canManageVehicles)
         <a href="{{ $base }}/vehicles/create"
             class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
             <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add Vehicle
         </a>
+        @endif
     </div>
 </div>
 
@@ -128,6 +131,7 @@
                             class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                             View
                         </a>
+                        @if($canManageVehicles)
                         <a href="{{ $base }}/vehicles/{{ $v->id }}/edit"
                             class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                             Edit
@@ -140,6 +144,7 @@
                                 Delete
                             </button>
                         </form>
+                        @endif
                     </div>
                 </td>
             </tr>

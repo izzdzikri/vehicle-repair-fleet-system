@@ -73,6 +73,8 @@ class VehicleController extends Controller
 
     public function create()
     {
+        abort_unless(auth()->user()->can('create', Vehicle::class), 403, 'You do not have permission to add vehicles.');
+
         $owners = null;
         if (auth()->user()->role === 'admin') {
             $owners = User::whereIn('role', ['individual', 'corporate'])

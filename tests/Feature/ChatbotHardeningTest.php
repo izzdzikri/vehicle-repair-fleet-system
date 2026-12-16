@@ -471,4 +471,217 @@ class ChatbotHardeningTest extends TestCase
         $this->assertSame('JQR 1234', $finalIntake['plate_number'] ?? null);
         $this->assertSame('012-345 6789', $finalIntake['phone'] ?? null);
     }
+
+    public function test_symptom_and_general_questions_do_not_trigger_personal_record_handlers(): void
+    {
+        config(['services.gemini.api_key' => 'SECRET_TEST_KEY']);
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => 'FAKE_GEMINI_REPLY']]],
+                ]],
+            ], 200),
+        ]);
+
+        $customer = User::factory()->create(['role' => 'individual', 'status' => 'active']);
+
+        $prompts = [
+            'My car steering wheel vibrates when braking at 80 km/h',
+            'Check my car brakes, they squeak',
+            'Do you do wheel balance?',
+            'What payment methods do you accept?',
+        ];
+
+        foreach ($prompts as $prompt) {
+            $res = $this->actingAs($customer)->postJson('/chatbot/reply', [
+                'message' => $prompt,
+            ]);
+            $res->assertStatus(200);
+            $this->assertSame('FAKE_GEMINI_REPLY', $res->json('reply'), "Prompt '{$prompt}' should fall through to Gemini rather than a personal record handler.");
+        }
+
+        Http::assertSentCount(4);
+    }
+
+    public function test_personal_record_queries_return_scoped_db_records_without_calling_gemini(): void
+    {
+        config(['services.gemini.api_key' => 'SECRET_TEST_KEY']);
+        Http::fake();
+
+        $customer = User::factory()->create([
+            'name' => 'Amina Test Customer',
+            'role' => 'individual',
+            'status' => 'active',
+        ]);
+        $otherUser = User::factory()->create([
+            'name' => 'Other Customer Hidden',
+            'role' => 'individual',
+            'status' => 'active',
+        ]);
+        $staff = User::factory()->create(['role' => 'staff', 'status' => 'active']);
+
+        $ownVehicle = Vehicle::create([
+            'user_id' => $customer->id,
+            'plate_number' => 'JXY 9182',
+            'brand' => 'Perodua',
+            'model' => 'Bezza',
+            'year' => 2023,
+            'mileage' => 18500,
+        ]);
+        $otherVehicle = Vehicle::create([
+            'user_id' => $otherUser->id,
+            'plate_number' => 'WZZ 4411',
+            'brand' => 'Honda',
+            'model' => 'City',
+            'year' => 2022,
+            'mileage' => 25000,
+        ]);
+
+        $ownAppt = Appointment::create([
+            'user_id' => $customer->id,
+            'vehicle_id' => $ownVehicle->id,
+            'date' => today()->subDays(3)->toDateString(),
+            'time' => '10:00:00',
+            'service_type' => 'Oil Change',
+            'status' => 'completed',
+        ]);
+        $otherAppt = Appointment::create([
+            'user_id' => $otherUser->id,
+            'vehicle_id' => $otherVehicle->id,
+            'date' => today()->subDays(2)->toDateString(),
+            'time' => '11:00:00',
+            'service_type' => 'Brake Service',
+            'status' => 'completed',
+        ]);
+
+        $ownJob = JobCard::create([
+            'appointment_id' => $ownAppt->id,
+            'vehicle_id' => $ownVehicle->id,
+            'staff_id' => $staff->id,
+            'current_stage' => 'completed',
+        ]);
+        $otherJob = JobCard::create([
+            'appointment_id' => $otherAppt->id,
+            'vehicle_id' => $otherVehicle->id,
+            'staff_id' => $staff->id,
+            'current_stage' => 'completed',
+        ]);
+
+        $ownInvoice = Invoice::create([
+            'job_card_id' => $ownJob->id,
+            'invoice_number' => 'INV-2026-99101',
+            'customer_name' => $customer->name,
+            'subtotal' => 240.00,
+            'total' => 240.00,
+            'amount_paid' => 100.00,
+            'status' => 'partial',
+        ]);
+        Invoice::create([
+            'job_card_id' => $otherJob->id,
+            'invoice_number' => 'INV-2026-99102',
+            'customer_name' => $otherUser->name,
+            'subtotal' => 550.00,
+            'total' => 550.00,
+            'amount_paid' => 0.00,
+            'status' => 'unpaid',
+        ]);
+
+        Payment::create([
+            'invoice_id' => $ownInvoice->id,
+            'amount' => 100.00,
+            'method' => 'online',
+            'paid_at' => now()->subDays(2),
+            'recorded_by' => $staff->id,
+        ]);
+
+        $invRes = $this->actingAs($customer)->postJson('/chatbot/reply', ['message' => 'Show my invoices']);
+        $invRes->assertStatus(200);
+        $this->assertStringContainsString('INV-2026-99101', $invRes->json('reply'));
+        $this->assertStringNotContainsString('INV-2026-99102', $invRes->json('reply'));
+
+        $payRes = $this->actingAs($customer)->postJson('/chatbot/reply', ['message' => 'Show my payments']);
+        $payRes->assertStatus(200);
+        $this->assertStringContainsString('INV-2026-99101', $payRes->json('reply'));
+        $this->assertStringContainsString('100.00', $payRes->json('reply'));
+        $this->assertStringContainsString('140.00', $payRes->json('reply'));
+        $this->assertStringNotContainsString('INV-2026-99102', $payRes->json('reply'));
+
+        $vehRes = $this->actingAs($customer)->postJson('/chatbot/reply', ['message' => 'senarai kenderaan saya']);
+        $vehRes->assertStatus(200);
+        $this->assertStringContainsString('JXY 9182', $vehRes->json('reply'));
+        $this->assertStringNotContainsString('WZZ 4411', $vehRes->json('reply'));
+
+        Http::assertNothingSent();
+    }
+
+    public function test_mechanic_without_invoice_permission_cannot_view_payments_or_invoices_via_chatbot(): void
+    {
+        config(['services.gemini.api_key' => 'SECRET_TEST_KEY']);
+        Http::fake();
+
+        $customer = User::factory()->create([
+            'name' => 'Secret Customer Name',
+            'role' => 'individual',
+            'status' => 'active',
+        ]);
+        $mechanic = User::factory()->create([
+            'role' => 'staff',
+            'staff_role' => 'mechanic',
+            'permissions' => [],
+            'status' => 'active',
+        ]);
+
+        $vehicle = Vehicle::create([
+            'user_id' => $customer->id,
+            'plate_number' => 'JKA 7731',
+            'brand' => 'Toyota',
+            'model' => 'Hilux',
+            'year' => 2023,
+            'mileage' => 15000,
+        ]);
+        $appt = Appointment::create([
+            'user_id' => $customer->id,
+            'vehicle_id' => $vehicle->id,
+            'date' => today()->toDateString(),
+            'time' => '09:30:00',
+            'service_type' => 'General Service',
+            'status' => 'completed',
+        ]);
+        $job = JobCard::create([
+            'appointment_id' => $appt->id,
+            'vehicle_id' => $vehicle->id,
+            'staff_id' => $mechanic->id,
+            'current_stage' => 'completed',
+        ]);
+        $invoice = Invoice::create([
+            'job_card_id' => $job->id,
+            'invoice_number' => 'INV-2026-99199',
+            'customer_name' => $customer->name,
+            'subtotal' => 777.00,
+            'total' => 777.00,
+            'amount_paid' => 333.00,
+            'status' => 'partial',
+        ]);
+        Payment::create([
+            'invoice_id' => $invoice->id,
+            'amount' => 333.00,
+            'method' => 'cash',
+            'paid_at' => now(),
+            'recorded_by' => $mechanic->id,
+        ]);
+
+        foreach (['Show my payments', 'Show my invoices'] as $prompt) {
+            $res = $this->actingAs($mechanic)->postJson('/chatbot/reply', ['message' => $prompt]);
+            $res->assertStatus(200);
+            $reply = (string) $res->json('reply');
+            $this->assertStringContainsString('permission', strtolower($reply));
+            $this->assertStringNotContainsString('INV-2026-99199', $reply);
+            $this->assertStringNotContainsString('Secret Customer Name', $reply);
+            $this->assertStringNotContainsString('333.00', $reply);
+            $this->assertStringNotContainsString('777.00', $reply);
+        }
+
+        Http::assertNothingSent();
+    }
 }

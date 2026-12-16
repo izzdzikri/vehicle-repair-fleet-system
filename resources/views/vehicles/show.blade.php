@@ -68,12 +68,14 @@
                 </div>
             </div>
 
+            @unless($isSecondaryPic ?? false)
             <div class="flex items-center gap-2">
                 <a href="{{ $base }}/vehicles/{{ $vehicle->id }}/edit"
                     class="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5" aria-hidden="true"></i> Edit Details
                 </a>
             </div>
+            @endunless
         </div>
 
         {{-- Stats & Fleet Health Score --}}

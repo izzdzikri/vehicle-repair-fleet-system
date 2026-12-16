@@ -796,7 +796,7 @@
         @if($jobCard->parts->count())
         <div class="flex justify-between items-center pt-3 font-semibold text-sm border-t mt-2">
             <span>Total Parts Cost</span>
-            <span class="text-blue-600 text-lg">RM {{ number_format($jobCard->total_cost, 2) }}</span>
+            <span class="text-blue-600 text-lg">RM {{ number_format($jobCard->parts_cost, 2) }}</span>
         </div>
         @endif
 
