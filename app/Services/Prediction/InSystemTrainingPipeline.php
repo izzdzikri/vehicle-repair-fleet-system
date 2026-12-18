@@ -234,6 +234,7 @@ class InSystemTrainingPipeline
                 'split_ratio'      => $splitRatio,
                 'cv_folds'         => 5,
                 'status'           => 'completed',
+                'engine'           => 'php',
                 'summary_json'     => [
                     'algorithms_run' => $algorithms,
                     'row_count'      => count($rows),

@@ -16,33 +16,33 @@
     <div class="flex items-center gap-2">
         @if(auth()->user()->role === 'admin')
         <a href="/admin/appointments/walkin"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> New Walk-in
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i> New Walk-in
         </a>
         @elseif(auth()->user()->role === 'coordinator')
         <a href="/coordinator/appointments/walkin"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> New Walk-in
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i> New Walk-in
         </a>
         @elseif(auth()->user()->role === 'staff')
         <a href="/staff/appointments/walkin"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> New Walk-in
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i> New Walk-in
         </a>
         @else
         <a href="{{ request()->segment(1) === 'customer' ? '/customer/appointments/create' : '/client/appointments/create' }}"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
-            <i data-lucide="calendar-plus" class="w-4 h-4"></i> Book Appointment
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+            <i data-lucide="calendar-plus" class="w-4 h-4" aria-hidden="true"></i> Book Appointment
         </a>
         @endif
     </div>
 </div>
 
 @if(auth()->user()->role === 'admin')
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 mb-6 flex items-center justify-between flex-wrap gap-4">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 mb-6 flex items-center justify-between flex-wrap gap-4">
     <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
-            <i data-lucide="gauge" class="w-5 h-5"></i>
+            <i data-lucide="gauge" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <div>
             <div class="text-sm font-bold text-gray-900">Daily Booking Capacity</div>
@@ -54,7 +54,7 @@
         <label for="capacity-input" class="text-xs font-semibold text-gray-600">Max/Day:</label>
         <input id="capacity-input" type="number" name="daily_appointment_capacity" value="{{ $capacity }}" min="1" max="200"
             class="w-24 border border-gray-200 rounded-lg px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-        <button type="submit" class="bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+        <button type="submit" class="bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
             Save
         </button>
     </form>
@@ -67,12 +67,12 @@
     <form method="GET" class="flex gap-2 max-w-md w-full">
         @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
         <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
             <input type="text" name="search" value="{{ $search }}"
                 placeholder="Search plate, customer, or service..."
-                class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
-        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+        <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
             Search
         </button>
         @if($search)
@@ -99,45 +99,45 @@
     @endphp
     <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
         <a href="{{ $tabHref() }}"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('status') ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('status') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             All <span class="ml-1 opacity-75 font-normal">({{ $statusCounts['all'] }})</span>
         </a>
         <a href="{{ $tabHref('pending') }}"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'pending' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'pending' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
             Pending <span class="ml-0.5 opacity-75 font-normal">({{ $statusCounts['pending'] }})</span>
         </a>
         <a href="{{ $tabHref('confirmed') }}"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'confirmed' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'confirmed' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             <span class="w-2 h-2 rounded-full bg-blue-400"></span>
             Confirmed <span class="ml-0.5 opacity-75 font-normal">({{ $statusCounts['confirmed'] }})</span>
         </a>
         <a href="{{ $tabHref('completed') }}"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'completed' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'completed' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             Completed <span class="ml-0.5 opacity-75 font-normal">({{ $statusCounts['completed'] }})</span>
         </a>
         <a href="{{ $tabHref('cancelled') }}"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'cancelled' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'cancelled' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
             <span class="w-2 h-2 rounded-full bg-rose-400"></span>
             Cancelled <span class="ml-0.5 opacity-75 font-normal">({{ $statusCounts['cancelled'] }})</span>
         </a>
     </div>
 </div>
 
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
     <table class="w-full text-left">
         <thead>
             <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                <th class="px-5 py-3.5">Schedule</th>
-                <th class="px-5 py-3.5">Service Requested</th>
-                <th class="px-5 py-3.5">Vehicle</th>
+                <th scope="col" class="px-5 py-3.5">Schedule</th>
+                <th scope="col" class="px-5 py-3.5">Service Requested</th>
+                <th scope="col" class="px-5 py-3.5">Vehicle</th>
                 @if(auth()->user()->role === 'admin' || auth()->user()->role === 'coordinator')
-                <th class="px-5 py-3.5">Customer / Contact</th>
+                <th scope="col" class="px-5 py-3.5">Customer / Contact</th>
                 @endif
-                <th class="px-5 py-3.5">Status</th>
-                <th class="px-5 py-3.5 text-right">Actions</th>
+                <th scope="col" class="px-5 py-3.5">Status</th>
+                <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -146,7 +146,7 @@
                 <td class="px-5 py-4">
                     <p class="font-bold text-sm text-gray-900">{{ \Carbon\Carbon::parse($apt->date)->format('d M Y') }}</p>
                     <p class="text-xs font-medium text-gray-500 flex items-center gap-1 mt-0.5">
-                        <i data-lucide="clock" class="w-3.5 h-3.5 text-gray-400"></i>
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                         {{ $apt->time }}
                     </p>
                 </td>
@@ -172,12 +172,12 @@
                         </span>
                         @if($apt->vehicle)
                             @if($apt->vehicle->isFleet())
-                                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
-                                    <i data-lucide="building-2" class="w-2.5 h-2.5 text-amber-600"></i> Fleet: {{ $apt->vehicle->company->name ?? 'Corporate' }}
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
+                                    <i data-lucide="building-2" class="w-2.5 h-2.5 text-amber-600" aria-hidden="true"></i> Fleet: {{ $apt->vehicle->company->name ?? 'Corporate' }}
                                 </span>
                             @else
-                                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
-                                    <i data-lucide="user" class="w-2.5 h-2.5 text-emerald-600"></i> Individual
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+                                    <i data-lucide="user" class="w-2.5 h-2.5 text-emerald-600" aria-hidden="true"></i> Individual
                                 </span>
                             @endif
                         @endif
@@ -230,37 +230,37 @@
                         @php $rolePrefix = auth()->user()->role === 'coordinator' ? 'coordinator' : 'admin'; @endphp
                         <div class="flex items-center justify-end gap-1.5">
                             <a href="/{{ $rolePrefix }}/appointments/{{ $apt->id }}"
-                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400"></i> Details
+                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i> Details
                             </a>
 
                             @if($apt->status !== 'completed' && $apt->status !== 'cancelled')
                             <div class="relative inline-block text-left" x-data="{ open: false, dropUp: false }" @click.outside="open = false">
                                 <button @click="open = !open; if(open) { dropUp = ($el.getBoundingClientRect().bottom + 180 > window.innerHeight); }" class="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 text-gray-600 transition">
-                                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                                    <i data-lucide="more-vertical" class="w-4 h-4" aria-hidden="true"></i>
                                 </button>
                                 <div x-show="open" x-transition
                                     :class="dropUp ? 'bottom-full mb-1' : 'top-full mt-1'"
                                     class="absolute right-0 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 z-30 text-left"
                                     style="display:none">
                                     @if($apt->status === 'pending')
-                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/confirm" onsubmit="return confirm('Confirm this appointment and reserve shop bay?');">
+                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/confirm" onsubmit="return confirmSubmit(event, {title: 'Confirm Appointment', message: 'Confirm this appointment and reserve shop bay?', confirmLabel: 'Confirm'});">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50">
-                                                <i data-lucide="check-circle" class="w-4 h-4"></i> Confirm Appointment
+                                                <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i> Confirm Appointment
                                             </button>
                                         </form>
-                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/cancel" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/cancel" onsubmit="return confirmSubmit(event, {title: 'Cancel Booking', message: 'Are you sure you want to cancel this booking?', confirmLabel: 'Cancel Booking'});">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border-t border-gray-100">
-                                                <i data-lucide="x-circle" class="w-4 h-4"></i> Cancel Booking
+                                                <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i> Cancel Booking
                                             </button>
                                         </form>
                                     @elseif($apt->status === 'confirmed')
-                                        @if(!$apt->jobCard && auth()->user()->role === 'admin')
-                                        <a href="/admin/job-cards/create?appointment_id={{ $apt->id }}"
+                                        @if(!$apt->jobCard && in_array(auth()->user()->role, ['admin', 'coordinator']))
+                                        <a href="/{{ $rolePrefix }}/job-cards/create?appointment_id={{ $apt->id }}"
                                             class="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50">
-                                            <i data-lucide="clipboard-plus" class="w-4 h-4"></i> Create Job Card
+                                            <i data-lucide="clipboard-plus" class="w-4 h-4" aria-hidden="true"></i> Create Job Card
                                         </a>
                                         @elseif($apt->jobCard)
                                         @php
@@ -270,19 +270,19 @@
                                         @endphp
                                         <a href="{{ $jobCardLink }}"
                                             class="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50">
-                                            <i data-lucide="clipboard-list" class="w-4 h-4"></i> View Job #{{ $apt->jobCard->id }}
+                                            <i data-lucide="clipboard-list" class="w-4 h-4" aria-hidden="true"></i> View Job #{{ $apt->jobCard->id }}
                                         </a>
                                         @endif
-                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/complete" onsubmit="return confirm('Mark this appointment as completed?');">
+                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/complete" onsubmit="return confirmSubmit(event, {title: 'Complete Appointment', message: 'Mark this appointment as completed?', confirmLabel: 'Mark Completed'});">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">
-                                                <i data-lucide="check-circle" class="w-4 h-4"></i> Mark Completed
+                                                <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i> Mark Completed
                                             </button>
                                         </form>
-                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/cancel" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                        <form method="POST" action="/{{ $rolePrefix }}/appointments/{{ $apt->id }}/cancel" onsubmit="return confirmSubmit(event, {title: 'Cancel Booking', message: 'Are you sure you want to cancel this booking?', confirmLabel: 'Cancel Booking'});">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border-t border-gray-100">
-                                                <i data-lucide="x-circle" class="w-4 h-4"></i> Cancel Booking
+                                                <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i> Cancel Booking
                                             </button>
                                         </form>
                                     @endif
@@ -297,8 +297,8 @@
                                 : "/customer/appointments/{$apt->id}";
                         @endphp
                         <a href="{{ $detailUrl }}"
-                            class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                            <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400"></i> Details
+                            class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                            <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i> Details
                         </a>
                     @endif
                 </td>

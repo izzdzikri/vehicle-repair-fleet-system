@@ -5,19 +5,19 @@
 <div class="max-w-3xl mx-auto space-y-6">
 
     <a href="/admin/users"
-        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to User Directory
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm transition">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to User Directory
     </a>
 
     @if(session('success'))
     <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-semibold flex items-center gap-2">
-        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
         <span>{{ session('success') }}</span>
     </div>
     @endif
 
     {{-- Profile Card --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex items-center gap-5 mb-6 pb-6 border-b border-gray-100 flex-wrap">
             <img src="{{ $user->avatar_url }}"
                 alt="Avatar"
@@ -46,7 +46,7 @@
                 </div>
                 @if($user->company)
                 <p class="text-xs font-semibold text-gray-600 mt-2 flex items-center gap-1.5">
-                    <i data-lucide="building" class="w-3.5 h-3.5 text-gray-400"></i>
+                    <i data-lucide="building" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                     <span>{{ $user->company->name }}</span>
                 </p>
                 @endif
@@ -137,7 +137,7 @@
             <div class="pt-3">
                 <button type="submit"
                     class="w-full bg-slate-900 text-white py-3 rounded-xl hover:bg-slate-800 text-xs font-bold uppercase tracking-wider shadow-sm transition flex items-center justify-center gap-2">
-                    <i data-lucide="check" class="w-4 h-4"></i> Save User Profile Changes
+                    <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Save User Profile Changes
                 </button>
             </div>
         </form>
@@ -145,7 +145,7 @@
 
     {{-- Role & Permissions (staff only) --}}
     @if($user->role === 'staff')
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <h3 class="text-base font-bold text-gray-900 mb-1">Staff Sub-Role & System Permissions</h3>
         <p class="text-xs text-gray-500 mb-4 leading-relaxed">
             Assign workshop duties and operational permissions. A staff member can hold multiple permissions at once.
@@ -176,8 +176,8 @@
             </div>
             <div class="pt-2">
                 <button type="submit"
-                    class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition inline-flex items-center gap-2">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i> Save Role & Permissions
+                    class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition inline-flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i> Save Role & Permissions
                 </button>
             </div>
         </form>
@@ -186,7 +186,7 @@
 
     {{-- Vehicles — customers & corporate --}}
     @if($vehicles !== null)
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-4">
             <h3 class="text-base font-bold text-gray-900">Registered Vehicles</h3>
             <span class="text-xs font-semibold px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-md">{{ $vehicles->count() }} total</span>
@@ -196,11 +196,11 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50/75 border-b border-gray-200">
                     <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        <th class="py-3 px-4">Plate No</th>
-                        <th class="py-3 px-4">Brand</th>
-                        <th class="py-3 px-4">Model</th>
-                        <th class="py-3 px-4">Year</th>
-                        <th class="py-3 px-4 text-right">Mileage</th>
+                        <th scope="col" class="py-3 px-4">Plate No</th>
+                        <th scope="col" class="py-3 px-4">Brand</th>
+                        <th scope="col" class="py-3 px-4">Model</th>
+                        <th scope="col" class="py-3 px-4">Year</th>
+                        <th scope="col" class="py-3 px-4 text-right">Mileage</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -229,7 +229,7 @@
 
     {{-- Assigned Jobs — staff --}}
     @if($assignedJobs !== null)
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex justify-between items-center mb-4">
             <h3 class="text-base font-bold text-gray-900">Assigned Job Cards</h3>
             <span class="text-xs font-semibold px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-md">{{ $assignedJobs->count() }} total</span>
@@ -239,11 +239,11 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50/75 border-b border-gray-200">
                     <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        <th class="py-3 px-4">Job ID</th>
-                        <th class="py-3 px-4">Vehicle</th>
-                        <th class="py-3 px-4">Service Required</th>
-                        <th class="py-3 px-4">Current Stage</th>
-                        <th class="py-3 px-4 text-right">Date</th>
+                        <th scope="col" class="py-3 px-4">Job ID</th>
+                        <th scope="col" class="py-3 px-4">Vehicle</th>
+                        <th scope="col" class="py-3 px-4">Service Required</th>
+                        <th scope="col" class="py-3 px-4">Current Stage</th>
+                        <th scope="col" class="py-3 px-4 text-right">Date</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">

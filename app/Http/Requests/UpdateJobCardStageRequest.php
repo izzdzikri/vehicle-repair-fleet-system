@@ -14,7 +14,7 @@ class UpdateJobCardStageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'current_stage' => 'required|in:received,diagnosing,waiting_parts,repairing,quality_check,completed',
+            'current_stage' => 'required|in:received,diagnosing,awaiting_approval,waiting_parts,repairing,quality_check,completed',
         ];
     }
 }

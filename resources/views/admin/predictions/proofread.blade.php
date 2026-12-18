@@ -24,7 +24,7 @@
         <div>
             <div class="flex items-center gap-2.5">
                 <span class="p-2 rounded-xl bg-purple-50 text-purple-700 border border-purple-200">
-                    <i data-lucide="check-check" class="w-5 h-5"></i>
+                    <i data-lucide="check-check" class="w-5 h-5" aria-hidden="true"></i>
                 </span>
                 <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">Prediction Proofreading & Audit</h2>
                 <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -39,8 +39,8 @@
             <form method="POST" action="/admin/maintenance/predict">
                 @csrf
                 <button type="submit"
-                    class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-xs transition">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Re-scan Predictions Now
+                    class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-sm transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i> Re-scan Predictions Now
                 </button>
             </form>
         </div>
@@ -48,15 +48,15 @@
 
     @if(session('error'))
     <div class="mb-5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center gap-2">
-        <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 flex-shrink-0"></i>
+        <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 flex-shrink-0" aria-hidden="true"></i>
         <span>{{ session('error') }}</span>
     </div>
     @endif
 
     @if(empty($hasVerificationColumns))
-    <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 shadow-xs">
+    <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 shadow-sm">
         <div class="p-2 rounded-lg bg-amber-100 text-amber-800 flex-shrink-0">
-            <i data-lucide="database" class="w-5 h-5"></i>
+            <i data-lucide="database" class="w-5 h-5" aria-hidden="true"></i>
         </div>
         <div class="flex-1">
             <h3 class="text-sm font-bold text-amber-900">Database Schema Migration Pending</h3>
@@ -75,11 +75,11 @@
 
     {{-- Executive Telemetry & Backtest Scorecards --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Active Predictions</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $stats['total_predictions'] }}</p>
@@ -90,11 +90,11 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Backtested MAE Error</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="target" class="w-4 h-4"></i>
+                    <i data-lucide="target" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-3xl font-extrabold text-emerald-700 tracking-tight">
@@ -105,11 +105,11 @@
             </span>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">60-Day Service Demand</span>
                 <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                    <i data-lucide="calendar" class="w-4 h-4"></i>
+                    <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $forecast['horizon_counts']['60'] }}</p>
@@ -118,11 +118,11 @@
             </span>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 font-bold">Off-Season Cost Savings</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="trending-down" class="w-4 h-4"></i>
+                    <i data-lucide="trending-down" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-2xl font-extrabold text-emerald-600 tracking-tight">
@@ -137,14 +137,14 @@
     {{-- Main Workspace Navigation Tabs --}}
     <div class="flex items-center gap-2 mb-6 border-b border-gray-200 pb-3 flex-wrap">
         <button @click="activeTab = 'audit'"
-            :class="activeTab === 'audit' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
+            :class="activeTab === 'audit' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
-            <i data-lucide="clipboard-check" class="w-4 h-4"></i> Prediction Verification Ledger
+            <i data-lucide="clipboard-check" class="w-4 h-4" aria-hidden="true"></i> Prediction Verification Ledger
         </button>
         <button @click="activeTab = 'forecast'"
-            :class="activeTab === 'forecast' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
+            :class="activeTab === 'forecast' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
-            <i data-lucide="package-search" class="w-4 h-4"></i> Demand &amp; Off-Season Savings
+            <i data-lucide="package-search" class="w-4 h-4" aria-hidden="true"></i> Demand &amp; Off-Season Savings
             @if(isset($offSeasonSavings) && $offSeasonSavings['total_savings'] > 0)
             <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
                 Save RM {{ number_format($offSeasonSavings['total_savings'], 0) }}
@@ -152,31 +152,31 @@
             @endif
         </button>
         <button @click="activeTab = 'backtest'"
-            :class="activeTab === 'backtest' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
+            :class="activeTab === 'backtest' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Backtest Evaluation & Methodology
+            <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i> Backtest Evaluation & Methodology
         </button>
     </div>
 
     {{-- TAB 1: PREDICTION VERIFICATION & PROOFREADING LEDGER --}}
     <div x-show="activeTab === 'audit'">
         {{-- Filter and search toolbar --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 mb-4 flex justify-between items-center flex-wrap gap-3">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 mb-4 flex justify-between items-center flex-wrap gap-3">
             <div class="flex items-center gap-2 flex-wrap">
                 <a href="/admin/predictions/proofread?filter=all"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                     All Predictions ({{ $stats['total_predictions'] }})
                 </a>
                 <a href="/admin/predictions/proofread?filter=pending"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'pending' ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'pending' ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                     Needs Verification ({{ $stats['pending_count'] }})
                 </a>
                 <a href="/admin/predictions/proofread?filter=verified"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'verified' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'verified' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                     Verified ({{ $stats['verified_count'] }})
                 </a>
                 <a href="/admin/predictions/proofread?filter=overridden"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'overridden' ? 'bg-purple-600 text-white border-purple-600 shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $statusFilter === 'overridden' ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                     Adjusted / Overridden ({{ $stats['overridden_count'] }})
                 </a>
             </div>
@@ -193,17 +193,17 @@
         </div>
 
         {{-- Verification Table --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm min-w-[950px]">
                     <thead class="bg-gray-50/75 border-b border-gray-200">
                         <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            <th class="py-3 px-4">Vehicle & Ownership</th>
-                            <th class="py-3 px-4">Service Required</th>
-                            <th class="py-3 px-4">Heuristic Derivation</th>
-                            <th class="py-3 px-4">Predicted Due Date</th>
-                            <th class="py-3 px-4">Verification State</th>
-                            <th class="py-3 px-4 text-right">Human Audit Actions</th>
+                            <th scope="col" class="py-3 px-4">Vehicle & Ownership</th>
+                            <th scope="col" class="py-3 px-4">Service Required</th>
+                            <th scope="col" class="py-3 px-4">Heuristic Derivation</th>
+                            <th scope="col" class="py-3 px-4">Predicted Due Date</th>
+                            <th scope="col" class="py-3 px-4">Verification State</th>
+                            <th scope="col" class="py-3 px-4 text-right">Human Audit Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -230,11 +230,11 @@
                                     <div>
                                         @if($isFleet)
                                         <span class="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">
-                                            <i data-lucide="building" class="w-3 h-3"></i> Fleet: {{ $company->name ?? 'Corporate' }} (PIC: {{ $owner->name }})
+                                            <i data-lucide="building" class="w-3 h-3" aria-hidden="true"></i> Fleet: {{ $company->name ?? 'Corporate' }} (PIC: {{ $owner->name }})
                                         </span>
                                         @else
                                         <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                                            <i data-lucide="user" class="w-3 h-3"></i> Individual: {{ $owner->name ?? 'Customer' }}
+                                            <i data-lucide="user" class="w-3 h-3" aria-hidden="true"></i> Individual: {{ $owner->name ?? 'Customer' }}
                                         </span>
                                         @endif
                                     </div>
@@ -268,7 +268,7 @@
                                             {{ $effectiveDate ? \Carbon\Carbon::parse($effectiveDate)->format('d M Y') : '—' }}
                                         </span>
                                         @if($isOverridden)
-                                        <span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded font-bold">
+                                        <span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">
                                             Adjusted
                                         </span>
                                         @endif
@@ -287,7 +287,7 @@
                                 @if($alert->is_verified)
                                 <div class="space-y-0.5">
                                     <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                                        <i data-lucide="check" class="w-3 h-3 text-emerald-600"></i> Verified
+                                        <i data-lucide="check" class="w-3 h-3 text-emerald-600" aria-hidden="true"></i> Verified
                                     </span>
                                     <p class="text-[11px] text-gray-500 font-medium">
                                         by {{ $alert->verifier->name ?? 'Admin' }}
@@ -299,7 +299,7 @@
                                 @else
                                 <div>
                                     <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                                        <i data-lucide="clock" class="w-3 h-3 text-amber-600"></i> Pending Audit
+                                        <i data-lucide="clock" class="w-3 h-3 text-amber-600" aria-hidden="true"></i> Pending Audit
                                     </span>
                                     <p class="text-[11px] text-gray-400 mt-0.5">Unreviewed by human</p>
                                 </div>
@@ -313,9 +313,9 @@
                                     <form method="POST" action="/admin/predictions/{{ $alert->id }}/verify">
                                         @csrf
                                         <button type="submit"
-                                            class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition"
+                                            class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition"
                                             title="Confirm this prediction is accurate">
-                                            <i data-lucide="check" class="w-3.5 h-3.5"></i> Verify
+                                            <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i> Verify
                                         </button>
                                     </form>
                                     @endif
@@ -331,7 +331,7 @@
                                         ]) }})"
                                         class="inline-flex items-center gap-1 border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition"
                                         title="Adjust parameters or override date">
-                                        <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Adjust
+                                        <i data-lucide="sliders" class="w-3.5 h-3.5" aria-hidden="true"></i> Adjust
                                     </button>
                                 </div>
                             </td>
@@ -339,7 +339,7 @@
                         @empty
                         <tr>
                             <td colspan="6" class="py-12 text-center text-gray-400">
-                                <i data-lucide="shield-check" class="w-10 h-10 mx-auto mb-2 text-gray-300"></i>
+                                <i data-lucide="shield-check" class="w-10 h-10 mx-auto mb-2 text-gray-300" aria-hidden="true"></i>
                                 <p class="text-sm font-bold text-gray-700">No predictions match the selected filter</p>
                                 <p class="text-xs text-gray-400 mt-0.5">All active predictions are reviewed or none fall inside this category.</p>
                             </td>
@@ -361,17 +361,17 @@
     <div x-show="activeTab === 'forecast'" style="display:none">
         {{-- Horizon Breakdown Cards --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-1">Immediate (Next 30 Days)</span>
                 <p class="text-3xl font-extrabold text-rose-600">{{ $forecast['horizon_counts']['30'] }}</p>
                 <p class="text-xs text-gray-500 mt-1">Services requiring immediate workshop scheduling</p>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-1">Medium Term (Next 60 Days)</span>
                 <p class="text-3xl font-extrabold text-amber-600">{{ $forecast['horizon_counts']['60'] }}</p>
                 <p class="text-xs text-gray-500 mt-1">Cumulative services expected in two months</p>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+            <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-1">Quarterly Horizon (Next 90 Days)</span>
                 <p class="text-3xl font-extrabold text-blue-600">{{ $forecast['horizon_counts']['90'] }}</p>
                 <p class="text-xs text-gray-500 mt-1">Full quarterly maintenance demand forecast</p>
@@ -445,14 +445,14 @@
                     <table class="w-full text-xs text-left">
                         <thead class="bg-white/10 border-b border-white/10 text-indigo-200 uppercase tracking-wider font-bold text-[11px]">
                             <tr>
-                                <th class="py-3 px-4">Component & Specification</th>
-                                <th class="py-3 px-4">Seasonal Influx Driver</th>
-                                <th class="py-3 px-4 text-center">Shelf Stock</th>
-                                <th class="py-3 px-4 text-center">Predicted Need</th>
-                                <th class="py-3 px-4 text-right">Regular Spot</th>
-                                <th class="py-3 px-4 text-right">Off-Season Rate</th>
-                                <th class="py-3 px-4 text-right">Potential Savings</th>
-                                <th class="py-3 px-4 text-right">Action</th>
+                                <th scope="col" class="py-3 px-4">Component & Specification</th>
+                                <th scope="col" class="py-3 px-4">Seasonal Influx Driver</th>
+                                <th scope="col" class="py-3 px-4 text-center">Shelf Stock</th>
+                                <th scope="col" class="py-3 px-4 text-center">Predicted Need</th>
+                                <th scope="col" class="py-3 px-4 text-right">Regular Spot</th>
+                                <th scope="col" class="py-3 px-4 text-right">Off-Season Rate</th>
+                                <th scope="col" class="py-3 px-4 text-right">Potential Savings</th>
+                                <th scope="col" class="py-3 px-4 text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-white/5">
@@ -488,9 +488,9 @@
                                         <input type="hidden" name="unit_cost" value="{{ $item['unit_off_season'] }}">
                                         <input type="hidden" name="is_off_season" value="1">
                                         <button type="submit"
-                                            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-xs transition inline-flex items-center gap-1.5"
+                                            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-sm transition inline-flex items-center gap-1.5"
                                             title="Auto-draft Purchase Order with locked-in off-season discount">
-                                            <i data-lucide="tag" class="w-3.5 h-3.5"></i> Lock In &amp; Draft PO
+                                            <i data-lucide="tag" class="w-3.5 h-3.5" aria-hidden="true"></i> Lock In &amp; Draft PO
                                         </button>
                                     </form>
                                 </td>
@@ -504,7 +504,7 @@
         @endif
 
         {{-- Inventory Shortfall & Procurement Auto-Draft Section --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
             <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
                 <div>
                     <h3 class="text-lg font-bold text-gray-900">Predictive Spare Parts Shortfall Analysis</h3>
@@ -522,14 +522,14 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50/75 border-b border-gray-200">
                         <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            <th class="py-3 px-4">Part Description</th>
-                            <th class="py-3 px-4">Category</th>
-                            <th class="py-3 px-4 text-center">In Stock</th>
-                            <th class="py-3 px-4 text-center">Predicted Demand</th>
-                            <th class="py-3 px-4 text-center">Shortfall</th>
-                            <th class="py-3 px-4 text-right">Est. Unit Price</th>
-                            <th class="py-3 px-4 text-right">Total Reorder Cost</th>
-                            <th class="py-3 px-4 text-right">Procurement Action</th>
+                            <th scope="col" class="py-3 px-4">Part Description</th>
+                            <th scope="col" class="py-3 px-4">Category</th>
+                            <th scope="col" class="py-3 px-4 text-center">In Stock</th>
+                            <th scope="col" class="py-3 px-4 text-center">Predicted Demand</th>
+                            <th scope="col" class="py-3 px-4 text-center">Shortfall</th>
+                            <th scope="col" class="py-3 px-4 text-right">Est. Unit Price</th>
+                            <th scope="col" class="py-3 px-4 text-right">Total Reorder Cost</th>
+                            <th scope="col" class="py-3 px-4 text-right">Procurement Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -555,8 +555,8 @@
                                     <input type="hidden" name="spare_part_id" value="{{ $item['part']->id }}">
                                     <input type="hidden" name="quantity" value="{{ $item['shortage'] }}">
                                     <button type="submit"
-                                        class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> Auto-Draft PO
+                                        class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5" aria-hidden="true"></i> Auto-Draft PO
                                     </button>
                                 </form>
                             </td>
@@ -567,7 +567,7 @@
             </div>
             @else
             <div class="p-6 bg-emerald-50/60 border border-emerald-200 rounded-xl text-center">
-                <i data-lucide="check-circle" class="w-8 h-8 text-emerald-600 mx-auto mb-2"></i>
+                <i data-lucide="check-circle" class="w-8 h-8 text-emerald-600 mx-auto mb-2" aria-hidden="true"></i>
                 <p class="text-sm font-bold text-emerald-900">Sufficient Parts Inventory</p>
                 <p class="text-xs text-emerald-700 mt-0.5">All spare parts needed for forecasted services over the next 60 days are adequately stocked.</p>
             </div>
@@ -575,7 +575,7 @@
         </div>
 
         {{-- Client Spend Projections for Budgeting --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <h3 class="text-lg font-bold text-gray-900 mb-1">Corporate Client Maintenance Budget Forecast</h3>
             <p class="text-xs font-medium text-gray-500 mb-4">
                 Estimated maintenance expenditure per client organization for upcoming 60-day service cycle.
@@ -584,10 +584,10 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50/75 border-b border-gray-200">
                         <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            <th class="py-3 px-4">Client / Organization</th>
-                            <th class="py-3 px-4">Account Type</th>
-                            <th class="py-3 px-4 text-center">Services Due</th>
-                            <th class="py-3 px-4 text-right">Projected Spend (Labor + Baseline)</th>
+                            <th scope="col" class="py-3 px-4">Client / Organization</th>
+                            <th scope="col" class="py-3 px-4">Account Type</th>
+                            <th scope="col" class="py-3 px-4 text-center">Services Due</th>
+                            <th scope="col" class="py-3 px-4 text-right">Projected Spend (Labor + Baseline)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -617,10 +617,10 @@
 
     {{-- TAB 3: BACKTEST EVALUATION & METHODOLOGY --}}
     <div x-show="activeTab === 'backtest'" style="display:none">
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
             <div class="flex items-center gap-2 mb-3">
                 <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-200">
-                    <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                    <i data-lucide="flask-conical" class="w-4 h-4" aria-hidden="true"></i>
                 </span>
                 <h3 class="text-lg font-bold text-gray-900">Backtesting Model Evaluation & Error Scorecard</h3>
             </div>
@@ -705,12 +705,12 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50/75 border-b border-gray-200">
                         <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            <th class="py-3 px-4">Service Type</th>
-                            <th class="py-3 px-4 text-center">Historical Pairs</th>
-                            <th class="py-3 px-4 text-right">MAE Error</th>
-                            <th class="py-3 px-4 text-right">Prediction Bias</th>
-                            <th class="py-3 px-4 text-right">Within ±7 Days</th>
-                            <th class="py-3 px-4 text-right">Within ±14 Days</th>
+                            <th scope="col" class="py-3 px-4">Service Type</th>
+                            <th scope="col" class="py-3 px-4 text-center">Historical Pairs</th>
+                            <th scope="col" class="py-3 px-4 text-right">MAE Error</th>
+                            <th scope="col" class="py-3 px-4 text-right">Prediction Bias</th>
+                            <th scope="col" class="py-3 px-4 text-right">Within ±7 Days</th>
+                            <th scope="col" class="py-3 px-4 text-right">Within ±14 Days</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -733,7 +733,9 @@
 
     {{-- Adjust / Override Modal --}}
     <div x-show="showAdjustModal" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        @keydown.escape.window="if (showAdjustModal) showAdjustModal = false"
+        role="dialog" aria-modal="true"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md p-6" @click.outside="showAdjustModal = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div>
@@ -741,7 +743,7 @@
                     <p class="text-xs text-gray-500" x-text="selectedAlert ? selectedAlert.plate + ' — ' + selectedAlert.job_name : ''"></p>
                 </div>
                 <button @click="showAdjustModal = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -777,7 +779,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2 rounded-lg hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2 rounded-lg hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Save & Verify
                     </button>
                 </div>

@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use RuntimeException;
 use ZipArchive;
 
 /**
@@ -186,8 +187,10 @@ class DatasetImportService
         if (! empty($options['dataset_name'])) {
             $datasetName = $options['dataset_name'];
             $sourceType = $options['source_type'] ?? 'kaggle_benchmark';
-            $destRelativePath = 'ml_datasets/' . Str::slug($datasetName) . '_' . now()->format('Ymd_His') . '.csv';
-            $destFullPath = storage_path('app/' . $destRelativePath);
+            $filename = Str::slug($datasetName) . '_' . now()->format('Ymd_His') . '.csv';
+            $destRelativePath = 'ml_datasets/' . $filename;
+            $datasetDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+            $destFullPath = $datasetDir . DIRECTORY_SEPARATOR . $filename;
 
             @mkdir(dirname($destFullPath), 0755, true);
 
@@ -274,13 +277,27 @@ class DatasetImportService
 
         // Strip UTF-8 BOM if present
         $bom = fread($handle, 3);
-        if ($bom !== "\xEF\xBB\xBF") {
+        $dataStart = 0;
+        if ($bom === "\xEF\xBB\xBF") {
+            $dataStart = 3;
+        } else {
             rewind($handle);
         }
 
-        $rawHeaders = fgetcsv($handle);
+        // Auto-detect comma vs semicolon delimiter from the header line
+        $firstLine = fgets($handle);
+        if ($firstLine === false) {
+            fclose($handle);
+
+            return ['headers' => [], 'rows' => [], 'total_rows' => 0];
+        }
+        $delimiter = (substr_count($firstLine, ';') > substr_count($firstLine, ',')) ? ';' : ',';
+        fseek($handle, $dataStart);
+
+        $rawHeaders = fgetcsv($handle, 0, $delimiter, '"', '\\');
         if (! $rawHeaders) {
             fclose($handle);
+
             return ['headers' => [], 'rows' => [], 'total_rows' => 0];
         }
 
@@ -288,7 +305,7 @@ class DatasetImportService
         $rows = [];
         $rowCount = 0;
 
-        while (($data = fgetcsv($handle)) !== false) {
+        while (($data = fgetcsv($handle, 0, $delimiter, '"', '\\')) !== false) {
             $rowCount++;
             if ($limit === null || count($rows) < $limit) {
                 $assoc = [];
@@ -317,6 +334,12 @@ class DatasetImportService
      */
     public function readXlsx(string $path, ?int $limit = null): array
     {
+        if (! extension_loaded('zip') || ! class_exists(ZipArchive::class)) {
+            throw new RuntimeException('Cannot read .xlsx files because the PHP zip extension (ext-zip) is not installed. Save as .csv or enable ext-zip.');
+        }
+        if (! extension_loaded('simplexml') || ! function_exists('simplexml_load_string')) {
+            throw new RuntimeException('Cannot read .xlsx files because the PHP simplexml extension (ext-simplexml) is not installed.');
+        }
         if (! file_exists($path)) {
             throw new InvalidArgumentException("File not found: [{$path}]");
         }
@@ -356,9 +379,13 @@ class DatasetImportService
             $rowVals = [];
             foreach ($r->c as $c) {
                 $type = (string) $c['t'];
-                $val = (string) $c->v;
-                if ($type === 's' && isset($sharedStrings[(int) $val])) {
-                    $val = $sharedStrings[(int) $val];
+                if ($type === 'inlineStr') {
+                    $val = (string) ($c->is->t ?? '');
+                } else {
+                    $val = (string) $c->v;
+                    if ($type === 's' && isset($sharedStrings[(int) $val])) {
+                        $val = $sharedStrings[(int) $val];
+                    }
                 }
                 $rowVals[] = trim($val);
             }

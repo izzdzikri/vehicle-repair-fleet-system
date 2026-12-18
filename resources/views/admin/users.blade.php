@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('page-title', 'User Management')
+@section('hide-global-errors', '1')
 
 @section('content')
 
@@ -16,8 +17,8 @@
             <p class="text-sm text-gray-500 mt-1">Manage administrators, mechanics, coordinators, and corporate fleet accounts</p>
         </div>
         <button @click="showAdd = true"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add New User
+            class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add New User
         </button>
     </div>
 
@@ -28,12 +29,12 @@
             @if(request('role'))<input type="hidden" name="role" value="{{ request('role') }}">@endif
             @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
             <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
                 <input type="text" name="search" value="{{ $search }}"
                     placeholder="Search by name or email..."
-                    class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                    class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
             </div>
-            <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">Search</button>
+            <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">Search</button>
             @if($search)
             <a href="/admin/users" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 flex items-center">Clear</a>
             @endif
@@ -42,35 +43,35 @@
         {{-- Filters --}}
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
             <a href="/admin/users"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('role') && !request('status') ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ !request('role') && !request('status') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
                 All ({{ $totalUsers }})
             </a>
             @foreach(['admin','staff','coordinator','corporate','individual'] as $r)
             <a href="/admin/users?role={{ $r }}"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border capitalize {{ request('role') === $r ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border capitalize {{ request('role') === $r ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
                 {{ ucfirst($r) }}
             </a>
             @endforeach
             <a href="/admin/users?status=inactive"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'inactive' ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ request('status') === 'inactive' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
                 Inactive
             </a>
         </div>
     </div>
 
     {{-- User List --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden mb-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden mb-6">
         <div class="overflow-x-auto">
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="px-5 py-3.5">User Identity</th>
-                    <th class="px-5 py-3.5">Email Address</th>
-                    <th class="px-5 py-3.5">Contact No.</th>
-                    <th class="px-5 py-3.5">Assigned Role</th>
-                    <th class="px-5 py-3.5">Account Status</th>
-                    <th class="px-5 py-3.5">Registered</th>
-                    <th class="px-5 py-3.5 text-right w-16">Actions</th>
+                    <th scope="col" class="px-5 py-3.5">User Identity</th>
+                    <th scope="col" class="px-5 py-3.5">Email Address</th>
+                    <th scope="col" class="px-5 py-3.5">Contact No.</th>
+                    <th scope="col" class="px-5 py-3.5">Assigned Role</th>
+                    <th scope="col" class="px-5 py-3.5">Account Status</th>
+                    <th scope="col" class="px-5 py-3.5">Registered</th>
+                    <th scope="col" class="px-5 py-3.5 text-right w-16">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -116,7 +117,7 @@
                     <td class="px-5 py-4 text-right">
                         <div class="relative inline-block text-left" x-data="{ open: false, dropUp: false }" @click.outside="open = false">
                             <button @click="open = !open; if(open) { dropUp = ($el.getBoundingClientRect().bottom + 180 > window.innerHeight); }" class="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 text-gray-600 transition">
-                                <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                                <i data-lucide="more-vertical" class="w-4 h-4" aria-hidden="true"></i>
                             </button>
                             <div x-show="open" x-transition
                                 :class="dropUp ? 'bottom-full mb-1' : 'top-full mt-1'"
@@ -124,13 +125,13 @@
                                 style="display:none">
                                 <a href="/admin/users/{{ $user->id }}"
                                     class="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50">
-                                    <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400"></i> View Profile
+                                    <i data-lucide="eye" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i> View Profile
                                 </a>
                                 @if($user->role === 'staff')
                                 <button type="button"
                                     @click="open = false; const row = document.getElementById('specialty-row-{{ $user->id }}'); row.style.display = row.style.display === 'none' ? 'table-row' : 'none';"
                                     class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50">
-                                    <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Edit Specialties
+                                    <i data-lucide="wrench" class="w-3.5 h-3.5" aria-hidden="true"></i> Edit Specialties
                                 </button>
                                 @endif
                                 @if($user->id !== auth()->id())
@@ -138,7 +139,7 @@
                                     @csrf @method('PATCH')
                                     <button type="submit"
                                         class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold {{ $user->status === 'active' ? 'text-amber-600 hover:bg-amber-50' : 'text-emerald-600 hover:bg-emerald-50' }}">
-                                        <i data-lucide="{{ $user->status === 'active' ? 'user-x' : 'user-check' }}" class="w-3.5 h-3.5"></i>
+                                        <i data-lucide="{{ $user->status === 'active' ? 'user-x' : 'user-check' }}" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                         {{ $user->status === 'active' ? 'Deactivate' : 'Activate' }}
                                     </button>
                                 </form>
@@ -147,7 +148,7 @@
                                     @csrf @method('DELETE')
                                     <button type="submit"
                                         class="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border-t border-gray-100">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i> Delete
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i> Delete
                                     </button>
                                 </form>
                                 @else
@@ -187,7 +188,7 @@
                                 @endif
                             </div>
                             <button type="submit"
-                                class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 shrink-0 mt-4 shadow-xs">
+                                class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 shrink-0 mt-4 shadow-sm">
                                 Save Specialties
                             </button>
                         </form>
@@ -211,21 +212,23 @@
 
     {{-- Add User Modal --}}
     <div x-show="showAdd" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        @keydown.escape.window="if (showAdd) showAdd = false"
+        role="dialog" aria-modal="true"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-2xl p-6" @click.outside="showAdd = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Add New User</h3>
                 </div>
                 <button @click="showAdd = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             @if($errors->any())
-            <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs">
+            <div role="alert" aria-live="assertive" class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs">
                 @foreach($errors->all() as $e)<p>{{ $e }}</p>@endforeach
             </div>
             @endif
@@ -286,7 +289,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Create User
                     </button>
                 </div>

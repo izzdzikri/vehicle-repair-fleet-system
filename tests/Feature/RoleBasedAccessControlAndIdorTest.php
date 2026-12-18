@@ -231,4 +231,26 @@ class RoleBasedAccessControlAndIdorTest extends TestCase
         $response3->assertSessionHas('success');
         $this->assertDatabaseMissing('vehicles', ['id' => $vehicle->id]);
     }
+
+    public function test_admin_individual_and_primary_pic_can_open_add_vehicle_page_while_viewer_pic_gets_403(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $individual = User::factory()->create(['role' => 'individual']);
+        $company = Company::create(['name' => 'Create Access Logistics', 'status' => 'active']);
+        $primaryPic = User::factory()->create([
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'primary',
+        ]);
+        $viewerPic = User::factory()->create([
+            'role' => 'corporate',
+            'company_id' => $company->id,
+            'pic_role' => 'secondary',
+        ]);
+
+        $this->actingAs($admin)->get('/admin/vehicles/create')->assertStatus(200);
+        $this->actingAs($individual)->get('/customer/vehicles/create')->assertStatus(200);
+        $this->actingAs($primaryPic)->get('/client/vehicles/create')->assertStatus(200);
+        $this->actingAs($viewerPic)->get('/client/vehicles/create')->assertStatus(403);
+    }
 }

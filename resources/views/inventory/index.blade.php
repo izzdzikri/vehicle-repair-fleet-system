@@ -6,12 +6,20 @@
 <div x-data="{
     showAdd: false,
     showEdit: false,
+    showAdjust: false,
     showScanner: false,
     scanTarget: 'search',
     part: {},
+    adjustPart: {},
+    adjustType: 'add',
     openEdit(p) {
         this.part = p;
         this.showEdit = true;
+    },
+    openAdjust(p) {
+        this.adjustPart = p;
+        this.adjustType = 'add';
+        this.showAdjust = true;
     },
     openScanner(target) {
         this.scanTarget = target;
@@ -40,63 +48,108 @@
             </div>
             <p class="text-sm text-gray-500 mt-1">Monitor component stock levels, barcodes, and workshop replenishment</p>
         </div>
-        @if(auth()->user()->hasPermission('inventory.manage'))
-        <div class="flex items-center gap-2">
-            @if(auth()->user()->role === 'admin')
-            <a href="/admin/purchase-orders"
-                class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition shadow-xs flex items-center gap-2">
-                <i data-lucide="shopping-cart" class="w-4 h-4 text-purple-600"></i> Purchase Orders
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ route('inventory.movements') }}"
+                class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-blue-600" aria-hidden="true"></i> Stock Ledger
             </a>
+            @if(auth()->user()->hasPermission('inventory.manage'))
+                @if(auth()->user()->role === 'admin')
+                <a href="/admin/purchase-orders"
+                    class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition shadow-sm flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-4 h-4 text-purple-600" aria-hidden="true"></i> Purchase Orders
+                </a>
+                @endif
+                <button @click="showAdd = true"
+                    class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add New Part
+                </button>
             @endif
-            <button @click="showAdd = true"
-                class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
-                <i data-lucide="plus" class="w-4 h-4"></i> Add New Part
-            </button>
         </div>
-        @endif
     </div>
 
-    {{-- Search + Barcode Scan --}}
+    {{-- Inventory KPI Strip --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-4 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Cataloged SKUs</p>
+            <p class="text-2xl font-extrabold text-gray-900 mt-1">{{ number_format($totalParts) }}</p>
+            <p class="text-xs text-gray-500 mt-1">{{ $categories->count() }} active categories</p>
+        </div>
+        <a href="{{ url()->current() }}?status=low" class="bg-white rounded-xl border border-gray-200/80 p-4 shadow-sm hover:border-rose-300 transition block">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Low / Out Alerts</p>
+            <p class="text-2xl font-extrabold {{ $lowCount > 0 ? 'text-rose-600' : 'text-emerald-600' }} mt-1">{{ number_format($lowCount) }}</p>
+            <p class="text-xs text-gray-500 mt-1">{{ $outOfStockCount }} completely out of stock</p>
+        </a>
+        <div class="bg-white rounded-xl border border-gray-200/80 p-4 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Retail Stock Value</p>
+            <p class="text-2xl font-extrabold text-gray-900 mt-1">RM {{ number_format($stockValue, 2) }}</p>
+            <p class="text-xs text-gray-500 mt-1">Sell value of on-hand parts</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200/80 p-4 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Cost Valuation</p>
+            <p class="text-2xl font-extrabold text-slate-800 mt-1">RM {{ number_format($costValue, 2) }}</p>
+            <p class="text-xs text-emerald-700 font-medium mt-1">Est. margin: RM {{ number_format($stockValue - $costValue, 2) }}</p>
+        </div>
+    </div>
+
+    {{-- Search + Filters + Barcode Scan --}}
     <form method="GET" id="inventory-search-form" class="mb-5 flex gap-2 flex-wrap items-center">
-        <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <div class="relative flex-1 min-w-[220px] max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
             <input type="text" name="search" id="search-input" value="{{ $search }}"
                 placeholder="Search by name, part number, or brand..."
-                class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs">
+                class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm">
         </div>
-        <button type="submit" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs">
+        <select name="category" onchange="this.form.submit()"
+            class="border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-gray-700 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+            <option value="">All Categories</option>
+            @foreach($categories as $catOption)
+            <option value="{{ $catOption }}" {{ $category === $catOption ? 'selected' : '' }}>{{ $catOption }}</option>
+            @endforeach
+        </select>
+        <select name="status" onchange="this.form.submit()"
+            class="border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-gray-700 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+            <option value="">All Stock Status</option>
+            <option value="low" {{ $status === 'low' ? 'selected' : '' }}>Low Stock (&le; Min)</option>
+            <option value="out" {{ $status === 'out' ? 'selected' : '' }}>Out of Stock (0)</option>
+            <option value="ok" {{ $status === 'ok' ? 'selected' : '' }}>Healthy Stock</option>
+            <option value="over" {{ $status === 'over' ? 'selected' : '' }}>Overstock</option>
+        </select>
+        <button type="submit" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
             Search
         </button>
         <button type="button" @click="openScanner('search')"
-            class="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 shadow-xs transition"
+            class="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 shadow-sm transition"
             title="Scan barcode / QR code">
-            <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-600"></i>
+            <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
             <span>Scan Barcode</span>
         </button>
-        @if($search)
+        @if($search || $category || $status)
         <a href="{{ url()->current() }}" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-gray-200 bg-white text-gray-600 hover:bg-gray-50">Clear</a>
         @endif
     </form>
 
     {{-- Parts Table --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                    <th class="px-5 py-3.5">Part Specification</th>
-                    <th class="px-5 py-3.5">Category</th>
-                    <th class="px-5 py-3.5">SKU / Part No.</th>
-                    <th class="px-5 py-3.5">Unit Price</th>
-                    <th class="px-5 py-3.5">Stock Level</th>
-                    @if(auth()->user()->hasPermission('inventory.manage'))
-                    <th class="px-5 py-3.5 text-right">Actions</th>
-                    @endif
+                    <th scope="col" class="px-5 py-3.5">Part Specification</th>
+                    <th scope="col" class="px-5 py-3.5">Category</th>
+                    <th scope="col" class="px-5 py-3.5">SKU / Part No.</th>
+                    <th scope="col" class="px-5 py-3.5">Sell / Cost Price</th>
+                    <th scope="col" class="px-5 py-3.5">Stock Level</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 @forelse($parts as $part)
-                @php $low = $part->stock <= $part->min_stock; @endphp
+                @php
+                    $low = $part->stock <= $part->min_stock;
+                    $outOfStock = $part->stock <= 0;
+                    $margin = $part->profit_margin;
+                @endphp
                 <tr class="hover:bg-gray-50/60 transition {{ $low ? 'bg-rose-50/30' : '' }}">
                     <td class="px-5 py-4">
                         <p class="font-bold text-sm text-gray-900">{{ $part->name }}</p>
@@ -114,8 +167,16 @@
                             {{ $part->part_number }}
                         </span>
                     </td>
-                    <td class="px-5 py-4 font-bold text-sm text-gray-900">
-                        RM {{ number_format($part->unit_price, 2) }}
+                    <td class="px-5 py-4">
+                        <p class="font-bold text-sm text-gray-900">RM {{ number_format($part->unit_price, 2) }}</p>
+                        <div class="flex items-center gap-1.5 mt-0.5 text-xs text-gray-500">
+                            <span>Cost: RM {{ number_format($part->cost_price ?? 0, 2) }}</span>
+                            @if($margin !== null && (float) ($part->cost_price ?? 0) > 0)
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold text-[10px]">
+                                {{ number_format($margin, 1) }}%
+                            </span>
+                            @endif
+                        </div>
                     </td>
                     <td class="px-5 py-4">
                         <div class="flex items-center gap-2">
@@ -123,16 +184,37 @@
                                 {{ $part->stock }}
                             </span>
                             <span class="text-xs text-gray-400 font-medium">/ min {{ $part->min_stock }}</span>
-                            @if($low)
+                            @if($outOfStock)
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded">
+                                Out of Stock
+                            </span>
+                            @elseif($low)
                             <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded">
                                 Low Stock
                             </span>
                             @endif
                         </div>
                     </td>
-                    @if(auth()->user()->hasPermission('inventory.manage'))
                     <td class="px-5 py-4 text-right whitespace-nowrap">
                         <div class="flex items-center justify-end gap-1.5">
+                            <a href="{{ route('inventory.movements', ['spare_part_id' => $part->id]) }}"
+                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-2.5 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1"
+                                title="View stock movement history">
+                                <i data-lucide="history" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true"></i>
+                                <span>History</span>
+                            </a>
+                            @if(auth()->user()->hasPermission('inventory.manage'))
+                            <button type="button"
+                                @click="openAdjust({
+                                    id:          {{ $part->id }},
+                                    name:        '{{ addslashes($part->name) }}',
+                                    part_number: '{{ addslashes($part->part_number) }}',
+                                    stock:       {{ (int) $part->stock }}
+                                })"
+                                class="text-xs font-semibold bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1">
+                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true"></i>
+                                <span>Adjust</span>
+                            </button>
                             <button type="button"
                                 @click="openEdit({
                                     id:           {{ $part->id }},
@@ -141,25 +223,26 @@
                                     part_number:  '{{ addslashes($part->part_number) }}',
                                     category:     '{{ $part->category }}',
                                     unit_price:   '{{ $part->unit_price }}',
+                                    cost_price:   '{{ $part->cost_price ?? 0 }}',
                                     stock:        '{{ $part->stock }}',
                                     min_stock:    '{{ $part->min_stock }}'
                                 })"
-                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400"></i>
+                                class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                                 <span>Edit</span>
                             </button>
                             <form method="POST" action="/inventory/spare-parts/{{ $part->id }}" class="inline"
                                 onsubmit="return confirmSubmit(event, {title:'Delete part?', message:'This will permanently delete {{ addslashes($part->name) }} ({{ addslashes($part->part_number) }}) from inventory. This cannot be undone.', confirmLabel:'Delete Part'})">
                                 @csrf @method('DELETE')
                                 <button type="submit"
-                                    class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
+                                    class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i>
                                     <span>Delete</span>
                                 </button>
                             </form>
+                            @endif
                         </div>
                     </td>
-                    @endif
                 </tr>
                 @empty
                 <tr>
@@ -179,17 +262,19 @@
     @if(auth()->user()->hasPermission('inventory.manage'))
     {{-- Add Modal --}}
     <div x-show="showAdd" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        @keydown.escape.window="if (showAdd) showAdd = false"
+        role="dialog" aria-modal="true"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6" @click.outside="showAdd = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="package-plus" class="w-4 h-4"></i>
+                        <i data-lucide="package-plus" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Add New Part</h3>
                 </div>
                 <button @click="showAdd = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <form method="POST" action="/inventory/spare-parts" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -216,7 +301,7 @@
                             required>
                         <button type="button" @click="openScanner('add-part')" title="Scan barcode for part number"
                             class="border border-gray-300 text-slate-700 px-3 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
-                            <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                            <i data-lucide="scan-barcode" class="w-4 h-4" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -232,14 +317,20 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Unit Price (RM) *</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Sell Price (RM) *</label>
                     <input type="number" name="unit_price" value="{{ old('unit_price') }}"
                         step="0.01" min="0" placeholder="0.00"
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
                         required>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Stock *</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Cost Price (RM)</label>
+                    <input type="number" name="cost_price" value="{{ old('cost_price', '0.00') }}"
+                        step="0.01" min="0" placeholder="0.00"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Initial Stock *</label>
                     <input type="number" name="stock" value="{{ old('stock', 0) }}" min="0"
                         class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
                         required>
@@ -256,7 +347,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Add Part
                     </button>
                 </div>
@@ -266,19 +357,21 @@
 
     {{-- Edit Modal --}}
     <div x-show="showEdit"
+        @keydown.escape.window="if (showEdit) showEdit = false"
+        role="dialog" aria-modal="true"
         x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
         style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6" @click.outside="showEdit = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Edit Part</h3>
                 </div>
                 <button @click="showEdit = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -313,11 +406,17 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Unit Price (RM) *</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Sell Price (RM) *</label>
                         <input type="number" name="unit_price" :value="part.unit_price"
                             step="0.01" min="0"
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
                             required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Cost Price (RM)</label>
+                        <input type="number" name="cost_price" :value="part.cost_price"
+                            step="0.01" min="0"
+                            class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Stock *</label>
@@ -331,6 +430,12 @@
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
                             required>
                     </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Stock Change Note (Optional)</label>
+                        <input type="text" name="adjustment_reason"
+                            placeholder="Reason if stock quantity changed (logged to Stock Ledger)"
+                            class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                    </div>
                 </div>
                 <div class="flex items-center justify-end gap-2.5 mt-5 pt-3 border-t border-gray-100">
                     <button type="button" @click="showEdit = false"
@@ -338,13 +443,72 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Save Changes
                     </button>
                 </div>
             </form>
         </div>
     </div>
+
+    {{-- Quick Stock Adjustment Modal --}}
+    <div x-show="showAdjust"
+        @keydown.escape.window="if (showAdjust) showAdjust = false"
+        role="dialog" aria-modal="true"
+        x-transition.opacity
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+        style="display:none">
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md p-6" @click.outside="showAdjust = false">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-100">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900">Quick Stock Adjustment</h3>
+                    <p class="text-xs text-gray-500 mt-0.5" x-text="adjustPart.name + ' (' + adjustPart.part_number + ')'"></p>
+                </div>
+                <button @click="showAdjust = false" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-600">Current On-Hand Stock</span>
+                <span class="text-sm font-extrabold text-slate-900" x-text="adjustPart.stock + ' units'"></span>
+            </div>
+
+            <form method="POST" :action="'/inventory/spare-parts/' + adjustPart.id + '/adjust'" class="space-y-4">
+                @csrf
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Adjustment Type *</label>
+                    <select name="action_type" x-model="adjustType"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white" required>
+                        <option value="add">Restock / Add Units (+)</option>
+                        <option value="deduct">Deduct / Write-off Units (-)</option>
+                        <option value="set">Physical Stocktake (Set Exact Count)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5"
+                        x-text="adjustType === 'set' ? 'New Physical Count *' : 'Quantity *'"></label>
+                    <input type="number" name="quantity" :min="adjustType === 'set' ? 0 : 1" value="1"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                        required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Reason / Reference *</label>
+                    <input type="text" name="reason"
+                        placeholder="e.g. Monthly stocktake, damaged seal, cash purchase"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                        required>
+                </div>
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100">
+                    <button type="button" @click="showAdjust = false"
+                        class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
+                        Confirm Adjustment
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -354,20 +518,21 @@
          inventory.manage holders, since the "Scan" button next to the
          search bar (usable by anyone) opens it too. --}}
     <div x-show="showScanner" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] flex items-center justify-center p-4"
+        role="dialog" aria-modal="true"
+        class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
         style="display:none"
         @keydown.escape.window="closeScanner()">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b">
                 <div>
                     <h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
-                        <i data-lucide="scan-barcode" class="w-5 h-5 text-blue-600"></i>
+                        <i data-lucide="scan-barcode" class="w-5 h-5 text-blue-600" aria-hidden="true"></i>
                         Barcode / QR Scanner
                     </h3>
                     <p class="text-xs text-gray-500 mt-0.5">Point your camera at a barcode or QR code</p>
                 </div>
                 <button @click="closeScanner()" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <div id="barcode-scanner-container" class="w-full bg-black" style="height: 280px;"></div>
@@ -389,8 +554,7 @@
 
 </div>
 
-{{-- html5-qrcode CDN --}}
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{{-- html5-qrcode bundled via @vite('resources/js/scanner.js') below --}}
 <script>
 let _qrScanner = null;
 window._currentScanTarget = 'search';
@@ -497,7 +661,7 @@ function handleScanResult(value, target) {
 </script>
 
 @push('scripts')
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+@vite('resources/js/scanner.js')
 @endpush
 
 @endsection

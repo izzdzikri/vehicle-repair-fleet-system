@@ -10,7 +10,11 @@ class JobCardPart extends Model
     use HasFactory;
 
     protected $fillable = [
-        'job_card_id', 'spare_part_id', 'quantity', 'unit_price',
+        'job_card_id', 'spare_part_id', 'quantity', 'unit_price', 'unit_cost',
+    ];
+
+    protected $casts = [
+        'unit_cost' => 'decimal:2',
     ];
 
     public function jobCard()

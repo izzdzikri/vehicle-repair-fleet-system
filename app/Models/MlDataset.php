@@ -58,6 +58,17 @@ class MlDataset extends Model
 
     public function getAbsolutePathAttribute(): string
     {
-        return storage_path('app/' . ltrim($this->file_path, '/'));
+        $relative = ltrim((string) $this->file_path, '/\\');
+        $datasetDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+
+        if (str_starts_with($relative, 'ml_datasets/')) {
+            return $datasetDir.DIRECTORY_SEPARATOR.substr($relative, strlen('ml_datasets/'));
+        }
+
+        if (str_starts_with($relative, 'ml_datasets\\')) {
+            return $datasetDir.DIRECTORY_SEPARATOR.substr($relative, strlen('ml_datasets\\'));
+        }
+
+        return storage_path('app/'.$relative);
     }
 }

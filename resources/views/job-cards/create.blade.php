@@ -2,16 +2,19 @@
 @section('page-title', 'Create Job Card')
 
 @section('content')
+@php
+    $prefix = auth()->user()->role === 'coordinator' ? '/coordinator' : '/admin';
+@endphp
 <div class="max-w-2xl mx-auto">
-    <a href="/admin/appointments"
-        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-xs mb-4 transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Appointments
+    <a href="{{ $prefix }}/appointments"
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm mb-4 transition">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i> Back to Appointments
     </a>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-7">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-7">
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
             <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
-                <i data-lucide="wrench" class="w-5 h-5"></i>
+                <i data-lucide="wrench" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <div>
                 <h2 class="text-xl font-extrabold text-gray-900 tracking-tight">Create & Assign Job Card</h2>
@@ -22,10 +25,10 @@
         @if($appointments->isEmpty())
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 text-sm font-medium text-amber-900 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600"></i>
+                <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600" aria-hidden="true"></i>
                 <span>No confirmed appointments available for job card dispatch.</span>
             </div>
-            <a href="/admin/appointments" class="text-xs font-bold text-amber-800 hover:underline">
+            <a href="{{ $prefix }}/appointments" class="text-xs font-bold text-amber-800 hover:underline">
                 Review Appointments &rarr;
             </a>
         </div>
@@ -42,10 +45,11 @@
             };
         @endphp
 
-        <form method="POST" action="/admin/job-cards" class="space-y-4"
+        <form method="POST" action="{{ $prefix }}/job-cards" class="space-y-4"
             x-data="{
-                selectedJobType: '',
-                selectedAppointmentId: '{{ request('appointment_id', '') }}',
+                selectedJobType: '{{ old('job_type_id', '') }}',
+                selectedAppointmentId: '{{ old('appointment_id', request('appointment_id', '')) }}',
+                selectedStaffId: '{{ old('staff_id', '') }}',
                 appointmentNotes: {{ $appointments->mapWithKeys(fn($a) => [(string)$a->id => $cleanNoteFn($a->notes)])->toJson() }},
                 diagnosisText: {{ json_encode(old('diagnosis', $cleanNoteFn($appointments->firstWhere('id', request('appointment_id'))?->notes))) }},
 
@@ -116,18 +120,19 @@
 
             {{-- Appointment --}}
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label for="job-appointment-id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                     Confirmed Appointment <span class="text-rose-500">*</span>
                 </label>
-                <select name="appointment_id"
+                <select id="job-appointment-id" name="appointment_id"
                     x-model="selectedAppointmentId"
                     @change="onAppointmentChange($event)"
+                    @error('appointment_id') aria-invalid="true" aria-describedby="job-appointment-id-error" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
                     required>
                     <option value="">Select confirmed appointment...</option>
                     @foreach($appointments as $apt)
                     <option value="{{ $apt->id }}"
-                        {{ request('appointment_id') == $apt->id ? 'selected' : '' }}>
+                        {{ (string)old('appointment_id', request('appointment_id')) === (string)$apt->id ? 'selected' : '' }}>
                         #{{ $apt->id }} — {{ $apt->vehicle->plate_number ?? '?' }}
                         | {{ $apt->service_type }}
                         | {{ \Carbon\Carbon::parse($apt->date)->format('d M Y') }} {{ $apt->time }}
@@ -135,19 +140,23 @@
                     </option>
                     @endforeach
                 </select>
+                @error('appointment_id')
+                <p id="job-appointment-id-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- Job Type --}}
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Job Type & Standard Rate</label>
-                <select name="job_type_id"
+                <label for="job-type-id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Job Type & Standard Rate</label>
+                <select id="job-type-id" name="job_type_id"
                     x-model="selectedJobType"
+                    @error('job_type_id') aria-invalid="true" aria-describedby="job-type-id-error" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                     <option value="">Select standard job type (optional)...</option>
                     @foreach($jobTypes->groupBy('category') as $cat => $types)
                     <optgroup label="{{ $cat }}">
                         @foreach($types as $jt)
-                        <option value="{{ $jt->id }}">
+                        <option value="{{ $jt->id }}" {{ (string)old('job_type_id') === (string)$jt->id ? 'selected' : '' }}>
                             {{ $jt->name }}
                             @php
                                 $mins = $jt->estimated_minutes;
@@ -161,6 +170,9 @@
                     </optgroup>
                     @endforeach
                 </select>
+                @error('job_type_id')
+                <p id="job-type-id-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
 
                 {{-- Job type info pill --}}
                 <div x-show="selectedJobType" class="mt-2.5 flex gap-2 flex-wrap" style="display:none">
@@ -175,27 +187,37 @@
 
             {{-- Assign Staff --}}
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label for="job-staff-id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                     Assign Technician / Mechanic <span class="text-rose-500">*</span>
                 </label>
 
                 @if($staff->isEmpty())
                 <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-700 font-medium">
                     No active staff accounts found in database.
+                    @if(auth()->user()->role === 'admin')
                     <a href="/admin/users" class="underline font-bold ml-1">Create a staff account first &rarr;</a>
+                    @else
+                    <span class="ml-1">Please ask an administrator to create a staff account.</span>
+                    @endif
                 </div>
                 @else
 
-                <select name="staff_id"
+                <select id="job-staff-id" name="staff_id"
+                    x-model="selectedStaffId"
+                    @error('staff_id') aria-invalid="true" aria-describedby="job-staff-id-error" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
                     required>
                     <option value="">Select technician...</option>
                     <template x-for="s in filteredStaff" :key="s.id">
                         <option :value="s.id"
+                            :selected="String(s.id) === String(selectedStaffId)"
                             x-text="s.name + ' (' + s.active_jobs + ' active job' + (s.active_jobs !== 1 ? 's' : '') + ')'">
                         </option>
                     </template>
                 </select>
+                @error('staff_id')
+                <p id="job-staff-id-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
 
                 {{-- Staff filter status --}}
                 <div class="mt-2 text-xs">
@@ -216,22 +238,55 @@
                 @endif
             </div>
 
+            {{-- Odometer In & Workshop Bay --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="job-odometer-in" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                        Odometer In (km)
+                        <span class="font-normal text-gray-400 normal-case">(optional)</span>
+                    </label>
+                    <input id="job-odometer-in" type="number" name="odometer_in" min="0" max="2000000"
+                        value="{{ old('odometer_in') }}"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                        placeholder="e.g. 85400">
+                </div>
+                <div>
+                    <label for="job-bay-number" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                        Workshop Bay / Lift
+                        <span class="font-normal text-gray-400 normal-case">(optional)</span>
+                    </label>
+                    <select id="job-bay-number" name="bay_number"
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                        <option value="">Assign bay later...</option>
+                        @foreach(\App\Models\JobCard::BAYS as $bay)
+                        <option value="{{ $bay }}" {{ old('bay_number') === $bay ? 'selected' : '' }}>
+                            {{ $bay }}{{ isset($occupiedBays[$bay]) ? ' (In use: ' . $occupiedBays[$bay] . ')' : '' }}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
             {{-- Initial Diagnosis --}}
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label for="job-diagnosis" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                     Initial Diagnosis / Work Instructions
                     <span class="font-normal text-gray-400 normal-case">(optional)</span>
                 </label>
-                <textarea name="diagnosis" rows="4"
+                <textarea id="job-diagnosis" name="diagnosis" rows="4"
                     x-model="diagnosisText"
+                    @error('diagnosis') aria-invalid="true" aria-describedby="job-diagnosis-error" @enderror
                     class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     placeholder="e.g. Engine ticking on idle, inspect brake pads and rotor wear..."></textarea>
+                @error('diagnosis')
+                <p id="job-diagnosis-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="pt-3">
                 <button type="submit"
-                    class="w-full bg-slate-900 text-white py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold shadow-xs transition flex items-center justify-center gap-2">
-                    <i data-lucide="check-circle" class="w-4 h-4"></i> Dispatch & Create Job Card
+                    class="w-full bg-slate-900 text-white py-2.5 rounded-xl hover:bg-slate-800 text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i> Dispatch & Create Job Card
                 </button>
             </div>
         </form>

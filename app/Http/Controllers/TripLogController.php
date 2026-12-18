@@ -96,9 +96,9 @@ class TripLogController extends Controller
     {
         $user = auth()->user();
 
-        // Corporate Viewer-tier PICs cannot add records
+        // Corporate Secondary (Viewer) PICs cannot add records
         if ($user->role === 'corporate' && $user->isSecondaryPic()) {
-            return back()->with('error', 'Secondary PIC (Viewer) cannot log trips. Contact your Primary PIC.');
+            return back()->with('error', 'Secondary (Viewer) PIC cannot log trips. Contact your Primary PIC.');
         }
 
         $request->validate([
@@ -147,9 +147,9 @@ class TripLogController extends Controller
     {
         $user = auth()->user();
 
-        // Corporate Viewer-tier PICs cannot delete records
+        // Corporate Secondary (Viewer) PICs cannot delete records
         if ($user->role === 'corporate' && $user->isSecondaryPic()) {
-            return back()->with('error', 'Secondary PIC (Viewer) cannot delete trip logs. Contact your Primary PIC.');
+            return back()->with('error', 'Secondary (Viewer) PIC cannot delete trip logs. Contact your Primary PIC.');
         }
 
         $vehicle = $tripLog->vehicle;

@@ -140,9 +140,13 @@ class MlPredictionComparison extends Model
         $dtReason = "Greedy recursive binary partitioning evaluated single-tree Gini impurity. Classified as {$this->dt_prediction} with {$dtConf}% sample purity at terminal leaf node.";
 
         // 3. Random Forest (Bagging) Reasoning
+        $nEstimators = (int) ($this->relationLoaded('experiment')
+            ? ($this->experiment?->hyperparams_json['rf_n_estimators'] ?? config('prediction.random_forest.n_estimators', 30))
+            : config('prediction.random_forest.n_estimators', 30))
+            ?: (int) config('prediction.random_forest.n_estimators', 30);
         $rfConf = $this->rf_confidence ?? 85.0;
-        $rfTrees = (int)round($rfConf);
-        $rfReason = "100 decorrelated decision trees were trained on bootstrap resamples (bagging) with random feature subspacing. {$rfTrees} of 100 trees voted for {$this->rf_prediction}, establishing majority ensemble consensus while mitigating single-sensor variance.";
+        $rfTrees = (int) round(($rfConf / 100) * $nEstimators);
+        $rfReason = "{$nEstimators} decorrelated decision trees were trained on bootstrap resamples (bagging) with random feature subspacing. {$rfTrees} of {$nEstimators} trees voted for {$this->rf_prediction}, establishing majority ensemble consensus while mitigating single-sensor variance.";
 
         // 4. SVM (RBF Kernel) Reasoning
         $svmConf = $this->svm_confidence ?? 95.0;
@@ -226,7 +230,7 @@ class MlPredictionComparison extends Model
                     'name'            => '3. Random Forest (Ensemble)',
                     'prediction'      => $this->rf_prediction,
                     'confidence'      => $this->rf_confidence,
-                    'vote_count'      => "{$rfTrees} / 100 Trees",
+                    'vote_count'      => "{$rfTrees} / {$nEstimators} Trees",
                     'reason'          => $rfReason,
                 ],
                 'svm' => [

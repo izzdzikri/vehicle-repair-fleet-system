@@ -9,17 +9,24 @@ use App\Models\Invoice;
 use App\Models\JobCard;
 use App\Models\JobType;
 use App\Models\MaintenanceAlert;
+use App\Models\Notification;
+use App\Models\Payment;
 use App\Models\PurchaseOrder;
+use App\Models\ServiceHistory;
 use App\Models\SparePart;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Services\MaintenancePredictionService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AdminController extends Controller
@@ -43,16 +50,28 @@ class AdminController extends Controller
                 $q->where('current_stage', '!=', 'completed');
             }])->get();
 
-        $totalVehicles = Vehicle::count();
-        $alertCounts = MaintenanceAlert::where('is_read', false)
-            ->selectRaw("
-                sum(case when urgency = 'high' then 1 else 0 end) as urgent_cnt,
-                sum(case when urgency = 'medium' then 1 else 0 end) as medium_cnt,
-                sum(case when urgency = 'low' then 1 else 0 end) as low_cnt
-            ")->first();
-        $urgentAlerts = (int) ($alertCounts->urgent_cnt ?? 0);
-        $mediumAlerts = (int) ($alertCounts->medium_cnt ?? 0);
-        $lowAlerts = (int) ($alertCounts->low_cnt ?? 0);
+        $today = today()->toDateString();
+        $staleCutoff = now()->subHours(3)->toDateTimeString();
+        $kpi = DB::selectOne("
+            SELECT
+                (SELECT COUNT(*) FROM vehicles) as total_vehicles,
+                (SELECT COUNT(*) FROM users) as total_users,
+                (SELECT COUNT(*) FROM job_cards WHERE current_stage != 'completed') as pending_jobs,
+                (SELECT COUNT(*) FROM job_cards WHERE current_stage != 'completed' AND updated_at < ?) as stale_jobs,
+                (SELECT COUNT(*) FROM spare_parts WHERE stock <= min_stock) as low_stock,
+                (SELECT COUNT(*) FROM appointments WHERE date = ?) as today_appointments,
+                (SELECT COUNT(*) FROM appointments WHERE status = 'pending') as pending_appts,
+                (SELECT COUNT(*) FROM maintenance_alerts WHERE is_read = 0 AND urgency = 'high') as urgent_cnt,
+                (SELECT COUNT(*) FROM maintenance_alerts WHERE is_read = 0 AND urgency = 'medium') as medium_cnt,
+                (SELECT COUNT(*) FROM maintenance_alerts WHERE is_read = 0 AND urgency = 'low') as low_cnt,
+                (SELECT COUNT(DISTINCT vehicle_id) FROM maintenance_alerts WHERE is_read = 0 AND urgency IN ('high', 'medium')) as vehicles_at_risk
+        ", [$staleCutoff, $today]);
+
+        $totalVehicles = (int) ($kpi->total_vehicles ?? 0);
+        $urgentAlerts = (int) ($kpi->urgent_cnt ?? 0);
+        $mediumAlerts = (int) ($kpi->medium_cnt ?? 0);
+        $lowAlerts = (int) ($kpi->low_cnt ?? 0);
+        $vehiclesAtRisk = (int) ($kpi->vehicles_at_risk ?? 0);
 
         $upcomingPredictions = MaintenanceAlert::with(['vehicle.owner.company', 'jobType', 'verifier'])
             ->where('is_read', false)
@@ -61,18 +80,12 @@ class AdminController extends Controller
             ->take(6)
             ->get();
 
-        $topHighUrgencyAlerts = MaintenanceAlert::with(['vehicle.owner.company', 'jobType', 'verifier'])
-            ->where('is_read', false)
+        $topHighUrgencyAlerts = $upcomingPredictions
             ->where('urgency', 'high')
-            ->orderBy('predicted_due_date')
             ->take(5)
-            ->get();
+            ->values();
 
         // Calculate fleet health index percentage
-        $vehiclesAtRisk = MaintenanceAlert::whereIn('urgency', ['high', 'medium'])
-            ->where('is_read', false)
-            ->distinct('vehicle_id')
-            ->count('vehicle_id');
         $fleetHealthScore = $totalVehicles > 0
             ? max(0, min(100, round((($totalVehicles - $vehiclesAtRisk) / $totalVehicles) * 100)))
             : 100;
@@ -88,14 +101,12 @@ class AdminController extends Controller
 
         return view('admin.dashboard', [
             'totalVehicles' => $totalVehicles,
-            'totalUsers' => User::count(),
-            'pendingJobs' => JobCard::where('current_stage', '!=', 'completed')->count(),
-            'lowStock' => SparePart::whereColumn('stock', '<=', 'min_stock')->count(),
-            'todayAppointments' => Appointment::where('date', today()->toDateString())->count(),
-            'pendingAppts' => Appointment::where('status', 'pending')->count(),
-            'staleJobs' => JobCard::where('current_stage', '!=', 'completed')
-                ->where('updated_at', '<', now()->subHours(3))
-                ->count(),
+            'totalUsers' => (int) ($kpi->total_users ?? 0),
+            'pendingJobs' => (int) ($kpi->pending_jobs ?? 0),
+            'lowStock' => (int) ($kpi->low_stock ?? 0),
+            'todayAppointments' => (int) ($kpi->today_appointments ?? 0),
+            'pendingAppts' => (int) ($kpi->pending_appts ?? 0),
+            'staleJobs' => (int) ($kpi->stale_jobs ?? 0),
             'recentJobs' => $recentJobs,
             'staffWorkload' => $staffWorkload,
             'urgentAlerts' => $urgentAlerts,
@@ -133,7 +144,7 @@ class AdminController extends Controller
 
         $users = $base->with('company')->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
 
-        $jobTypes = JobType::orderBy('category')->get();
+        $jobTypes = JobType::cachedAll();
 
         return view('admin.users', compact('users', 'jobTypes', 'search', 'totalUsers'));
     }
@@ -167,18 +178,6 @@ class AdminController extends Controller
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        // Same PIC-safety guard as the dedicated toggle action: a plain
-        // profile-edit save can also flip status to inactive, so it needs
-        // the same protection as toggleStatus() below.
-        if ($request->status === 'inactive' && $user->status === 'active' && $user->role === 'corporate') {
-            if ($user->isLastActivePicOfCompany()) {
-                return back()->with('error', 'Cannot deactivate — this is the last active PIC for '.($user->company->name ?? 'this company').'.')->withInput();
-            }
-            if ($user->isLastActivePrimaryPicOfCompany()) {
-                return back()->with('error', 'Cannot deactivate — this is the last active Primary PIC for '.($user->company->name ?? 'this company').'. Add a new Primary PIC first.')->withInput();
-            }
-        }
-
         $data = [
             'name' => $request->name,
             'username' => $request->username,
@@ -188,13 +187,6 @@ class AdminController extends Controller
             'company_id' => $request->company_id,
         ];
 
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar) {
-                Storage::disk('public')->delete($user->avatar);
-            }
-            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
-        }
-
         if ($request->filled('password')) {
             $request->validate([
                 'password' => ['confirmed', Password::defaults()],
@@ -203,7 +195,74 @@ class AdminController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
-        $user->update($data);
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        }
+
+        // Lock parent company row(s) before checking PIC safety guards or
+        // company PIC limits so concurrent admin/account-request edits serialize.
+        $error = DB::transaction(function () use ($request, $user, $data) {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $oldCompanyId = $lockedUser->company_id ? (int) $lockedUser->company_id : null;
+            $newCompanyId = $request->filled('company_id') ? (int) $request->company_id : null;
+
+            $companyIds = collect([$oldCompanyId, $newCompanyId])
+                ->filter()
+                ->unique()
+                ->sort()
+                ->values();
+
+            // Lock all involved Company rows in ascending id order in one query
+            // to prevent AB-BA deadlocks when concurrent requests touch the same pair.
+            $lockedCompanies = $companyIds->isEmpty()
+                ? collect()
+                : Company::whereIn('id', $companyIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+            if ($lockedUser->role === 'corporate') {
+                $leavingCompany = $oldCompanyId !== null && $oldCompanyId !== $newCompanyId;
+                $deactivating = $request->status === 'inactive' && $lockedUser->status === 'active';
+
+                if (($deactivating || ($leavingCompany && $lockedUser->status === 'active')) && $oldCompanyId !== null) {
+                    $oldName = $lockedCompanies->get($oldCompanyId)?->name ?? 'this company';
+                    if ($lockedUser->isLastActivePicOfCompany()) {
+                        return 'Cannot deactivate — this is the last active PIC for '.$oldName.'.';
+                    }
+                    if ($lockedUser->isLastActivePrimaryPicOfCompany()) {
+                        return 'Cannot deactivate — this is the last active Primary PIC for '.$oldName.'. Add a new Primary PIC first.';
+                    }
+                }
+
+                $enteringOrReactivating = $request->status === 'active'
+                    && $newCompanyId !== null
+                    && ($newCompanyId !== $oldCompanyId || $lockedUser->status !== 'active');
+
+                if ($enteringOrReactivating) {
+                    $targetCompany = $lockedCompanies->get($newCompanyId);
+                    if ($targetCompany) {
+                        $picRole = $lockedUser->pic_role ?? 'primary';
+                        $prefix = $newCompanyId !== $oldCompanyId ? 'Cannot assign company — ' : 'Cannot activate — ';
+                        if ($limitError = $targetCompany->picLimitViolation($picRole, $prefix)) {
+                            return $limitError;
+                        }
+                    }
+                }
+            }
+
+            $lockedUser->update($data);
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error)->withInput();
+        }
 
         return back()->with('success', 'User updated successfully.');
     }
@@ -248,24 +307,41 @@ class AdminController extends Controller
             return back()->with('error', 'You cannot deactivate your own account.');
         }
 
-        $newStatus = $user->status === 'active' ? 'inactive' : 'active';
+        $result = DB::transaction(function () use ($user) {
+            $lockedCompany = null;
+            if ($user->role === 'corporate' && $user->company_id) {
+                $lockedCompany = Company::whereKey($user->company_id)->lockForUpdate()->first();
+            }
 
-        // Only the active -> inactive direction can strand a company;
-        // reactivating a PIC is always safe. Same guard the
-        // account-request approval flow enforces, so a corporate user
-        // can't be silently deactivated through this direct admin
-        // action and bypass that safety check.
-        if ($newStatus === 'inactive' && $user->role === 'corporate') {
-            if ($user->isLastActivePicOfCompany()) {
-                return back()->with('error', 'Cannot deactivate — this is the last active PIC for '.($user->company->name ?? 'this company').'.');
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $newStatus = $lockedUser->status === 'active' ? 'inactive' : 'active';
+
+            if ($newStatus === 'inactive' && $lockedUser->role === 'corporate') {
+                if ($lockedUser->isLastActivePicOfCompany()) {
+                    return ['error' => 'Cannot deactivate — this is the last active PIC for '.($lockedUser->company->name ?? 'this company').'.'];
+                }
+                if ($lockedUser->isLastActivePrimaryPicOfCompany()) {
+                    return ['error' => 'Cannot deactivate — this is the last active Primary PIC for '.($lockedUser->company->name ?? 'this company').'. The company would be left with Secondary (Viewer) access only. Add a new Primary PIC first.'];
+                }
             }
-            if ($user->isLastActivePrimaryPicOfCompany()) {
-                return back()->with('error', 'Cannot deactivate — this is the last active Primary PIC for '.($user->company->name ?? 'this company').'. The company would be left with Viewer-only access. Add a new Primary PIC first.');
+
+            if ($newStatus === 'active' && $lockedUser->role === 'corporate' && $lockedCompany) {
+                $picRole = $lockedUser->pic_role ?? 'primary';
+                if ($limitError = $lockedCompany->picLimitViolation($picRole, 'Cannot activate — ')) {
+                    return ['error' => $limitError];
+                }
             }
+
+            $lockedUser->update(['status' => $newStatus]);
+
+            return ['error' => null, 'status' => $newStatus, 'user' => $lockedUser];
+        });
+
+        if ($result['error'] !== null) {
+            return back()->with('error', $result['error']);
         }
 
-        $user->update(['status' => $newStatus]);
-        ActivityLog::record('user.status_changed', "Set {$user->name}'s status to {$newStatus}", $user);
+        ActivityLog::record('user.status_changed', "Set {$result['user']->name}'s status to {$result['status']}", $result['user']);
 
         return back()->with('success', 'User status updated.');
     }
@@ -276,30 +352,45 @@ class AdminController extends Controller
             return back()->with('error', 'You cannot delete your own account.');
         }
 
-        // Same PIC-safety guard as toggleStatus() — deletion is even
-        // more permanent, so it needs it at least as much.
-        if ($user->role === 'corporate') {
-            if ($user->isLastActivePicOfCompany()) {
-                return back()->with('error', 'Cannot delete — this is the last active PIC for '.($user->company->name ?? 'this company').'.');
+        $avatarToDelete = $user->avatar;
+
+        $error = DB::transaction(function () use ($user) {
+            if ($user->role === 'corporate' && $user->company_id) {
+                Company::whereKey($user->company_id)->lockForUpdate()->first();
             }
-            if ($user->isLastActivePrimaryPicOfCompany()) {
-                return back()->with('error', 'Cannot delete — this is the last active Primary PIC for '.($user->company->name ?? 'this company').'. Add a new Primary PIC first.');
+
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedUser->role === 'corporate') {
+                if ($lockedUser->isLastActivePicOfCompany()) {
+                    return 'Cannot delete — this is the last active PIC for '.($lockedUser->company->name ?? 'this company').'.';
+                }
+                if ($lockedUser->isLastActivePrimaryPicOfCompany()) {
+                    return 'Cannot delete — this is the last active Primary PIC for '.($lockedUser->company->name ?? 'this company').'. Add a new Primary PIC first.';
+                }
             }
+
+            $userVehicleIds = Vehicle::where('user_id', $lockedUser->id)->pluck('id');
+            if (JobCard::whereIn('vehicle_id', $userVehicleIds)->where('current_stage', '!=', 'completed')->exists()) {
+                return 'Cannot delete user with vehicles currently in repair.';
+            }
+            if (Invoice::whereHas('jobCard.vehicle', fn ($q) => $q->where('user_id', $lockedUser->id))->whereIn('status', ['unpaid', 'partial'])->exists()) {
+                return 'Cannot delete user with outstanding unpaid invoices.';
+            }
+
+            ActivityLog::record('user.deleted', "Deleted user: {$lockedUser->name} ({$lockedUser->email})", $lockedUser);
+            $lockedUser->delete();
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
         }
 
-        $userVehicleIds = Vehicle::where('user_id', $user->id)->pluck('id');
-        if (JobCard::whereIn('vehicle_id', $userVehicleIds)->where('current_stage', '!=', 'completed')->exists()) {
-            return back()->with('error', 'Cannot delete user with vehicles currently in repair.');
+        if ($avatarToDelete) {
+            Storage::disk('public')->delete($avatarToDelete);
         }
-        if (Invoice::whereHas('jobCard.vehicle', fn ($q) => $q->where('user_id', $user->id))->where('status', '!=', 'paid')->exists()) {
-            return back()->with('error', 'Cannot delete user with outstanding unpaid invoices.');
-        }
-
-        ActivityLog::record('user.deleted', "Deleted user: {$user->name} ({$user->email})", $user);
-        if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
-        }
-        $user->delete();
 
         return back()->with('success', 'User deleted.');
     }
@@ -314,7 +405,7 @@ class AdminController extends Controller
 
     public function storeCompany(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:100',
             'registration_no' => 'nullable|string|max:50',
             'address' => 'nullable|string',
@@ -322,7 +413,7 @@ class AdminController extends Controller
             'email' => 'nullable|email',
             'person_in_charge' => 'nullable|string|max:100',
         ]);
-        Company::create($request->validated());
+        Company::create($validated);
 
         return back()->with('success', 'Company added.');
     }
@@ -330,29 +421,260 @@ class AdminController extends Controller
     public function showCompany(Company $company)
     {
         $company->load('representatives');
+        $companyUserIds = $company->representatives->pluck('id');
 
-        return view('admin.company-show', compact('company'));
+        $vehicles = $companyUserIds->isEmpty()
+            ? collect()
+            : Vehicle::whereIn('user_id', $companyUserIds)
+                ->with('owner')
+                ->orderBy('plate_number')
+                ->get();
+
+        $invoices = $companyUserIds->isEmpty()
+            ? collect()
+            : Invoice::where('status', '!=', 'void')
+                ->whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $companyUserIds))
+                ->with(['jobCard.vehicle', 'jobCard.appointment.user', 'payments'])
+                ->orderByRaw("CASE WHEN status IN ('unpaid', 'partial') THEN 0 ELSE 1 END")
+                ->orderByRaw('COALESCE(due_date, created_at) ASC')
+                ->get();
+
+        $openInvoices = $invoices->whereIn('status', ['unpaid', 'partial'])->values();
+
+        $totalBilled = round((float) $invoices->sum('total'), 2);
+        $totalPaid = round((float) $invoices->sum('amount_paid'), 2);
+        $outstandingBalance = round((float) $openInvoices->sum(fn ($inv) => $inv->balance), 2);
+        $today = now()->startOfDay();
+        $overdueBalance = round((float) $openInvoices->filter(function ($inv) use ($today) {
+            $due = $inv->due_date ? $inv->due_date->copy()->startOfDay() : $inv->created_at->copy()->startOfDay();
+
+            return $due->lt($today);
+        })->sum(fn ($inv) => $inv->balance), 2);
+
+        return view('admin.company-show', compact(
+            'company',
+            'vehicles',
+            'invoices',
+            'openInvoices',
+            'totalBilled',
+            'totalPaid',
+            'outstandingBalance',
+            'overdueBalance'
+        ));
+    }
+
+    public function batchPayment(Request $request, Company $company)
+    {
+        $validated = $request->validate([
+            'invoice_ids' => 'required|array|min:1',
+            'invoice_ids.*' => 'integer|exists:invoices,id',
+            'method' => 'required|in:cash,duitnow_qr,bank_transfer,card,ewallet,online',
+            'reference_no' => 'nullable|string|max:100',
+            'paid_at' => 'nullable|date',
+            'amount' => 'nullable|numeric|min:0.01',
+            'notes' => 'nullable|string|max:255',
+        ]);
+
+        $companyUserIds = User::where('company_id', $company->id)->pluck('id');
+
+        try {
+            $result = DB::transaction(function () use ($request, $validated, $company, $companyUserIds) {
+                $lockedInvoices = Invoice::whereIn('id', $validated['invoice_ids'])
+                    ->orderByRaw('COALESCE(due_date, created_at) ASC')
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->with('jobCard.appointment')
+                    ->get();
+
+                if ($lockedInvoices->isEmpty()) {
+                    throw new \InvalidArgumentException('No valid invoices selected for settlement.');
+                }
+
+                foreach ($lockedInvoices as $inv) {
+                    $ownerId = $inv->jobCard?->appointment?->user_id;
+                    if (! $ownerId || ! $companyUserIds->contains($ownerId)) {
+                        throw new \InvalidArgumentException('One or more selected invoices do not belong to this company.');
+                    }
+
+                    if (! in_array($inv->status, ['unpaid', 'partial'], true) || (float) $inv->balance <= 0) {
+                        throw new \InvalidArgumentException("Invoice {$inv->invoice_number} is not open for payment.");
+                    }
+                }
+
+                $selectedBalance = round((float) $lockedInvoices->sum(fn ($i) => $i->balance), 2);
+                $lumpSum = $request->filled('amount')
+                    ? round((float) $request->input('amount'), 2)
+                    : $selectedBalance;
+
+                if ($lumpSum > $selectedBalance + 0.001) {
+                    throw new \InvalidArgumentException(
+                        'Payment amount (RM '.number_format($lumpSum, 2).') exceeds the combined balance of selected invoices (RM '.number_format($selectedBalance, 2).').'
+                    );
+                }
+
+                $remaining = $lumpSum;
+                $allocatedTotal = 0.0;
+                $settledNumbers = [];
+                $batchNote = trim(($validated['notes'] ?? '')." [Batch settlement — {$company->name}]");
+
+                foreach ($lockedInvoices as $inv) {
+                    if ($remaining <= 0) {
+                        break;
+                    }
+
+                    $alloc = round(min($remaining, (float) $inv->balance), 2);
+                    if ($alloc <= 0) {
+                        continue;
+                    }
+
+                    Payment::create([
+                        'invoice_id' => $inv->id,
+                        'amount' => $alloc,
+                        'method' => $validated['method'],
+                        'reference_no' => $validated['reference_no'] ?? null,
+                        'paid_at' => $validated['paid_at'] ?? now(),
+                        'recorded_by' => auth()->id(),
+                        'notes' => $batchNote,
+                    ]);
+
+                    $inv->recalculate();
+                    $settledNumbers[] = $inv->invoice_number;
+                    $allocatedTotal = round($allocatedTotal + $alloc, 2);
+                    $remaining = round($remaining - $alloc, 2);
+                }
+
+                ActivityLog::record(
+                    'company.batch_payment',
+                    'Recorded batch payment of RM '.number_format($allocatedTotal, 2).' across '.count($settledNumbers)." invoice(s) for {$company->name}: ".implode(', ', $settledNumbers),
+                    $company
+                );
+
+                return [
+                    'count' => count($settledNumbers),
+                    'total' => $allocatedTotal,
+                    'numbers' => $settledNumbers,
+                ];
+            });
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        if ($companyUserIds->isNotEmpty()) {
+            Notification::sendToMany(
+                $companyUserIds,
+                'Fleet Payment Recorded',
+                'Batch payment of RM '.number_format($result['total'], 2)." recorded across {$result['count']} invoice(s).",
+                '/client/invoices'
+            );
+        }
+
+        return back()->with('success', 'Batch payment of RM '.number_format($result['total'], 2)." recorded across {$result['count']} invoice(s).");
+    }
+
+    public function companyStatementPdf(Request $request, Company $company)
+    {
+        $companyUserIds = User::where('company_id', $company->id)->pluck('id');
+        $vehicles = $companyUserIds->isEmpty()
+            ? collect()
+            : Vehicle::whereIn('user_id', $companyUserIds)->with('owner')->orderBy('plate_number')->get();
+        $vehicleIds = $vehicles->pluck('id');
+
+        $month = (string) $request->input('month', 'all');
+
+        $historyQuery = $vehicleIds->isEmpty()
+            ? ServiceHistory::whereRaw('1 = 0')
+            : ServiceHistory::whereIn('vehicle_id', $vehicleIds)->with(['vehicle', 'jobCard']);
+
+        $invoicesQuery = $companyUserIds->isEmpty()
+            ? Invoice::whereRaw('1 = 0')
+            : Invoice::where('status', '!=', 'void')
+                ->whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $companyUserIds))
+                ->with(['jobCard.vehicle', 'jobCard.appointment.user', 'payments']);
+
+        if ($month !== 'all') {
+            try {
+                $period = Carbon::createFromFormat('Y-m', $month);
+                $historyQuery->whereBetween('service_date', [
+                    $period->copy()->startOfMonth()->toDateString(),
+                    $period->copy()->endOfMonth()->toDateString(),
+                ]);
+                $invoicesQuery->whereBetween('created_at', [
+                    $period->copy()->startOfMonth()->startOfDay(),
+                    $period->copy()->endOfMonth()->endOfDay(),
+                ]);
+            } catch (\Exception $e) {
+                $month = 'all';
+            }
+        }
+
+        $serviceHistory = $historyQuery->latest('service_date')->get();
+        $invoices = $invoicesQuery->latest()->get();
+
+        $totalSpent = (float) $serviceHistory->sum('cost');
+        if ($totalSpent == 0 && $invoices->isNotEmpty()) {
+            $totalSpent = (float) $invoices->sum('total');
+        }
+
+        $totalInvoiced = (float) $invoices->sum('total');
+        $totalPaid = (float) $invoices->sum('amount_paid');
+        $outstandingBalance = (float) $invoices->sum(fn ($i) => $i->balance);
+        $totalServices = $serviceHistory->count();
+
+        $vehicleSummary = $vehicles->map(function ($vehicle) use ($serviceHistory, $invoices) {
+            $vHistory = $serviceHistory->where('vehicle_id', $vehicle->id);
+            $vInvoices = $invoices->filter(fn ($inv) => $inv->jobCard?->vehicle_id === $vehicle->id);
+            $spend = (float) $vHistory->sum('cost');
+            if ($spend == 0 && $vInvoices->isNotEmpty()) {
+                $spend = (float) $vInvoices->sum('total');
+            }
+
+            return [
+                'vehicle' => $vehicle,
+                'service_count' => $vHistory->count(),
+                'total_spend' => $spend,
+                'last_service' => $vHistory->sortByDesc('service_date')->first()?->service_date,
+            ];
+        })->sortByDesc('total_spend')->values();
+
+        $pdf = Pdf::loadView('client.statement-pdf', compact(
+            'company',
+            'vehicles',
+            'serviceHistory',
+            'invoices',
+            'totalSpent',
+            'totalInvoiced',
+            'totalPaid',
+            'outstandingBalance',
+            'totalServices',
+            'vehicleSummary',
+            'month'
+        ))->setPaper('a4', 'portrait');
+
+        $safeName = Str::slug($company->name ?: 'Corporate-Fleet');
+
+        return $pdf->download("Fleet-Statement-{$safeName}-{$month}.pdf");
     }
 
     // Job Types
     public function jobTypes()
     {
-        $jobTypes = JobType::orderBy('category')->get();
+        $jobTypes = JobType::cachedAll();
 
         return view('admin.job-types', compact('jobTypes'));
     }
 
     public function storeJobType(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'category' => 'required|string',
+            'category' => 'required|string|max:50',
             'estimated_minutes' => 'required|integer|min:5',
             'base_price' => 'required|numeric|min:0',
+            'description' => 'nullable|string',
             'interval_km' => 'nullable|integer|min:1',
             'interval_months' => 'nullable|integer|min:1',
         ]);
-        JobType::create($request->validated());
+        JobType::create($validated);
 
         return back()->with('success', 'Job type added.');
     }

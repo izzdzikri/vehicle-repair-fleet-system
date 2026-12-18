@@ -14,14 +14,16 @@ use App\Models\JobType;
 use App\Services\Prediction\DataPreprocessingService;
 use App\Services\Prediction\DatasetImportService;
 use App\Services\Prediction\InSystemTrainingPipeline;
+use App\Services\PythonRunner;
+use App\Support\CsvSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -45,7 +47,8 @@ class PredictiveAnalyticsController extends Controller
 
         $predictions = collect();
         if ($latestCompleted) {
-            $predictions = MlPredictionComparison::where('experiment_id', $latestCompleted->id)
+            $predictions = MlPredictionComparison::with('verifier')
+                ->where('experiment_id', $latestCompleted->id)
                 ->latest()->paginate(50);
         }
 
@@ -72,28 +75,64 @@ class PredictiveAnalyticsController extends Controller
 
     // ─────────────────────────── Dataset Upload ───────────────────────────────
 
-    public function uploadDataset(Request $request)
+    private function resolveDatasetExtension(\Illuminate\Http\UploadedFile $file): ?string
+    {
+        $mime = strtolower((string) $file->getMimeType());
+        $guessed = strtolower((string) $file->guessExtension());
+
+        // Reject legacy BIFF .xls explicitly; only .csv and OOXML .xlsx are supported.
+        if ($mime === 'application/vnd.ms-excel' || $guessed === 'xls') {
+            return null;
+        }
+
+        if (in_array($mime, ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'], true) || $guessed === 'xlsx') {
+            return 'xlsx';
+        }
+
+        if (in_array($mime, ['text/csv', 'text/plain', 'application/csv', 'text/x-csv'], true) || in_array($guessed, ['csv', 'txt'], true)) {
+            return 'csv';
+        }
+
+        return null;
+    }
+
+    public function uploadDataset(Request $request, DatasetImportService $importService)
     {
         $request->validate([
-            'dataset_file'  => 'required|file|mimes:csv,xlsx,xls|max:20480',
+            'dataset_file'  => 'required|file|mimes:csv,xlsx,txt|max:20480',
             'dataset_name'  => 'required|string|max:100',
             'source_type'   => 'required|in:synthetic,kaggle_benchmark,system_live,unlabeled_test',
+        ], [
+            'dataset_file.mimes' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.',
         ]);
 
         $file = $request->file('dataset_file');
-        $filename = Str::slug($request->dataset_name) . '_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
-        $path = $file->storeAs('ml_datasets', $filename);
+        $ext = $this->resolveDatasetExtension($file);
 
-        // Quick row count
-        $fullPath = Storage::path($path);
-        $rowCount = 0;
-        if (($handle = fopen($fullPath, 'r')) !== false) {
-            while (fgetcsv($handle) !== false) {
-                $rowCount++;
-            }
-            fclose($handle);
+        if ($ext === null) {
+            return back()->withErrors(['dataset_file' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.']);
         }
-        $rowCount = max(0, $rowCount - 1); // subtract header
+
+        $datasetDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+        File::ensureDirectoryExists($datasetDir);
+
+        $filename = Str::slug($request->dataset_name) . '_' . now()->format('Ymd_His') . '_' . Str::random(6) . '.' . $ext;
+        $file->move($datasetDir, $filename);
+
+        $path = 'ml_datasets/' . $filename;
+        $fullPath = $datasetDir . DIRECTORY_SEPARATOR . $filename;
+
+        try {
+            $parsed = $ext === 'csv'
+                ? $importService->readCsv($fullPath, null)
+                : $importService->readXlsx($fullPath, null);
+        } catch (\Throwable $e) {
+            File::delete($fullPath);
+
+            return back()->with('error', 'Could not parse uploaded dataset file: ' . $e->getMessage());
+        }
+
+        $rowCount = (int) ($parsed['total_rows'] ?? 0);
 
         $dataset = MlDataset::create([
             'name'        => $request->dataset_name,
@@ -113,14 +152,24 @@ class PredictiveAnalyticsController extends Controller
     public function previewDataset(Request $request, DatasetImportService $importService): JsonResponse
     {
         $request->validate([
-            'dataset_file' => 'required|file|mimes:csv,xlsx,xls,txt|max:20480',
+            'dataset_file' => 'required|file|mimes:csv,xlsx,txt|max:20480',
+        ], [
+            'dataset_file.mimes' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.',
         ]);
 
         $file = $request->file('dataset_file');
+        $ext = $this->resolveDatasetExtension($file);
+        if ($ext === null) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.',
+            ], 422);
+        }
+
         $tempPath = $file->getRealPath();
 
         try {
-            $preview = $importService->previewFile($tempPath, 5, $file->getClientOriginalExtension());
+            $preview = $importService->previewFile($tempPath, 5, $ext);
 
             return response()->json([
                 'status'            => 'success',
@@ -145,13 +194,20 @@ class PredictiveAnalyticsController extends Controller
     public function importMappedDataset(Request $request, DatasetImportService $importService)
     {
         $request->validate([
-            'dataset_file'   => 'required|file|mimes:csv,xlsx,xls,txt|max:20480',
+            'dataset_file'   => 'required|file|mimes:csv,xlsx,txt|max:20480',
             'dataset_name'   => 'required|string|max:100',
             'source_type'    => 'required|in:synthetic,kaggle_benchmark,system_live,unlabeled_test',
             'column_mapping' => 'required|array',
+        ], [
+            'dataset_file.mimes' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.',
         ]);
 
         $file = $request->file('dataset_file');
+        $ext = $this->resolveDatasetExtension($file);
+        if ($ext === null) {
+            return back()->withErrors(['dataset_file' => 'Legacy .xls or unsupported format. Save as .xlsx or .csv.']);
+        }
+
         $tempPath = $file->getRealPath();
         $mapping = (array) $request->input('column_mapping');
 
@@ -162,7 +218,7 @@ class PredictiveAnalyticsController extends Controller
                 'user_id'       => Auth::id(),
                 'impute'        => true,
                 'clip_outliers' => true,
-            ], $file->getClientOriginalExtension());
+            ], $ext);
 
             return redirect()
                 ->route('admin.predictive-analytics.index', ['tab' => 'data'])
@@ -184,7 +240,9 @@ class PredictiveAnalyticsController extends Controller
 
         $filename = 'system_live_export_' . now()->format('Ymd_His') . '.csv';
         $path = 'ml_datasets/' . $filename;
-        $fullPath = storage_path('app/' . $path);
+        $datasetDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+        File::ensureDirectoryExists($datasetDir);
+        $fullPath = $datasetDir . DIRECTORY_SEPARATOR . $filename;
 
         $headers = array_keys($rows->first());
         $fp = fopen($fullPath, 'w');
@@ -207,7 +265,7 @@ class PredictiveAnalyticsController extends Controller
 
     // ─────────────────────────── Generate Synthetic Data ─────────────────────
 
-    public function generateSyntheticData(Request $request)
+    public function generateSyntheticData(Request $request, PythonRunner $pythonRunner)
     {
         $rows = (int) $request->input('rows', 600);
         $rows = max(100, min($rows, 2000));
@@ -228,29 +286,28 @@ class PredictiveAnalyticsController extends Controller
 
         $seed = (int) $request->input('seed', 42);
 
-        $outputDir = storage_path('app/ml_datasets');
+        $outputDir = rtrim((string) config('ml.dataset_dir', storage_path('app/ml_datasets')), '/\\');
+        File::ensureDirectoryExists($outputDir);
         $scriptPath = storage_path('app/ml_engine/generate_sample_datasets.py');
 
-        $result = Process::timeout(120)->run([
-            'python3', $scriptPath,
+        $run = $pythonRunner->run($scriptPath, [
             '--output_dir', $outputDir,
             '--rows', (string) $rows,
             '--noise', (string) $noise,
             '--missing', (string) $missing,
             '--bias', $bias,
             '--seed', (string) $seed,
-        ]);
+        ], 120);
 
-        if (! $result->successful()) {
-            Log::error('ML dataset generator failed', ['stderr' => $result->errorOutput()]);
-            return back()->with('error', 'Dataset generator failed: ' . Str::limit($result->errorOutput(), 200));
+        if (! $run['ok']) {
+            return back()->with('error', $run['error']);
         }
 
         $noisePct = round($noise * 100);
         $noiseLabel = "{$noisePct}% noise";
 
         // Parse the JSON output section
-        $output = $result->output();
+        $output = $run['output'];
         $jsonStart = strpos($output, '[JSON_OUTPUT]');
         if ($jsonStart !== false) {
             $jsonStr = trim(substr($output, $jsonStart + strlen('[JSON_OUTPUT]')));
@@ -457,7 +514,7 @@ class PredictiveAnalyticsController extends Controller
             return back()->with('error', 'Cannot delete dataset — it has associated experiments.');
         }
 
-        Storage::delete($dataset->file_path);
+        File::delete($dataset->absolute_path);
         $dataset->delete();
 
         return back()->with('success', 'Dataset deleted.');
@@ -668,6 +725,7 @@ class PredictiveAnalyticsController extends Controller
         $rows = collect();
 
         $vehicles = Vehicle::with(['serviceHistory.jobCard.jobType', 'tripLogs', 'owner'])->get();
+        $jobTypes = JobType::cachedIntervals();
 
         foreach ($vehicles as $vehicle) {
             $vehicleAge = $today->year - (int) $vehicle->year;
@@ -695,9 +753,6 @@ class PredictiveAnalyticsController extends Controller
                 'mountain' => 1.30, 'mixed' => 1.00
             ];
             $terrainSeverity = $terrainSeverityMap[$dominantTerrain] ?? 1.00;
-
-            // Per service type
-            $jobTypes = JobType::whereNotNull('interval_km')->orWhereNotNull('interval_months')->get();
 
             foreach ($jobTypes as $jobType) {
                 // Find last service of this type
@@ -744,15 +799,21 @@ class PredictiveAnalyticsController extends Controller
 
     private function getVerificationStats(): array
     {
-        $total = MlPredictionComparison::count();
+        $row = MlPredictionComparison::selectRaw("
+            count(*) as total,
+            coalesce(sum(case when staff_verification_status = 'verified_correct' then 1 else 0 end), 0) as verified,
+            coalesce(sum(case when staff_verification_status = 'verified_incorrect' then 1 else 0 end), 0) as incorrect
+        ")->first();
+
+        $total = (int) ($row->total ?? 0);
         if ($total === 0) {
             return ['total' => 0, 'verified' => 0, 'incorrect' => 0, 'pending' => 0, 'accuracy_rate' => null];
         }
 
-        $verified   = MlPredictionComparison::where('staff_verification_status', 'verified_correct')->count();
-        $incorrect  = MlPredictionComparison::where('staff_verification_status', 'verified_incorrect')->count();
-        $reviewed   = $verified + $incorrect;
-        $rate       = $reviewed > 0 ? round(($verified / $reviewed) * 100, 1) : null;
+        $verified  = (int) ($row->verified ?? 0);
+        $incorrect = (int) ($row->incorrect ?? 0);
+        $reviewed  = $verified + $incorrect;
+        $rate      = $reviewed > 0 ? round(($verified / $reviewed) * 100, 1) : null;
 
         return [
             'total'         => $total,
@@ -804,47 +865,38 @@ class PredictiveAnalyticsController extends Controller
 
         $metrics = $selectedExperiment->metrics->keyBy('algorithm');
 
-        // Detailed Confidence Statistics across all models
-        $allPredsQuery = $selectedExperiment->predictions();
-        $totalCount = (clone $allPredsQuery)->count();
+        // Detailed Confidence Statistics across all models in one aggregate query
+        $agg = $selectedExperiment->predictions()->selectRaw("
+            count(*) as total_rows,
+            coalesce(avg(rb_confidence), 0) as avg_rb,
+            coalesce(avg(dt_confidence), 0) as avg_dt,
+            coalesce(avg(rf_confidence), 0) as avg_rf,
+            coalesce(avg(svm_confidence), 0) as avg_svm,
+            coalesce(avg(lr_confidence), 0) as avg_lr,
+            coalesce(sum(case when rf_confidence >= 85 then 1 else 0 end), 0) as high_count,
+            coalesce(sum(case when rf_confidence >= 65 and rf_confidence <= 84.99 then 1 else 0 end), 0) as mod_count,
+            coalesce(sum(case when rf_confidence < 65 then 1 else 0 end), 0) as low_count,
+            coalesce(sum(case when agreement_rate in ('5/5', '4/4') then 1 else 0 end), 0) as unanimous_count,
+            coalesce(sum(case when agreement_rate in ('4/5', '3/5', '3/4') then 1 else 0 end), 0) as majority_count,
+            coalesce(sum(case when agreement_rate not like '5/%' and agreement_rate not like '4/%' and agreement_rate not like '3/%' then 1 else 0 end), 0) as split_count,
+            coalesce(sum(case when rb_prediction is not null and (rf_prediction != rb_prediction or dt_prediction != rb_prediction or svm_prediction != rb_prediction or lr_prediction != rb_prediction) then 1 else 0 end), 0) as ml_vs_rb_diff
+        ")->first();
 
-        $avgRbConf  = (float) (clone $allPredsQuery)->whereNotNull('rb_confidence')->avg('rb_confidence');
-        $avgDtConf  = (float) (clone $allPredsQuery)->whereNotNull('dt_confidence')->avg('dt_confidence');
-        $avgRfConf  = (float) (clone $allPredsQuery)->whereNotNull('rf_confidence')->avg('rf_confidence');
-        $avgSvmConf = (float) (clone $allPredsQuery)->whereNotNull('svm_confidence')->avg('svm_confidence');
-        $avgLrConf  = (float) (clone $allPredsQuery)->whereNotNull('lr_confidence')->avg('lr_confidence');
-
-        $activeConfs = array_filter([$avgRbConf, $avgDtConf, $avgRfConf, $avgSvmConf, $avgLrConf], fn($v) => $v > 0);
+        $totalCount     = (int) ($agg->total_rows ?? 0);
+        $avgRbConf      = (float) ($agg->avg_rb ?? 0);
+        $avgDtConf      = (float) ($agg->avg_dt ?? 0);
+        $avgRfConf      = (float) ($agg->avg_rf ?? 0);
+        $avgSvmConf     = (float) ($agg->avg_svm ?? 0);
+        $avgLrConf      = (float) ($agg->avg_lr ?? 0);
+        $activeConfs    = array_filter([$avgRbConf, $avgDtConf, $avgRfConf, $avgSvmConf, $avgLrConf], fn($v) => $v > 0);
         $overallMeanConf = count($activeConfs) ? round(array_sum($activeConfs) / count($activeConfs), 1) : 0;
-
-        // Confidence Tiers (benchmarked against ensemble/RF confidence)
-        $highConfCount = (clone $allPredsQuery)->where('rf_confidence', '>=', 85)->count();
-        $modConfCount  = (clone $allPredsQuery)->whereBetween('rf_confidence', [65, 84.99])->count();
-        $lowConfCount  = (clone $allPredsQuery)->where('rf_confidence', '<', 65)->count();
-
-        // Agreement & Consensus Breakdown (supports 5 models or 4 models)
-        $unanimousCount = (clone $allPredsQuery)->where(function($q) {
-            $q->where('agreement_rate', '5/5')->orWhere('agreement_rate', '4/4');
-        })->count();
-        $majorityCount  = (clone $allPredsQuery)->where(function($q) {
-            $q->where('agreement_rate', '4/5')
-              ->orWhere('agreement_rate', '3/5')
-              ->orWhere('agreement_rate', '3/4');
-        })->count();
-        $splitCount     = (clone $allPredsQuery)->where('agreement_rate', 'not like', '5/%')
-                                               ->where('agreement_rate', 'not like', '4/%')
-                                               ->where('agreement_rate', 'not like', '3/%')
-                                               ->count();
-
-        // Model Divergence (where ML spotted something Rule-Based didn't)
-        $mlVsRbDiffCount = (clone $allPredsQuery)
-            ->whereNotNull('rb_prediction')
-            ->where(function ($q) {
-                $q->whereColumn('rf_prediction', '!=', 'rb_prediction')
-                  ->orWhereColumn('dt_prediction', '!=', 'rb_prediction')
-                  ->orWhereColumn('svm_prediction', '!=', 'rb_prediction')
-                  ->orWhereColumn('lr_prediction', '!=', 'rb_prediction');
-            })->count();
+        $highConfCount  = (int) ($agg->high_count ?? 0);
+        $modConfCount   = (int) ($agg->mod_count ?? 0);
+        $lowConfCount   = (int) ($agg->low_count ?? 0);
+        $unanimousCount = (int) ($agg->unanimous_count ?? 0);
+        $majorityCount  = (int) ($agg->majority_count ?? 0);
+        $splitCount     = (int) ($agg->split_count ?? 0);
+        $mlVsRbDiffCount = (int) ($agg->ml_vs_rb_diff ?? 0);
 
         $confStats = [
             'total_rows'       => $totalCount,
@@ -948,7 +1000,7 @@ class PredictiveAnalyticsController extends Controller
             $pQuery->latest();
         }
 
-        $predictions = $pQuery->paginate(50)->withQueryString();
+        $predictions = $pQuery->with('verifier')->paginate(50)->withQueryString();
 
         return view('admin.predictive-analytics.researcher-panel', [
             'experiments'        => $experiments,
@@ -969,13 +1021,16 @@ class PredictiveAnalyticsController extends Controller
 
         return response()->streamDownload(function () use ($experiment) {
             $fp = fopen('php://output', 'w');
+            $nEstimators = (int) ($experiment->hyperparams_json['rf_n_estimators'] ?? config('prediction.random_forest.n_estimators', 30))
+                ?: (int) config('prediction.random_forest.n_estimators', 30);
 
             // Metadata Comments
             fputcsv($fp, ['# =============================================================================='], ',', '"', "\\");
             fputcsv($fp, ['# FLEET PREDICTIVE ANALYTICS & XAI MODEL AUDIT REPORT'], ',', '"', "\\");
-            fputcsv($fp, ['# Experiment Name:', $experiment->run_name], ',', '"', "\\");
+            fputcsv($fp, CsvSanitizer::sanitizeRow(['# Experiment Name:', $experiment->run_name]), ',', '"', "\\");
             fputcsv($fp, ['# Experiment ID:', $experiment->id], ',', '"', "\\");
-            fputcsv($fp, ['# Dataset Used:', $experiment->dataset?->name ?? 'Fleet Benchmark'], ',', '"', "\\");
+            fputcsv($fp, CsvSanitizer::sanitizeRow(['# Engine:', $experiment->engine ?? 'unknown']), ',', '"', "\\");
+            fputcsv($fp, CsvSanitizer::sanitizeRow(['# Dataset Used:', $experiment->dataset?->name ?? 'Fleet Benchmark']), ',', '"', "\\");
             fputcsv($fp, ['# Generated At:', now()->toDateTimeString()], ',', '"', "\\");
             fputcsv($fp, ['# Total Predictions:', $experiment->predictions()->count()], ',', '"', "\\");
             fputcsv($fp, ['# =============================================================================='], ',', '"', "\\");
@@ -1012,7 +1067,7 @@ class PredictiveAnalyticsController extends Controller
                 // Model 3: Random Forest
                 'Random Forest Prediction',
                 'Random Forest Confidence (%)',
-                'Random Forest Vote Count (out of 100)',
+                "Random Forest Vote Count (out of {$nEstimators})",
                 'Random Forest Reason',
                 // Model 4: SVM (RBF)
                 'SVM Prediction',
@@ -1033,17 +1088,19 @@ class PredictiveAnalyticsController extends Controller
                 'Audited By',
                 'Audited At',
                 'Staff Inspection Notes',
+                'Engine',
             ], ',', '"', "\\");
 
-            $experiment->predictions()->with('verifier')->chunk(150, function ($preds) use ($fp) {
+            $experiment->predictions()->with('verifier')->chunk(150, function ($preds) use ($fp, $experiment) {
                 foreach ($preds as $p) {
+                    $p->setRelation('experiment', $experiment);
                     $ex = $p->getExplainability();
                     $feat = $ex['features'] ?? [];
                     $models = $ex['models'] ?? [];
                     $div = $ex['divergence'] ?? [];
                     $ver = $ex['verification'] ?? [];
 
-                    fputcsv($fp, [
+                    fputcsv($fp, CsvSanitizer::sanitizeRow([
                         $p->vehicle_identifier,
                         $ex['plate_number'] ?? $p->vehicle_identifier,
                         $p->service_type,
@@ -1094,7 +1151,8 @@ class PredictiveAnalyticsController extends Controller
                         $ver['verified_by'] ?? ($p->verifier?->name ?? 'Unassigned'),
                         $ver['verified_at'] ?? ($p->verified_at?->format('Y-m-d H:i') ?? 'N/A'),
                         $p->staff_notes ?? '',
-                    ], ',', '"', "\\");
+                        $experiment->engine ?? 'unknown',
+                    ]), ',', '"', "\\");
                 }
             });
 
@@ -1113,48 +1171,68 @@ class PredictiveAnalyticsController extends Controller
         $preds = $experiment->predictions();
         $summaryModels = $experiment->summary_json['models'] ?? [];
 
+        $nEstimators = config('prediction.random_forest.n_estimators', 30);
+
         $rows = [];
         $algoLabels = [
             'rule_based'          => 'Rule-Based Deterministic Baseline',
             'decision_tree'       => 'Decision Tree Classifier (CART)',
-            'random_forest'       => 'Random Forest Ensemble (100 Trees)',
+            'random_forest'       => "Random Forest Ensemble ({$nEstimators} Trees)",
             'svm'                 => 'Support Vector Machine (RBF Kernel)',
-            'logistic_regression' => 'Logistic Regression (lbfgs)',
+            'logistic_regression' => 'Logistic Regression (softmax, gradient descent)',
+            'ensemble'            => 'Majority Vote (5-model consensus)',
         ];
+
+        $engine = $experiment->engine ?? 'unknown';
 
         foreach ($algoLabels as $key => $label) {
             $m = $metrics->get($key);
-            $confCol = match($key) {
+            $confCol = match ($key) {
                 'rule_based'          => 'rb_confidence',
                 'decision_tree'       => 'dt_confidence',
                 'random_forest'       => 'rf_confidence',
                 'svm'                 => 'svm_confidence',
                 'logistic_regression' => 'lr_confidence',
+                default               => null,
             };
-            $avgConf = (clone $preds)->whereNotNull($confCol)->avg($confCol);
 
-            $acc = $m ? round($m->accuracy * 100, 2) : '—';
-            $f1  = $m ? round($m->f1_macro * 100, 2) : '—';
-            $rec = $m ? round($m->high_urgency_recall * 100, 2) : '—';
-            
-            $cvVal = $summaryModels[$key]['cv_accuracy'] ?? ($m?->extra_meta_json['cv_accuracy'] ?? null);
-            $cv = ($cvVal !== null && $key !== 'rule_based') ? round($cvVal * 100, 2) : 'N/A';
-            $conf = $avgConf ? round($avgConf, 2) : '—';
+            if ($confCol !== null) {
+                $avgConf = (clone $preds)->whereNotNull($confCol)->avg($confCol);
+            } else {
+                $ensConfs = (clone $preds)->get(['reasoning_json'])
+                    ->map(fn ($r) => $r->reasoning_json['confidence'] ?? null)
+                    ->filter(fn ($v) => $v !== null);
+                $avgConf = $ensConfs->isNotEmpty() ? $ensConfs->avg() : null;
+            }
 
-            $rows[] = "{$label} & {$acc} & {$f1} & {$rec} & {$cv} & {$conf} \\\\";
+            $accVal      = $m?->accuracy ?? ($summaryModels[$key]['accuracy'] ?? null);
+            $precVal     = $m?->precision_macro ?? ($summaryModels[$key]['precision_macro'] ?? null);
+            $recMacroVal = $m?->recall_macro ?? ($summaryModels[$key]['recall_macro'] ?? null);
+            $f1Val       = $m?->f1_macro ?? ($summaryModels[$key]['f1_macro'] ?? null);
+            $recVal      = $m?->high_urgency_recall ?? ($summaryModels[$key]['high_urgency_recall'] ?? null);
+
+            $acc      = $accVal !== null ? round($accVal * 100, 2) : '—';
+            $prec     = $precVal !== null ? round($precVal * 100, 2) : '—';
+            $recMacro = $recMacroVal !== null ? round($recMacroVal * 100, 2) : '—';
+            $f1       = $f1Val !== null ? round($f1Val * 100, 2) : '—';
+            $rec      = $recVal !== null ? round($recVal * 100, 2) : '—';
+            $conf     = $avgConf !== null ? round((float) $avgConf, 2) : '—';
+
+            $rows[] = "{$label} & {$acc} & {$prec} & {$recMacro} & {$f1} & {$rec} & {$conf} & {$engine} \\\\";
         }
 
         $rowsString = implode("\n", $rows);
         $latexTable = <<<LATEX
-% Academic Table: 4-Model Predictive Maintenance Comparison
+% Academic Table: 5-Model Predictive Maintenance Comparison
+% Engine: {$engine}
 % Generated automatically by Teraju Setia R&D Researcher Panel
 \\begin{table}[htbp]
 \\centering
-\\caption{Comparative Performance of the 4 Predictive Maintenance Engines on Experiment #{$experiment->id} ({$experiment->dataset?->name})}
+\\caption{Comparative Performance of the 5 Predictive Maintenance Engines on Experiment #{$experiment->id} ({$experiment->dataset?->name}, engine: {$engine})}
 \\label{tab:fleet_predictive_models_exp{$experiment->id}}
-\\begin{tabular}{lccccc}
+\\begin{tabular}{lccccccc}
 \\hline
-\\textbf{Algorithm} & \\textbf{Accuracy (\\%)} & \\textbf{Macro F1 (\\%)} & \\textbf{HIGH Recall (\\%)} & \\textbf{5-Fold CV (\\%)} & \\textbf{Mean Conf. (\\%)} \\\\
+\\textbf{Algorithm} & \\textbf{Accuracy (\\%)} & \\textbf{Macro Precision (\\%)} & \\textbf{Macro Recall (\\%)} & \\textbf{Macro F1 (\\%)} & \\textbf{HIGH Recall (\\%)} & \\textbf{Mean Conf. (\\%)} & \\textbf{Engine} \\\\
 \\hline
 {$rowsString}
 \\hline
@@ -1400,7 +1478,7 @@ BIBTEX;
         ]);
     }
 
-    public function runSimulatorInference(Request $request): JsonResponse
+    public function runSimulatorInference(Request $request, PythonRunner $pythonRunner): JsonResponse
     {
         $validated = $request->validate([
             'days_since_service' => 'required|numeric|min:0|max:1000',
@@ -1415,32 +1493,42 @@ BIBTEX;
             'owner_type'         => 'nullable|string|in:corporate,commercial,individual,government_fleet',
         ]);
 
+        $modelsBaseDir = rtrim((string) config('ml.models_dir', storage_path('app/ml_models')), '/\\');
+        $trainedPreprocessors = is_dir($modelsBaseDir)
+            ? (glob($modelsBaseDir . DIRECTORY_SEPARATOR . '*' . DIRECTORY_SEPARATOR . 'preprocessor.pkl') ?: [])
+            : [];
+
+        if (empty($trainedPreprocessors)) {
+            $fallback = $this->simulateInferenceInPhp($validated);
+            $fallback['engine'] = 'php_fallback';
+            $fallback['notice'] = 'No trained model yet. Run a Colab experiment first; using PHP fallback approximation.';
+
+            return response()->json($fallback);
+        }
+
         $payload = [
             'features'  => $validated,
-            'model_dir' => storage_path('app/ml_models/exp_1'),
+            'model_dir' => dirname($trainedPreprocessors[count($trainedPreprocessors) - 1]),
         ];
 
         $scriptPath = storage_path('app/ml_engine/run_simulator_inference.py');
-        $res = null;
+        $run = $pythonRunner->run($scriptPath, ['--payload', json_encode($payload)], 30);
 
-        try {
-            $res = Process::timeout(30)->run([
-                'python3', $scriptPath, '--payload', json_encode($payload),
-            ]);
-        } catch (\Throwable $e) {
-            // Python executable unavailable or process launch failed
-        }
-
-        if ($res && $res->successful()) {
-            $result = json_decode($res->output(), true);
+        if ($run['ok']) {
+            $result = json_decode($run['output'], true);
             if ($result && isset($result['status']) && $result['status'] === 'success') {
+                $result['engine'] = 'python';
+
                 return response()->json($result);
             }
         }
 
         // Seamless pure-PHP heuristic simulation engine fallback:
-        // Ensures the simulator never errors out even if Python3 is not installed or spinning up
-        return response()->json($this->simulateInferenceInPhp($validated));
+        // Ensures the simulator never errors out even if Python is not installed or spinning up
+        $fallback = $this->simulateInferenceInPhp($validated);
+        $fallback['engine'] = 'php_fallback';
+
+        return response()->json($fallback);
     }
 
     /**
@@ -1596,7 +1684,7 @@ BIBTEX;
         ]);
     }
 
-    public function executeColabCell(Request $request): JsonResponse
+    public function executeColabCell(Request $request, PythonRunner $pythonRunner): JsonResponse
     {
         $request->validate([
             'dataset_id' => 'required|exists:ml_datasets,id',
@@ -1617,29 +1705,39 @@ BIBTEX;
             'cell_order'   => $request->cell_order ?? array_keys($request->cells),
         ];
 
-        $res = Process::timeout(180)->run([
-            'python3', $scriptPath, '--payload', json_encode($payload),
-        ]);
+        $run = $pythonRunner->run($scriptPath, ['--payload', json_encode($payload)], 180);
 
-        if (! $res->successful()) {
+        if (! $run['ok']) {
             return response()->json([
                 'status'       => 'error',
-                'stderr'       => $res->errorOutput() ?: 'Process execution failure',
+                'message'      => $run['error'],
+                'stderr'       => $run['error'],
                 'stdout'       => '',
                 'cell_results' => [],
             ], 500);
         }
 
-        $parsed = json_decode($res->output(), true);
+        $parsed = json_decode($run['output'], true);
 
-        return response()->json($parsed ?: [
-            'status' => 'error',
-            'stderr' => 'Invalid JSON output from Python execution engine',
-            'raw'    => $res->output(),
-        ]);
+        if (! is_array($parsed)) {
+            Log::error('Invalid JSON output from Python colab runner', [
+                'script' => $scriptPath,
+                'output' => Str::limit($run['output'], 1000),
+            ]);
+
+            return response()->json([
+                'status'       => 'error',
+                'message'      => PythonRunner::ERROR_EXECUTION_FAILED,
+                'stderr'       => PythonRunner::ERROR_EXECUTION_FAILED,
+                'stdout'       => '',
+                'cell_results' => [],
+            ], 500);
+        }
+
+        return response()->json($parsed);
     }
 
-    public function commitColabExperiment(Request $request): JsonResponse
+    public function commitColabExperiment(Request $request, PythonRunner $pythonRunner): JsonResponse
     {
         $request->validate([
             'dataset_id' => 'required|exists:ml_datasets,id',
@@ -1656,12 +1754,14 @@ BIBTEX;
             'split_ratio'      => 0.80,
             'cv_folds'         => 5,
             'status'           => 'running',
+            'engine'           => 'python',
             'hyperparams_json' => ['source' => 'colab_interactive_notebook'],
             'run_by'           => Auth::id(),
         ]);
 
-        $outputDir = storage_path("app/ml_models/exp_{$experiment->id}");
-        @mkdir($outputDir, 0755, true);
+        $modelsBaseDir = rtrim((string) config('ml.models_dir', storage_path('app/ml_models')), '/\\');
+        $outputDir = $modelsBaseDir . DIRECTORY_SEPARATOR . "exp_{$experiment->id}";
+        File::ensureDirectoryExists($outputDir);
 
         // Run full experiment pipeline
         $payload = [
@@ -1675,19 +1775,31 @@ BIBTEX;
         ];
 
         $scriptPath = storage_path('app/ml_engine/run_experiment.py');
-        $res = Process::timeout(300)->run([
-            'python3', $scriptPath, '--payload', json_encode($payload),
-        ]);
+        $run = $pythonRunner->run($scriptPath, ['--payload', json_encode($payload)], 300);
 
-        if (! $res->successful()) {
+        if (! $run['ok']) {
             $experiment->update([
                 'status'        => 'failed',
-                'error_message' => Str::limit($res->errorOutput(), 1000),
+                'error_message' => $run['error'],
             ]);
-            return response()->json(['status' => 'error', 'message' => 'Experiment failed'], 500);
+
+            return response()->json(['status' => 'error', 'message' => $run['error']], 500);
         }
 
-        $output = json_decode($res->output(), true);
+        $output = json_decode($run['output'], true);
+        if (! is_array($output)) {
+            Log::error('Invalid JSON output from Python experiment runner', [
+                'script' => $scriptPath,
+                'output' => Str::limit($run['output'], 1000),
+            ]);
+
+            $experiment->update([
+                'status'        => 'failed',
+                'error_message' => PythonRunner::ERROR_EXECUTION_FAILED,
+            ]);
+
+            return response()->json(['status' => 'error', 'message' => PythonRunner::ERROR_EXECUTION_FAILED], 500);
+        }
 
         DB::transaction(function () use ($experiment, $output) {
             $experiment->update([

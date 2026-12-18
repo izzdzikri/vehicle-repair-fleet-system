@@ -11,7 +11,7 @@ class SparePart extends Model
 
     protected $fillable = [
         'name', 'category', 'brand', 'part_number',
-        'stock', 'min_stock', 'max_stock', 'unit_price',
+        'stock', 'min_stock', 'max_stock', 'unit_price', 'cost_price',
         'expiry_date', 'manufacture_date',
         'supplier_name', 'supplier_contact', 'is_special_order',
     ];
@@ -25,6 +25,26 @@ class SparePart extends Model
     public function jobCardParts()
     {
         return $this->hasMany(JobCardPart::class);
+    }
+
+    public function stockMovements()
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    public function getUnitProfitAttribute(): float
+    {
+        return round((float) $this->unit_price - (float) ($this->cost_price ?? 0), 2);
+    }
+
+    public function getProfitMarginAttribute(): ?float
+    {
+        $sell = (float) $this->unit_price;
+        if ($sell <= 0) {
+            return null;
+        }
+
+        return round((($sell - (float) ($this->cost_price ?? 0)) / $sell) * 100, 1);
     }
 
     public function isLowStock(): bool

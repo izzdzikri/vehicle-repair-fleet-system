@@ -7,40 +7,40 @@
 
 @if(auth()->user()->status === 'inactive')
 <div class="mb-6 p-4 bg-rose-50 border border-rose-200 rounded-xl text-sm font-medium text-rose-800 flex items-center gap-3">
-    <i data-lucide="alert-octagon" class="w-5 h-5 text-rose-600 shrink-0"></i>
+    <i data-lucide="alert-octagon" class="w-5 h-5 text-rose-600 shrink-0" aria-hidden="true"></i>
     <span>Your account is currently <strong>inactive</strong>. Please contact our workshop support.</span>
 </div>
 @endif
 
 {{-- Customer Stat Grid --}}
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">My Vehicles</span>
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <i data-lucide="car" class="w-4 h-4"></i>
+                <i data-lucide="car" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <p class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $vehicles->count() }}</p>
         <span class="text-xs font-medium text-gray-500 mt-1 inline-block">Registered cars</span>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Appointments</span>
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <i data-lucide="calendar" class="w-4 h-4"></i>
+                <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <p class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $appointments->count() }}</p>
         <span class="text-xs font-medium text-emerald-700 mt-1 inline-block">Service bookings</span>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Alerts</span>
             <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <p class="text-3xl font-extrabold {{ $maintenanceAlerts->count() > 0 ? 'text-rose-600' : 'text-gray-900' }} tracking-tight">
@@ -48,18 +48,18 @@
         </p>
         @if($maintenanceAlerts->count() > 0)
         <a href="/customer/maintenance" class="text-xs font-semibold text-rose-600 hover:text-rose-700 mt-1 inline-flex items-center gap-1">
-            View Alerts <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            View Alerts <i data-lucide="arrow-right" class="w-3 h-3" aria-hidden="true"></i>
         </a>
         @else
         <span class="text-xs font-medium text-gray-400 mt-1 inline-block">Everything looks good</span>
         @endif
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs hover:border-gray-300 transition">
+    <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm hover:border-gray-300 transition">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Spent</span>
             <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
         <p class="text-2xl font-extrabold text-gray-900 tracking-tight">RM {{ number_format($totalSpent ?? 0, 0) }}</p>
@@ -69,14 +69,14 @@
 
 {{-- Urgent Alerts Banner --}}
 @if($maintenanceAlerts->where('is_read', false)->count())
-<div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-5 mb-6 shadow-xs">
+<div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-5 mb-6 shadow-sm">
     <div class="flex justify-between items-center mb-3">
         <div class="flex items-center gap-2">
-            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600" aria-hidden="true"></i>
             <h2 class="text-sm font-bold text-rose-900 uppercase tracking-wider">Maintenance Alerts for Your Vehicles</h2>
         </div>
         <a href="/customer/maintenance" class="text-xs font-bold text-rose-700 hover:text-rose-800 underline flex items-center gap-1">
-            View All <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            View All <i data-lucide="chevron-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
         </a>
     </div>
     <div class="space-y-2">
@@ -112,15 +112,15 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
     {{-- My Vehicles List --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">My Vehicles</h2>
                 <p class="text-xs font-medium text-gray-500 mt-0.5">{{ $vehicles->count() }} car(s) linked to your account</p>
             </div>
             <a href="/customer/vehicles/create"
-                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Vehicle
+                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i> Add Vehicle
             </a>
         </div>
 
@@ -149,7 +149,7 @@
                         @if($vAlert)
                         <span class="text-xs font-semibold px-2 py-0.5 rounded-full mt-1 inline-flex items-center gap-1
                             {{ $vAlert->urgency === 'high' ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-amber-100 text-amber-700 border border-amber-200' }}">
-                            <i data-lucide="alert-triangle" class="w-3 h-3"></i> {{ $vAlert->urgency === 'high' ? 'Action Needed' : 'Alert' }}
+                            <i data-lucide="alert-triangle" class="w-3 h-3" aria-hidden="true"></i> {{ $vAlert->urgency === 'high' ? 'Action Needed' : 'Alert' }}
                         </span>
                         @endif
                     </div>
@@ -165,7 +165,7 @@
     </div>
 
     {{-- Recent Appointments --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">Recent Appointments</h2>
@@ -173,8 +173,8 @@
             </div>
             @if(auth()->user()->status === 'active')
             <a href="/customer/appointments/create"
-                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-xs transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Book Appointment
+                class="inline-flex w-fit items-center gap-1.5 bg-slate-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-slate-800 text-xs font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i> Book Appointment
             </a>
             @endif
         </div>
@@ -231,7 +231,7 @@
 
 {{-- Service History --}}
 @if($serviceHistory->count())
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
     <div class="flex justify-between items-center mb-4">
         <div>
             <h2 class="text-lg font-bold text-gray-900">Vehicle Service History</h2>
@@ -246,10 +246,10 @@
         <table class="w-full text-sm">
             <thead class="bg-gray-50/75 border-y border-gray-200">
                 <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    <th class="py-3 px-4">Date</th>
-                    <th class="py-3 px-4">Vehicle</th>
-                    <th class="py-3 px-4">Service Description</th>
-                    <th class="py-3 px-4 text-right">Cost</th>
+                    <th scope="col" class="py-3 px-4">Date</th>
+                    <th scope="col" class="py-3 px-4">Vehicle</th>
+                    <th scope="col" class="py-3 px-4">Service Description</th>
+                    <th scope="col" class="py-3 px-4 text-right">Cost</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">

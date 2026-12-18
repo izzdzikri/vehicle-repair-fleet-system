@@ -1,32 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Login — Vehicle Repair System</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="shortcut icon" href="/favicon.ico">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer fetchpriority="low"></script>
-    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer fetchpriority="high"></script>
-    <style>
-        html { scrollbar-gutter: stable; }
-        h1, h2, h3 { text-wrap: balance; }
-        input:user-invalid, select:user-invalid, textarea:user-invalid {
-            border-color: #ef4444 !important;
-            background-color: #fef2f2 !important;
-        }
-        input:user-valid:not(:placeholder-shown) {
-            border-color: #10b981 !important;
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 pb-24 sm:p-6"
-    style="background: linear-gradient(135deg, #09132b 0%, #112352 50%, #071129 100%);">
+@extends('layouts.guest')
+@section('title', 'Login — Vehicle Repair System')
+@section('body-class', 'min-h-screen flex flex-col items-center justify-center p-4 pb-24 sm:p-6')
+@section('body-style', 'background: linear-gradient(135deg, #09132b 0%, #112352 50%, #071129 100%);')
+
+@section('content')
 
     {{-- Main Container --}}
     <div class="w-full max-w-5xl my-auto">
@@ -151,19 +128,19 @@
                     <p class="text-xs text-gray-500 mb-6">Sign in to manage vehicles, appointments & repairs</p>
 
                     @if(session('success'))
-                    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700 font-semibold">
+                    <div role="status" aria-live="polite" class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700 font-semibold">
                         {{ session('success') }}
                     </div>
                     @endif
 
                     @if(session('error'))
-                    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 font-semibold">
+                    <div role="alert" aria-live="assertive" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 font-semibold">
                         {{ session('error') }}
                     </div>
                     @endif
 
                     @if($errors->any())
-                    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 font-semibold">
+                    <div role="alert" aria-live="assertive" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 font-semibold">
                         {{ $errors->first() }}
                     </div>
                     @endif
@@ -171,28 +148,36 @@
                     <form method="POST" action="/login">
                         @csrf
                         <div class="mb-4">
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Email Address</label>
-                            <input type="email" name="email" value="{{ old('email') }}"
+                            <label for="login-email" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Email Address</label>
+                            <input id="login-email" type="email" name="email" value="{{ old('email') }}"
                                 placeholder="you@example.com"
                                 autocomplete="email" enterkeyhint="next"
+                                @error('email') aria-invalid="true" aria-describedby="login-email-error" @enderror
                                 class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm
                                        focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
                                        bg-gray-50 transition"
                                 required autofocus>
+                            @error('email')
+                            <p id="login-email-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="mb-2">
                             <div class="flex justify-between items-center mb-1.5">
-                                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Password</label>
+                                <label for="login-password" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Password</label>
                                 <a href="/forgot-password" class="text-xs font-semibold text-blue-600 hover:underline">Forgot password?</a>
                             </div>
-                            <input type="password" name="password"
+                            <input id="login-password" type="password" name="password"
                                 placeholder="••••••••"
                                 autocomplete="current-password" enterkeyhint="done"
+                                @error('password') aria-invalid="true" aria-describedby="login-password-error" @enderror
                                 class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm
                                        focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
                                        bg-gray-50 transition"
                                 required>
+                            @error('password')
+                            <p id="login-password-error" class="mt-1 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <button type="submit"
@@ -221,11 +206,12 @@
 
     {{-- Public AI Assistant Chatbot --}}
     @include('partials.chatbot')
+@endsection
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) lucide.createIcons();
-        });
-    </script>
-</body>
-</html>
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) lucide.createIcons();
+    });
+</script>
+@endpush

@@ -7,12 +7,25 @@ use App\Models\Invoice;
 use App\Models\JobCard;
 use App\Models\User;
 use App\Models\Vehicle;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class SecurityPolicyAndWorkflowTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 10, 0, 0));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
 
     public function test_junior_staff_without_invoice_permission_cannot_mark_paid_via_chatbot(): void
     {

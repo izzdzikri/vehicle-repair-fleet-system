@@ -7,12 +7,12 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          TOP HEADER BAR & NAVIGATION
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-6">
+    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-2 flex-wrap">
                     <span class="bg-indigo-500/10 text-indigo-800 text-xs md:text-sm font-bold uppercase tracking-wider px-3 py-1 rounded-lg border border-indigo-500/20 flex items-center gap-1.5">
-                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                         Interactive Simulator
                     </span>
                     <span class="text-sm text-gray-500 font-mono">What-If Inference Studio</span>
@@ -32,17 +32,17 @@
             <div class="flex items-center gap-2.5 flex-wrap shrink-0">
                 <a href="{{ route('admin.researcher-panel') }}"
                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
-                    <i data-lucide="microscope" class="w-4 h-4 text-gray-600"></i>
+                    <i data-lucide="microscope" class="w-4 h-4 text-gray-600" aria-hidden="true"></i>
                     <span>Researcher Panel</span>
                 </a>
                 <a href="{{ route('admin.researcher-colab') }}"
-                   class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition shadow-2xs">
-                    <i data-lucide="terminal" class="w-4 h-4 text-amber-400"></i>
+                   class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition shadow-sm">
+                    <i data-lucide="terminal" class="w-4 h-4 text-amber-400" aria-hidden="true"></i>
                     <span>ML Colab Lab</span>
                 </a>
                 <a href="{{ route('admin.predictive-analytics.index') }}"
                    class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
-                    <i data-lucide="cpu" class="w-4 h-4 text-indigo-600"></i>
+                    <i data-lucide="cpu" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                     <span>ML Training</span>
                 </a>
             </div>
@@ -52,31 +52,31 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          DATA PICKER & SCENARIO SELECTION DECK
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
         {{-- Picker Tab Controls --}}
         <div class="bg-gray-50/80 border-b border-gray-200 px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
             <div class="flex items-center gap-3 flex-wrap">
                 <span class="text-sm md:text-base font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i>
+                    <i data-lucide="database" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                     <span>Step 1: Pick & Choose Data:</span>
                 </span>
-                <div class="flex items-center bg-white p-1 rounded-xl border border-gray-200 text-sm font-semibold shadow-2xs">
+                <div class="flex items-center bg-white p-1 rounded-xl border border-gray-200 text-sm font-semibold shadow-sm">
                     <button type="button" @click="dataPickerTab = 'vehicle'"
-                            :class="dataPickerTab === 'vehicle' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900'"
+                            :class="dataPickerTab === 'vehicle' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                             class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2">
-                        <i data-lucide="car" class="w-4 h-4"></i>
+                        <i data-lucide="car" class="w-4 h-4" aria-hidden="true"></i>
                         <span>Fleet Vehicle</span>
                     </button>
                     <button type="button" @click="dataPickerTab = 'preset'"
-                            :class="dataPickerTab === 'preset' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900'"
+                            :class="dataPickerTab === 'preset' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                             class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
                         <span>Benchmark Scenarios</span>
                     </button>
                     <button type="button" @click="dataPickerTab = 'custom'"
-                            :class="dataPickerTab === 'custom' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900'"
+                            :class="dataPickerTab === 'custom' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                             class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2">
-                        <i data-lucide="sliders" class="w-4 h-4"></i>
+                        <i data-lucide="sliders" class="w-4 h-4" aria-hidden="true"></i>
                         <span>Custom What-If</span>
                     </button>
                 </div>
@@ -108,7 +108,7 @@
                         <span class="text-sm text-indigo-800 mt-1 block" x-text="activeRecordDesc || 'Select a vehicle from the dropdown to load its live maintenance telemetry.'"></span>
                     </div>
                     <button type="button" @click="loadSelectedVehicle()" :disabled="selectedVehicleIndex === ''"
-                            class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer shrink-0 shadow-2xs">
+                            class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer shrink-0 shadow-sm">
                         Load Telemetry
                     </button>
                 </div>
@@ -120,7 +120,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                 @foreach($sampleScenarios as $pIdx => $sc)
                 <div @click="loadScenario({{ $pIdx }})"
-                     class="p-4 rounded-xl border border-gray-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition cursor-pointer flex flex-col justify-between group shadow-2xs">
+                     class="p-4 rounded-xl border border-gray-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition cursor-pointer flex flex-col justify-between group shadow-sm">
                     <div>
                         <div class="flex items-center justify-between gap-1 mb-2">
                             <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-md border {{ $sc['badge_color'] }}">
@@ -150,7 +150,7 @@
                 </div>
                 <button type="button" @click="resetToDefaultTelemetry()"
                         class="text-sm text-gray-600 hover:text-indigo-600 font-semibold flex items-center gap-1.5 transition cursor-pointer">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
                     <span>Reset Values</span>
                 </button>
             </div>
@@ -159,10 +159,10 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
                 {{-- Input 1: Days Since Last Service --}}
-                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-2xs">
+                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                            <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
+                            <i data-lucide="calendar" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                             <span>Days Since Service</span>
                         </label>
                         <span class="text-base font-mono font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-lg"
@@ -178,10 +178,10 @@
                 </div>
 
                 {{-- Input 2: Kilometers Since Service --}}
-                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-2xs">
+                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                            <i data-lucide="gauge" class="w-4 h-4 text-purple-600"></i>
+                            <i data-lucide="gauge" class="w-4 h-4 text-purple-600" aria-hidden="true"></i>
                             <span>KM Since Service</span>
                         </label>
                         <span class="text-base font-mono font-extrabold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg"
@@ -197,10 +197,10 @@
                 </div>
 
                 {{-- Input 3: Terrain Severity Multiplier --}}
-                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-2xs">
+                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                            <i data-lucide="mountain" class="w-4 h-4 text-amber-600"></i>
+                            <i data-lucide="mountain" class="w-4 h-4 text-amber-600" aria-hidden="true"></i>
                             <span>Terrain Severity Factor</span>
                         </label>
                         <span class="text-base font-mono font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg"
@@ -217,10 +217,10 @@
                 </div>
 
                 {{-- Input 4: Daily Driving Rate (KM / Day) --}}
-                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-2xs">
+                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
+                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
                             <span>Daily Usage Rate</span>
                         </label>
                         <span class="text-base font-mono font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg"
@@ -236,7 +236,7 @@
                 </div>
 
                 {{-- Input 5: Service Interval Settings --}}
-                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-2xs">
+                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <label class="block text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">Service Interval Schedule:</label>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -265,7 +265,7 @@
                 </div>
 
                 {{-- Input 6: Vehicle Metadata (Fuel & Owner) --}}
-                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-2xs">
+                <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <label class="block text-sm font-bold text-gray-800 uppercase tracking-wide mb-3">Classification Categoricals:</label>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -313,7 +313,7 @@
                 <div class="flex items-center gap-3 shrink-0">
                     <button type="button" @click="runInference()" :disabled="isLoading"
                             class="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 disabled:opacity-50 text-white font-extrabold px-7 py-3.5 rounded-xl text-base flex items-center gap-2.5 shadow-md transition cursor-pointer">
-                        <i data-lucide="zap" class="w-5 h-5 text-amber-300" x-show="!isLoading"></i>
+                        <i data-lucide="zap" class="w-5 h-5 text-amber-300" x-show="!isLoading" aria-hidden="true"></i>
                         <svg x-show="isLoading" class="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -332,7 +332,7 @@
     <div x-show="inferenceResult" class="space-y-6" style="display: none;">
 
         {{-- 1. Executive Consensus Banner --}}
-        <div class="rounded-2xl border p-7 transition shadow-xs"
+        <div class="rounded-2xl border p-7 transition shadow-sm"
              :class="{
                  'bg-rose-50/90 border-rose-200 text-rose-950': inferenceResult?.consensus?.label === 'HIGH',
                  'bg-amber-50/90 border-amber-200 text-amber-950': inferenceResult?.consensus?.label === 'MEDIUM',
@@ -344,7 +344,7 @@
                         <span class="text-xs md:text-sm font-mono uppercase tracking-wider font-bold">Multi-Model Consensus:</span>
 
                         {{-- Prominent Consensus Verdict Pill --}}
-                        <span class="px-3.5 py-1 rounded-full text-xs md:text-sm font-black uppercase tracking-wider shadow-2xs border flex items-center gap-1.5"
+                        <span class="px-3.5 py-1 rounded-full text-xs md:text-sm font-black uppercase tracking-wider shadow-sm border flex items-center gap-1.5"
                               :class="{
                                   'bg-rose-600 text-white border-rose-700': inferenceResult?.consensus?.label === 'HIGH',
                                   'bg-amber-500 text-white border-amber-600': inferenceResult?.consensus?.label === 'MEDIUM',
@@ -354,8 +354,13 @@
                             <span x-text="inferenceResult?.consensus?.label + ' URGENCY'"></span>
                         </span>
 
-                        <span class="text-xs md:text-sm font-bold px-3 py-1 rounded-full border bg-white shadow-2xs text-gray-700"
+                        <span class="text-xs md:text-sm font-bold px-3 py-1 rounded-full border bg-white shadow-sm text-gray-700"
                               x-text="inferenceResult?.consensus?.status_text"></span>
+                        <span class="text-xs md:text-sm font-bold px-3 py-1 rounded-full border shadow-sm"
+                              :class="inferenceResult?.engine === 'python'
+                                  ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+                                  : 'bg-amber-100 text-amber-900 border-amber-300'"
+                              x-text="inferenceResult?.engine === 'python' ? 'Python engine' : 'PHP fallback (approximation)'"></span>
                         <span class="text-xs md:text-sm font-mono text-gray-500 font-semibold"
                               x-text="'Kernel Runtime: ' + inferenceResult?.execution_time_ms + 'ms'"></span>
                     </div>
@@ -369,18 +374,18 @@
 
                 {{-- Fast Stats Pills --}}
                 <div class="flex items-center gap-3 flex-wrap">
-                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs text-center min-w-[130px]">
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm text-center min-w-[130px]">
                         <span class="text-xs text-gray-500 font-bold uppercase tracking-wider block mb-1">Days Remaining</span>
                         <span class="text-xl md:text-2xl font-mono font-extrabold"
                               :class="inferenceResult?.models?.rule_based?.diagnostics?.days_remaining <= 0 ? 'text-rose-600' : 'text-emerald-600'"
                               x-text="(inferenceResult?.models?.rule_based?.diagnostics?.days_remaining > 0 ? '+' : '') + inferenceResult?.models?.rule_based?.diagnostics?.days_remaining + ' d'"></span>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs text-center min-w-[130px]">
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm text-center min-w-[130px]">
                         <span class="text-xs text-gray-500 font-bold uppercase tracking-wider block mb-1">Agreement</span>
                         <span class="text-xl md:text-2xl font-mono font-extrabold text-indigo-600"
                               x-text="inferenceResult?.consensus?.agreement_rate + '%'"></span>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs text-center min-w-[130px]">
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm text-center min-w-[130px]">
                         <span class="text-xs text-gray-500 font-bold uppercase tracking-wider block mb-1">Effective KM</span>
                         <span class="text-xl md:text-2xl font-mono font-extrabold text-gray-800"
                               x-text="Number(inferenceResult?.models?.rule_based?.diagnostics?.effective_interval_km).toLocaleString() + ' km'"></span>
@@ -393,7 +398,7 @@
         <div>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-base font-extrabold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+                    <i data-lucide="layers" class="w-5 h-5 text-indigo-600" aria-hidden="true"></i>
                     <span>Side-by-Side Model Predictions (N = 5):</span>
                 </h3>
                 <span class="text-sm text-gray-500 font-mono">Real-time classification outputs</span>
@@ -402,13 +407,13 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
 
                 {{-- Model 1 Card: Rule-Based --}}
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between hover:border-indigo-300 transition">
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">
                                 Model 1: Rule-Based
                             </span>
-                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-2xs"
+                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-sm"
                                   :class="{
                                       'bg-rose-50 text-rose-700 border-rose-200': inferenceResult?.models?.rule_based?.prediction === 'HIGH',
                                       'bg-amber-50 text-amber-700 border-amber-200': inferenceResult?.models?.rule_based?.prediction === 'MEDIUM',
@@ -438,13 +443,13 @@
                 </div>
 
                 {{-- Model 2 Card: Decision Tree --}}
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between hover:border-indigo-300 transition">
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
                                 Model 2: Decision Tree
                             </span>
-                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-2xs"
+                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-sm"
                                   :class="{
                                       'bg-rose-50 text-rose-700 border-rose-200': inferenceResult?.models?.decision_tree?.prediction === 'HIGH',
                                       'bg-amber-50 text-amber-700 border-amber-200': inferenceResult?.models?.decision_tree?.prediction === 'MEDIUM',
@@ -473,13 +478,13 @@
                 </div>
 
                 {{-- Model 3 Card: Random Forest --}}
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between hover:border-indigo-300 transition">
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md">
                                 Model 3: Random Forest
                             </span>
-                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-2xs"
+                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-sm"
                                   :class="{
                                       'bg-rose-50 text-rose-700 border-rose-200': inferenceResult?.models?.random_forest?.prediction === 'HIGH',
                                       'bg-amber-50 text-amber-700 border-amber-200': inferenceResult?.models?.random_forest?.prediction === 'MEDIUM',
@@ -508,13 +513,13 @@
                 </div>
 
                 {{-- Model 4 Card: SVM (RBF) --}}
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between hover:border-indigo-300 transition">
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-extrabold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-md">
                                 Model 4: SVM (RBF)
                             </span>
-                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-2xs"
+                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-sm"
                                   :class="{
                                       'bg-rose-50 text-rose-700 border-rose-200': inferenceResult?.models?.svm?.prediction === 'HIGH',
                                       'bg-amber-50 text-amber-700 border-amber-200': inferenceResult?.models?.svm?.prediction === 'MEDIUM',
@@ -543,13 +548,13 @@
                 </div>
 
                 {{-- Model 5 Card: Logistic Regression --}}
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between hover:border-indigo-300 transition">
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-md">
                                 Model 5: Logistic Regression
                             </span>
-                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-2xs"
+                            <span class="text-sm font-mono font-extrabold px-3 py-1 rounded-lg border shadow-sm"
                                   :class="{
                                       'bg-rose-50 text-rose-700 border-rose-200': inferenceResult?.models?.logistic_regression?.prediction === 'HIGH',
                                       'bg-amber-50 text-amber-700 border-amber-200': inferenceResult?.models?.logistic_regression?.prediction === 'MEDIUM',
@@ -581,10 +586,10 @@
         </div>
 
         {{-- 3. Explainable AI (XAI) Causal Analysis --}}
-        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs space-y-5">
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-gray-100 flex-wrap gap-2">
                 <h4 class="text-base md:text-lg font-extrabold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600"></i>
+                    <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600" aria-hidden="true"></i>
                     <span>Explainable AI (XAI) Causal Factors & Decision Reasoning</span>
                 </h4>
                 <span class="text-xs md:text-sm text-indigo-700 font-bold bg-indigo-50 px-3 py-1 rounded-lg border border-indigo-200">
@@ -642,11 +647,11 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          SESSION LOG TABLE (RECENT INFERENCE SCENARIOS)
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div x-show="sessionHistory.length > 0" class="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
+    <div x-show="sessionHistory.length > 0" class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
         <div class="px-6 py-4 bg-gray-50/80 border-b border-gray-200 flex items-center justify-between">
             <div>
                 <h3 class="font-extrabold text-base text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                    <i data-lucide="history" class="w-5 h-5 text-indigo-600"></i>
+                    <i data-lucide="history" class="w-5 h-5 text-indigo-600" aria-hidden="true"></i>
                     <span>Recent Test Scenarios Log (<span x-text="sessionHistory.length"></span>)</span>
                 </h3>
                 <p class="text-sm text-gray-500 mt-0.5">Audit history of scenarios simulated during this session</p>
@@ -661,16 +666,16 @@
             <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 border-b border-gray-200 font-bold text-gray-700 uppercase tracking-wider text-xs md:text-sm">
                     <tr>
-                        <th class="px-4 py-3.5">Time</th>
-                        <th class="px-4 py-3.5">Scenario / Vehicle</th>
-                        <th class="px-4 py-3.5">Telemetry Inputs</th>
-                        <th class="px-4 py-3.5">1. Rule</th>
-                        <th class="px-4 py-3.5">2. Tree</th>
-                        <th class="px-4 py-3.5">3. Forest</th>
-                        <th class="px-4 py-3.5">4. SVM</th>
-                        <th class="px-4 py-3.5">5. LogReg</th>
-                        <th class="px-4 py-3.5">Consensus</th>
-                        <th class="px-4 py-3.5 text-right">Action</th>
+                        <th scope="col" class="px-4 py-3.5">Time</th>
+                        <th scope="col" class="px-4 py-3.5">Scenario / Vehicle</th>
+                        <th scope="col" class="px-4 py-3.5">Telemetry Inputs</th>
+                        <th scope="col" class="px-4 py-3.5">1. Rule</th>
+                        <th scope="col" class="px-4 py-3.5">2. Tree</th>
+                        <th scope="col" class="px-4 py-3.5">3. Forest</th>
+                        <th scope="col" class="px-4 py-3.5">4. SVM</th>
+                        <th scope="col" class="px-4 py-3.5">5. LogReg</th>
+                        <th scope="col" class="px-4 py-3.5">Consensus</th>
+                        <th scope="col" class="px-4 py-3.5 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 font-mono">
@@ -844,7 +849,7 @@ function modelSimulator() {
                         this.sessionHistory.pop();
                     }
                 } else {
-                    alert('Inference error: ' + (data.message || 'Unknown error'));
+                    notifyToast('Inference error: ' + (data.message || 'Unknown error'), 'error');
                 }
                 this.$nextTick(() => {
                     if (window.lucide) lucide.createIcons();
@@ -852,7 +857,7 @@ function modelSimulator() {
             })
             .catch(err => {
                 this.isLoading = false;
-                alert('Inference execution error: ' + err.message);
+                notifyToast('Inference execution error: ' + err.message, 'error');
             });
         },
 

@@ -1,8 +1,9 @@
 @extends('layouts.app')
 @section('page-title', 'ML Data Hub & Training Engine')
+@section('hide-global-errors', '1')
 
 @push('head')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+@vite('resources/js/charts.js')
 <style>
     .badge-low    { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
     .badge-medium { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
@@ -41,7 +42,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      HEADER CONTROL CARD
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 mb-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 mb-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
@@ -57,12 +58,12 @@
         </div>
         <div class="flex items-center gap-2 flex-wrap">
             <a href="{{ route('admin.researcher-panel') }}"
-               class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg flex items-center gap-2 transition shadow-2xs">
-                <i data-lucide="microscope" class="w-4 h-4 text-indigo-300"></i> Open Researcher Panel →
+               class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm">
+                <i data-lucide="microscope" class="w-4 h-4 text-indigo-300" aria-hidden="true"></i> Open Researcher Panel →
             </a>
             <a href="{{ route('admin.maintenance') }}"
-               class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-sm font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-2 transition shadow-2xs">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-gray-400"></i> Maintenance Alerts
+               class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-sm font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i> Maintenance Alerts
             </a>
         </div>
     </div>
@@ -72,7 +73,7 @@
      WORKFLOW PIPELINE TABS (1. DATA HUB -> 2. TRAINING -> 3. EVALUATION)
 ══════════════════════════════════════════════════════════════════════════ --}}
 <div x-data="{ tab: '{{ request('tab', 'data') }}' }" class="mb-0">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-gray-200/80 rounded-xl p-2 mb-6 shadow-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-gray-200/80 rounded-xl p-2 mb-6 shadow-sm">
         <div class="flex items-center gap-1 bg-gray-100/80 p-1 rounded-lg overflow-x-auto">
             @foreach([
                 ['key'=>'data',     'num'=>'1', 'icon'=>'database',    'label'=>'Data Hub',             'desc'=>'Upload & Live Export'],
@@ -81,14 +82,14 @@
             ] as $t)
             <button @click="tab = '{{ $t['key'] }}'"
                     :class="tab === '{{ $t['key'] }}' 
-                        ? 'bg-white text-slate-900 shadow-xs border border-gray-200/80 font-bold' 
+                        ? 'bg-white text-slate-900 shadow-sm border border-gray-200/80 font-bold' 
                         : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 border border-transparent font-medium'"
                     class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm transition whitespace-nowrap shrink-0">
                 <span :class="tab === '{{ $t['key'] }}' ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-700'"
                       class="w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center transition">
                     {{ $t['num'] }}
                 </span>
-                <i data-lucide="{{ $t['icon'] }}" class="w-3.5 h-3.5"></i>
+                <i data-lucide="{{ $t['icon'] }}" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 <span>{{ $t['label'] }}</span>
             </button>
             @endforeach
@@ -96,7 +97,7 @@
 
         <a href="{{ route('admin.researcher-panel') }}"
            class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/80 whitespace-nowrap transition shrink-0 self-start sm:self-auto">
-            <i data-lucide="microscope" class="w-3.5 h-3.5"></i>
+            <i data-lucide="microscope" class="w-3.5 h-3.5" aria-hidden="true"></i>
             <span>Researcher Panel (5-Model Matrix) →</span>
         </a>
     </div>
@@ -108,7 +109,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
 
             {{-- Upload & Ingest Dataset Card with Column Mapping Wizard --}}
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-6"
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6"
                  x-data="{
                      wizardStep: 1,
                      fileName: null,
@@ -171,7 +172,7 @@
                 <div class="flex items-center justify-between mb-5">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
-                            <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                            <i data-lucide="upload-cloud" class="w-5 h-5" aria-hidden="true"></i>
                         </div>
                         <div>
                             <h3 class="font-bold text-gray-900 text-base">Upload Dataset</h3>
@@ -185,7 +186,7 @@
 
                 {{-- Alert for preview error --}}
                 <div x-show="previewError" class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
-                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500 shrink-0" aria-hidden="true"></i>
                     <span x-text="previewError"></span>
                 </div>
 
@@ -215,23 +216,23 @@
                              @drop.prevent="dragging = false; fileName = $event.dataTransfer.files[0]?.name; $refs.fileInput.files = $event.dataTransfer.files">
                             <label class="flex flex-col items-center justify-center border-2 border-dashed rounded-xl py-6 cursor-pointer transition"
                                    :class="dragging ? 'border-indigo-400 bg-indigo-50' : 'border-gray-300 hover:border-indigo-400 hover:bg-indigo-50/50'">
-                                <i data-lucide="file-spreadsheet" class="w-6 h-6 text-indigo-400 mb-1"></i>
+                                <i data-lucide="file-spreadsheet" class="w-6 h-6 text-indigo-400 mb-1" aria-hidden="true"></i>
                                 <span class="text-sm text-gray-600 font-medium" x-text="fileName || 'Drop CSV/XLSX or click to browse'"></span>
-                                <input type="file" name="dataset_file" x-ref="fileInput" accept=".csv,.xlsx,.xls" class="sr-only" required
+                                <input type="file" name="dataset_file" x-ref="fileInput" accept=".csv,.xlsx" class="sr-only" required
                                        @change="fileName = $event.target.files[0]?.name">
                             </label>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <button type="submit" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 border border-gray-200">
-                                <i data-lucide="zap" class="w-3.5 h-3.5"></i> Direct Upload
+                                <i data-lucide="zap" class="w-3.5 h-3.5" aria-hidden="true"></i> Direct Upload
                             </button>
                             <button type="button" @click="inspectFile()" :disabled="previewLoading"
-                                    class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs">
+                                    class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
                                 <svg x-show="previewLoading" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                                 </svg>
-                                <i data-lucide="table" class="w-3.5 h-3.5" x-show="!previewLoading"></i>
+                                <i data-lucide="table" class="w-3.5 h-3.5" x-show="!previewLoading" aria-hidden="true"></i>
                                 <span x-text="previewLoading ? 'Inspecting...' : 'Preview & Map Columns →'"></span>
                             </button>
                         </div>
@@ -241,7 +242,7 @@
                     <div x-show="wizardStep === 2" class="space-y-4">
                         <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3 text-xs text-indigo-900 flex items-center justify-between">
                             <span class="flex items-center gap-1.5 font-semibold">
-                                <i data-lucide="check-circle" class="w-4 h-4 text-indigo-600"></i>
+                                <i data-lucide="check-circle" class="w-4 h-4 text-indigo-600" aria-hidden="true"></i>
                                 Detected <strong x-text="previewData ? previewData.headers.length : 0"></strong> columns across <strong x-text="previewData ? previewData.total_rows : 0"></strong> rows
                             </span>
                             <button type="button" @click="resetWizard()" class="text-indigo-600 hover:text-indigo-800 font-bold underline">
@@ -259,7 +260,7 @@
                                     <thead class="bg-gray-100 text-gray-600">
                                         <tr>
                                             <template x-for="header in (previewData ? previewData.headers : [])" :key="header">
-                                                <th class="px-2 py-1.5 text-left font-mono font-semibold whitespace-nowrap" x-text="header"></th>
+                                                <th scope="col" class="px-2 py-1.5 text-left font-mono font-semibold whitespace-nowrap" x-text="header"></th>
                                             </template>
                                         </tr>
                                     </thead>
@@ -308,8 +309,8 @@
                                 ← Back
                             </button>
                             <button type="submit"
-                                    class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs">
-                                <i data-lucide="check" class="w-3.5 h-3.5"></i> Import & Preprocess Dataset
+                                    class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                                <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i> Import & Preprocess Dataset
                             </button>
                         </div>
                     </div>
@@ -319,10 +320,10 @@
             {{-- Export System Data + Generate Synthetic --}}
             <div class="flex flex-col gap-4">
                 {{-- Export Card --}}
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5">
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
                     <div class="flex items-center gap-3 mb-4">
                         <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-                            <i data-lucide="download-cloud" class="w-5 h-5"></i>
+                            <i data-lucide="download-cloud" class="w-5 h-5" aria-hidden="true"></i>
                         </div>
                         <div>
                             <h3 class="font-bold text-gray-900 text-base">Export System Data</h3>
@@ -332,17 +333,17 @@
                     <form action="{{ route('admin.predictive-analytics.export') }}" method="POST">
                         @csrf
                         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-2">
-                            <i data-lucide="file-output" class="w-4 h-4"></i> Export Live System CSV
+                            <i data-lucide="file-output" class="w-4 h-4" aria-hidden="true"></i> Export Live System CSV
                         </button>
                     </form>
                 </div>
 
                 {{-- Synthetic Generator Card with Noise Selector --}}
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5"
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5"
                      x-data="{ noise: 8, rows: 600, missing: 0.0, bias: 'none', seed: 42, showAdvanced: false }">
                     <div class="flex items-center gap-3 mb-4">
                         <div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
-                            <i data-lucide="wand-sparkles" class="w-5 h-5"></i>
+                            <i data-lucide="wand-sparkles" class="w-5 h-5" aria-hidden="true"></i>
                         </div>
                         <div>
                             <h3 class="font-bold text-gray-900 text-base">Generate Synthetic + Kaggle Datasets</h3>
@@ -357,7 +358,7 @@
                         <div class="bg-gray-50/70 p-3.5 rounded-xl border border-gray-200/80 space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i data-lucide="activity" class="w-3.5 h-3.5 text-violet-600"></i>
+                                    <i data-lucide="activity" class="w-3.5 h-3.5 text-violet-600" aria-hidden="true"></i>
                                     Telemetry Noise Jitter
                                 </label>
                                 <span class="text-xs font-bold px-2 py-0.5 rounded-full transition"
@@ -394,22 +395,22 @@
                                 <span class="text-[11px] font-semibold text-gray-500 mr-1">Presets:</span>
                                 <button type="button" @click="noise = 0"
                                         class="px-2 py-1 rounded-md text-xs font-semibold transition"
-                                        :class="noise === 0 ? 'bg-violet-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
+                                        :class="noise === 0 ? 'bg-violet-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
                                     Clean 0%
                                 </button>
                                 <button type="button" @click="noise = 8"
                                         class="px-2 py-1 rounded-md text-xs font-semibold transition"
-                                        :class="noise === 8 ? 'bg-violet-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
+                                        :class="noise === 8 ? 'bg-violet-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
                                     Default 8%
                                 </button>
                                 <button type="button" @click="noise = 15"
                                         class="px-2 py-1 rounded-md text-xs font-semibold transition"
-                                        :class="noise === 15 ? 'bg-violet-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
+                                        :class="noise === 15 ? 'bg-violet-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
                                     Harsh 15%
                                 </button>
                                 <button type="button" @click="noise = 30"
                                         class="px-2 py-1 rounded-md text-xs font-semibold transition"
-                                        :class="noise === 30 ? 'bg-violet-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
+                                        :class="noise === 30 ? 'bg-violet-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'">
                                     Severe 30%
                                 </button>
                             </div>
@@ -481,8 +482,8 @@
 
                         {{-- Submit Button --}}
                         <button type="submit"
-                                class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-xs">
-                            <i data-lucide="cpu" class="w-4 h-4"></i>
+                                class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                            <i data-lucide="cpu" class="w-4 h-4" aria-hidden="true"></i>
                             <span>Generate Datasets (<span x-text="rows"></span> rows, <span x-text="noise + '% noise'"></span>)</span>
                         </button>
                         <p class="text-[11px] text-gray-400 text-center">
@@ -494,17 +495,17 @@
         </div>
 
         {{-- Dataset Library --}}
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
-                    <i data-lucide="archive" class="w-4 h-4 text-indigo-500"></i>
+                    <i data-lucide="archive" class="w-4 h-4 text-indigo-500" aria-hidden="true"></i>
                     Dataset Library
                 </h3>
                 <span class="text-xs text-gray-500">{{ $datasets->count() }} datasets</span>
             </div>
             @if($datasets->isEmpty())
             <div class="py-12 text-center text-gray-400">
-                <i data-lucide="folder-open" class="w-10 h-10 mx-auto mb-2 opacity-30"></i>
+                <i data-lucide="folder-open" class="w-10 h-10 mx-auto mb-2 opacity-30" aria-hidden="true"></i>
                 <p class="text-sm">No datasets yet. Upload or generate one above.</p>
             </div>
             @else
@@ -512,12 +513,12 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-xs font-bold text-gray-500 uppercase tracking-wider">
                         <tr>
-                            <th class="px-5 py-3 text-left">Name</th>
-                            <th class="px-4 py-3 text-left">Tag</th>
-                            <th class="px-4 py-3 text-right">Rows</th>
-                            <th class="px-4 py-3 text-left">Uploaded</th>
-                            <th class="px-4 py-3 text-left">By</th>
-                            <th class="px-4 py-3 text-right">Actions</th>
+                            <th scope="col" class="px-5 py-3 text-left">Name</th>
+                            <th scope="col" class="px-4 py-3 text-left">Tag</th>
+                            <th scope="col" class="px-4 py-3 text-right">Rows</th>
+                            <th scope="col" class="px-4 py-3 text-left">Uploaded</th>
+                            <th scope="col" class="px-4 py-3 text-left">By</th>
+                            <th scope="col" class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -539,23 +540,23 @@
                             <td class="px-4 py-3 text-right">
                                 <div class="inline-flex items-center gap-1.5 justify-end">
                                     <a href="{{ route('admin.predictive-analytics.datasets.show', $ds) }}"
-                                       class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60 transition shadow-2xs">
-                                        <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60 transition shadow-sm">
+                                        <i data-lucide="table" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                         <span>View Data</span>
                                     </a>
 
                                     <a href="{{ route('admin.predictive-analytics.datasets.download', $ds) }}"
                                        class="inline-flex items-center justify-center w-7 h-7 text-xs font-medium rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition"
                                        title="Download CSV">
-                                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                        <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                     </a>
 
                                     @if(! $ds->experiments()->exists())
                                     <form action="{{ route('admin.predictive-analytics.datasets.delete', $ds) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('Delete this dataset?')">
+                                          onsubmit="return confirmSubmit(event, {title: 'Delete Dataset', message: 'Delete this dataset? This action cannot be undone.', confirmLabel: 'Delete'})">
                                         @csrf @method('DELETE')
-                                        <button class="inline-flex items-center justify-center w-7 h-7 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs font-medium transition" title="Delete dataset">
-                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        <button type="submit" aria-label="Delete dataset" class="inline-flex items-center justify-center w-7 h-7 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs font-medium transition" title="Delete dataset">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                         </button>
                                     </form>
                                     @else
@@ -578,10 +579,10 @@
     <div x-show="tab === 'train'" x-transition.opacity style="display:none">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {{-- Training Config Form --}}
-            <div class="lg:col-span-1 bg-white rounded-2xl border border-gray-200 shadow-xs p-6">
+            <div class="lg:col-span-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
                 <div class="flex items-center gap-3 mb-6">
                     <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
-                        <i data-lucide="settings-2" class="w-5 h-5"></i>
+                        <i data-lucide="settings-2" class="w-5 h-5" aria-hidden="true"></i>
                     </div>
                     <div>
                         <h3 class="font-bold text-gray-900 text-base">Training Configuration</h3>
@@ -594,10 +595,10 @@
                     @csrf
 
                     @if($errors->any())
-                    <div class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs space-y-1">
+                    <div role="alert" aria-live="assertive" class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs space-y-1">
                         @foreach($errors->all() as $err)
                         <div class="flex items-center gap-1.5">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0 text-rose-500"></i>
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0 text-rose-500" aria-hidden="true"></i>
                             <span>{{ $err }}</span>
                         </div>
                         @endforeach
@@ -612,7 +613,7 @@
                             <a :href="'{{ url('/admin/maintenance-alerts/predictive-analytics/datasets') }}/' + selectedDataset"
                                class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition"
                                title="Inspect table records">
-                                <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                                <i data-lucide="table" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                 <span>View Data Table →</span>
                             </a>
                             @endif
@@ -639,7 +640,7 @@
                                 <input type="checkbox" name="algorithms[]" value="{{ $key }}" checked
                                        class="w-4 h-4 rounded text-indigo-600 border-gray-300 focus:ring-indigo-500">
                                 <span class="w-5 h-5 rounded bg-{{ $colorMap[$algo['color']]['light'] ?? 'gray-50' }} flex items-center justify-center">
-                                    <i data-lucide="{{ $algo['icon'] }}" class="w-3 h-3 {{ $colorMap[$algo['color']]['text'] ?? 'text-gray-500' }}"></i>
+                                    <i data-lucide="{{ $algo['icon'] }}" class="w-3 h-3 {{ $colorMap[$algo['color']]['text'] ?? 'text-gray-500' }}" aria-hidden="true"></i>
                                 </span>
                                 <span class="text-sm text-gray-700">{{ $algo['label'] }}</span>
                             </label>
@@ -677,8 +678,8 @@
                     <div x-data="{ open: false }" class="mb-5">
                         <button type="button" @click="open = !open"
                                 class="flex items-center justify-between w-full text-sm font-bold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-3.5 py-2.5 hover:bg-gray-100 transition">
-                            <span class="flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Hyperparameter Quick-Config</span>
-                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition" :class="open ? 'rotate-180' : ''"></i>
+                            <span class="flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5" aria-hidden="true"></i> Hyperparameter Quick-Config</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition" :class="open ? 'rotate-180' : ''" aria-hidden="true"></i>
                         </button>
                         <div x-show="open" x-transition class="mt-2 border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50">
                             <div class="grid grid-cols-2 gap-2">
@@ -737,20 +738,20 @@
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                         </svg>
-                        <i data-lucide="play-circle" class="w-4 h-4" x-show="!loading"></i>
+                        <i data-lucide="play-circle" class="w-4 h-4" x-show="!loading" aria-hidden="true"></i>
                         <span x-text="loading ? 'Training in Progress (Evaluating 5 Models)...' : 'Run In-System Training & Evaluation'"></span>
                     </button>
                 </form>
             </div>
 
             {{-- Experiment History --}}
-            <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100">
                     <h3 class="font-bold text-gray-900 text-base">Experiment History</h3>
                 </div>
                 @if($experiments->isEmpty())
                 <div class="py-16 text-center text-gray-400">
-                    <i data-lucide="flask-conical" class="w-10 h-10 mx-auto mb-2 opacity-30"></i>
+                    <i data-lucide="flask-conical" class="w-10 h-10 mx-auto mb-2 opacity-30" aria-hidden="true"></i>
                     <p class="text-sm">No experiments yet. Run your first training above.</p>
                 </div>
                 @else
@@ -758,11 +759,12 @@
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 text-xs font-bold text-gray-500 uppercase tracking-wider">
                             <tr>
-                                <th class="px-5 py-3 text-left">Run Name</th>
-                                <th class="px-4 py-3 text-left">Dataset</th>
-                                <th class="px-4 py-3 text-left">Status</th>
-                                <th class="px-4 py-3 text-left">Best Acc.</th>
-                                <th class="px-4 py-3 text-left">Run</th>
+                                <th scope="col" class="px-5 py-3 text-left">Run Name</th>
+                                <th scope="col" class="px-4 py-3 text-left">Dataset</th>
+                                <th scope="col" class="px-4 py-3 text-left">Engine</th>
+                                <th scope="col" class="px-4 py-3 text-left">Status</th>
+                                <th scope="col" class="px-4 py-3 text-left">Best Acc.</th>
+                                <th scope="col" class="px-4 py-3 text-left">Run</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -770,6 +772,14 @@
                             <tr class="hover:bg-gray-50">
                                 <td class="px-5 py-3 font-medium text-gray-900 text-xs">{{ $exp->run_name }}</td>
                                 <td class="px-4 py-3 text-xs text-gray-500">{{ Str::limit($exp->dataset?->name ?? '—', 25) }}</td>
+                                <td class="px-4 py-3">
+                                    <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full border
+                                        @if(($exp->engine ?? 'unknown') === 'python') bg-indigo-50 text-indigo-700 border-indigo-200
+                                        @elseif(($exp->engine ?? 'unknown') === 'php') bg-amber-50 text-amber-700 border-amber-200
+                                        @else bg-gray-100 text-gray-600 border-gray-200 @endif">
+                                        {{ $exp->engine ?? 'unknown' }}
+                                    </span>
+                                </td>
                                 <td class="px-4 py-3">
                                     <span class="text-xs font-bold px-2 py-0.5 rounded-full border
                                         @if($exp->status === 'completed') badge-low
@@ -802,7 +812,7 @@
     <div x-show="tab === 'analysis'" x-transition.opacity style="display:none">
         @if(! $latestCompleted)
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-10 text-center text-amber-700">
-            <i data-lucide="flask-conical" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+            <i data-lucide="flask-conical" class="w-10 h-10 mx-auto mb-2 opacity-50" aria-hidden="true"></i>
             <p class="font-semibold">No completed experiments yet.</p>
             <p class="text-sm mt-1">Go to <strong>Step 2 — Training Engine</strong> and run an experiment first.</p>
         </div>
@@ -812,11 +822,11 @@
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
             @foreach($evalAlgos as $key => $algo)
             @php $m = $metrics->get($key); @endphp
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-4 relative overflow-hidden">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 relative overflow-hidden">
                 <div class="absolute top-0 left-0 right-0 h-1 {{ $colorMap[$algo['color']]['bg'] ?? 'bg-gray-300' }}"></div>
                 <div class="flex items-center gap-2 mb-3">
                     <div class="w-7 h-7 rounded-lg {{ $colorMap[$algo['color']]['light'] ?? 'bg-gray-50' }} flex items-center justify-center">
-                        <i data-lucide="{{ $algo['icon'] }}" class="w-3.5 h-3.5 {{ $colorMap[$algo['color']]['text'] ?? 'text-gray-500' }}"></i>
+                        <i data-lucide="{{ $algo['icon'] }}" class="w-3.5 h-3.5 {{ $colorMap[$algo['color']]['text'] ?? 'text-gray-500' }}" aria-hidden="true"></i>
                     </div>
                     <span class="text-xs font-bold text-gray-700 truncate" title="{{ $algo['label'] }}">{{ $algo['label'] }}</span>
                 </div>
@@ -846,26 +856,27 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             {{-- Benchmark Comparison Chart --}}
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
                 <h3 class="font-bold text-gray-900 text-base mb-4 flex items-center gap-2">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-500"></i>
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-500" aria-hidden="true"></i>
                     Synthetic vs. Kaggle Benchmark Accuracy
                 </h3>
-                <canvas id="benchmarkChart" height="200"></canvas>
+                <canvas id="benchmarkChart" height="200" role="img" aria-label="Synthetic versus Kaggle benchmark model accuracy comparison chart"></canvas>
             </div>
 
             {{-- Yearly Accuracy Table --}}
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 overflow-auto">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
                 <h3 class="font-bold text-gray-900 text-base mb-4 flex items-center gap-2">
-                    <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-500"></i>
+                    <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-500" aria-hidden="true"></i>
                     Yearly Accuracy Breakdown (Journal Reporting)
                 </h3>
+                <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="text-xs font-bold text-gray-500 uppercase border-b border-gray-100">
-                            <th class="pb-2 text-left">Model</th>
+                            <th scope="col" class="pb-2 text-left">Model</th>
                             @foreach(['2024','2025','2026','overall'] as $yr)
-                            <th class="pb-2 text-right">{{ ucfirst($yr) }}</th>
+                            <th scope="col" class="pb-2 text-right">{{ ucfirst($yr) }}</th>
                             @endforeach
                         </tr>
                     </thead>
@@ -892,14 +903,15 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
 
         {{-- Confusion Matrices + Feature Importance Tabs --}}
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5" x-data="{ cmTab: 'rule_based' }">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5" x-data="{ cmTab: 'rule_based' }">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
-                    <i data-lucide="grid-3x3" class="w-4 h-4 text-indigo-500"></i>
+                    <i data-lucide="grid-3x3" class="w-4 h-4 text-indigo-500" aria-hidden="true"></i>
                     Confusion Matrix & Feature Importance
                 </h3>
                 <div class="flex gap-1 bg-gray-100 rounded-lg p-1 flex-wrap">
@@ -926,9 +938,9 @@
                         <table class="text-xs font-mono text-center rounded-xl overflow-hidden border border-gray-200">
                             <thead>
                                 <tr>
-                                    <th class="px-3 py-2 bg-gray-50 text-gray-400 text-left font-normal">Pred \ Actual</th>
+                                    <th scope="col" class="px-3 py-2 bg-gray-50 text-gray-400 text-left font-normal">Pred \ Actual</th>
                                     @foreach($labels as $l)
-                                    <th class="px-5 py-2 bg-gray-50 font-bold text-gray-700">{{ $l }}</th>
+                                    <th scope="col" class="px-5 py-2 bg-gray-50 font-bold text-gray-700">{{ $l }}</th>
                                     @endforeach
                                 </tr>
                             </thead>

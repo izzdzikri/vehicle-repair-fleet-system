@@ -28,7 +28,7 @@
     <div class="flex gap-2 mb-6 flex-wrap">
         <a href="/admin/staff-management/roster" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Team Directory & Positions</a>
         <a href="/admin/staff-management/attendance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Attendance Daily</a>
-        <a href="/admin/staff-management/leave" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-xs flex items-center gap-1.5">
+        <a href="/admin/staff-management/leave" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm flex items-center gap-1.5">
             <span>Leave Requests</span>
             @if(isset($stats) && $stats['pendingCount'] > 0)
             <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">{{ $stats['pendingCount'] }}</span>
@@ -41,12 +41,12 @@
     {{-- Admin Overview Metrics --}}
     @if(isset($stats))
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white rounded-xl border border-amber-200/80 shadow-xs p-5 bg-amber-50/20 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-amber-200/80 shadow-sm p-5 bg-amber-50/20 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span> Pending Review
                 </span>
-                <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+                <i data-lucide="clock" class="w-4 h-4 text-amber-600" aria-hidden="true"></i>
             </div>
             <div>
                 <p class="text-3xl font-extrabold text-amber-700">{{ $stats['pendingCount'] }}</p>
@@ -54,12 +54,12 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-blue-200/80 shadow-xs p-5 bg-blue-50/20 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-blue-200/80 shadow-sm p-5 bg-blue-50/20 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-blue-500"></span> On Leave Today
                 </span>
-                <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+                <i data-lucide="calendar" class="w-4 h-4 text-blue-600" aria-hidden="true"></i>
             </div>
             <div>
                 <p class="text-3xl font-extrabold text-blue-700">{{ $stats['onLeaveToday'] }}</p>
@@ -67,12 +67,12 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-emerald-200/80 shadow-xs p-5 bg-emerald-50/20 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-emerald-200/80 shadow-sm p-5 bg-emerald-50/20 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Approved ({{ now()->year }})
                 </span>
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600" aria-hidden="true"></i>
             </div>
             <div>
                 <p class="text-3xl font-extrabold text-emerald-700">{{ $stats['approvedYear'] }}</p>
@@ -86,14 +86,14 @@
     {{-- Staff & Coordinator Subnavigation Tabs --}}
     <div class="flex gap-2 mb-6 flex-wrap">
         <a href="{{ $actionPrefix }}/staff-management/attendance" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">My Attendance</a>
-        <a href="{{ $actionPrefix }}/staff-management/leave" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-xs">My Leave Requests</a>
+        <a href="{{ $actionPrefix }}/staff-management/leave" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm">My Leave Requests</a>
         <a href="{{ $actionPrefix }}/staff-management/salary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">My Salary & Payslips</a>
     </div>
 
     {{-- Employee Leave Balance Cards --}}
     @if(isset($balances))
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Annual Leave (AL)</span>
             <div class="my-2">
                 <span class="text-2xl font-extrabold text-gray-900">{{ $balances['annualRemaining'] }}</span>
@@ -102,7 +102,7 @@
             <span class="text-[11px] text-gray-400">{{ $balances['annualTaken'] }} days used this year</span>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Medical Leave (MC)</span>
             <div class="my-2">
                 <span class="text-2xl font-extrabold text-gray-900">{{ $balances['medicalRemaining'] }}</span>
@@ -111,7 +111,7 @@
             <span class="text-[11px] text-gray-400">{{ $balances['medicalTaken'] }} days used this year</span>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Emergency Leave</span>
             <div class="my-2">
                 <span class="text-2xl font-extrabold text-amber-700">{{ $balances['emergencyTaken'] }}</span>
@@ -120,7 +120,7 @@
             <span class="text-[11px] text-gray-400">deductible from quota</span>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex flex-col justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Unpaid Leave</span>
             <div class="my-2">
                 <span class="text-2xl font-extrabold text-gray-600">{{ $balances['unpaidTaken'] }}</span>
@@ -132,7 +132,7 @@
     @endif
 
     {{-- Leave Application Form for Staff / Coordinator --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
         <div class="mb-4">
             <h2 class="text-base font-bold text-gray-900 tracking-tight">Submit Leave Application</h2>
             <p class="text-xs text-gray-500 mt-0.5">Apply for annual vacation, medical sick leave, or urgent personal time off</p>
@@ -142,7 +142,7 @@
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Leave Type *</label>
                 <select name="leave_type"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
                     <option value="annual">Annual Leave (AL)</option>
                     <option value="medical">Medical / Sick Leave (MC)</option>
                     <option value="emergency">Emergency Leave (EL)</option>
@@ -152,21 +152,21 @@
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Start Date *</label>
                 <input type="date" name="start_date" min="{{ now()->toDateString() }}"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
             </div>
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">End Date *</label>
                 <input type="date" name="end_date" min="{{ now()->toDateString() }}"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
             </div>
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Reason / Justification *</label>
                 <input type="text" name="reason" placeholder="e.g. Annual family vacation, fever MC"
-                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-xs" required>
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm" required>
             </div>
             <div class="md:col-span-4 pt-1 flex justify-end">
-                <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-xs flex items-center gap-2">
-                    <i data-lucide="send" class="w-4 h-4"></i> Submit Leave Request
+                <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i> Submit Leave Request
                 </button>
             </div>
         </form>
@@ -174,7 +174,7 @@
     @endif
 
     {{-- Main Requests Table --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
             <div>
                 <h2 class="text-base font-bold text-gray-900 tracking-tight">
@@ -192,15 +192,15 @@
                 <thead>
                     <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
                         @if($isAdmin)
-                        <th class="px-5 py-3.5">Staff Personnel</th>
+                        <th scope="col" class="px-5 py-3.5">Staff Personnel</th>
                         @endif
-                        <th class="px-5 py-3.5">Type</th>
-                        <th class="px-5 py-3.5">Dates & Duration</th>
-                        <th class="px-5 py-3.5">Reason</th>
-                        <th class="px-5 py-3.5">Approval Status</th>
-                        <th class="px-5 py-3.5">Admin Remarks</th>
+                        <th scope="col" class="px-5 py-3.5">Type</th>
+                        <th scope="col" class="px-5 py-3.5">Dates & Duration</th>
+                        <th scope="col" class="px-5 py-3.5">Reason</th>
+                        <th scope="col" class="px-5 py-3.5">Approval Status</th>
+                        <th scope="col" class="px-5 py-3.5">Admin Remarks</th>
                         @if($isAdmin)
-                        <th class="px-5 py-3.5 text-right w-36">Actions</th>
+                        <th scope="col" class="px-5 py-3.5 text-right w-36">Actions</th>
                         @endif
                     </tr>
                 </thead>
@@ -281,7 +281,7 @@
                             </div>
                             @else
                             <span class="text-xs text-gray-400 font-medium flex items-center justify-end gap-1">
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-gray-400"></i>
+                                <i data-lucide="check" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i>
                                 <span>Decided</span>
                             </span>
                             @endif
@@ -303,17 +303,19 @@
     {{-- Rejection Reason Modal --}}
     @if($isAdmin)
     <div x-show="showRejectModal" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        @keydown.escape.window="if (showRejectModal) showRejectModal = false"
+        role="dialog" aria-modal="true"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
         style="display:none;">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full overflow-hidden"
             @click.outside="showRejectModal = false">
             <div class="bg-rose-900 text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="alert-circle" class="w-5 h-5 text-rose-300"></i>
+                    <i data-lucide="alert-circle" class="w-5 h-5 text-rose-300" aria-hidden="true"></i>
                     <h3 class="font-bold text-sm text-white">Decline Leave Request</h3>
                 </div>
                 <button type="button" @click="showRejectModal = false" class="text-rose-200 hover:text-white">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <form :action="'/admin/staff-management/leave/' + rejectRequestId + '/reject'" method="POST" class="p-6 space-y-4">
@@ -326,7 +328,7 @@
                     <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Reason for Declining *</label>
                     <textarea name="admin_notes" x-model="adminNotes" rows="3" required
                         placeholder="e.g. Critical vehicle repair orders scheduled on bay, insufficient technician coverage"
-                        class="w-full border border-gray-200 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 shadow-xs"></textarea>
+                        class="w-full border border-gray-200 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 shadow-sm"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
                     <button type="button" @click="showRejectModal = false"
@@ -334,7 +336,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-rose-700 transition shadow-xs">
+                        class="bg-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-rose-700 transition shadow-sm">
                         Confirm Decline
                     </button>
                 </div>

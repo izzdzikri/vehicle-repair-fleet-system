@@ -39,12 +39,12 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          COLAB HEADER BAR (TITLE, MENU, HARDWARE MONITOR)
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="bg-amber-500/10 text-amber-800 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded border border-amber-500/20 flex items-center gap-1.5">
-                        <i data-lucide="terminal" class="w-3.5 h-3.5 text-amber-600"></i>
+                        <i data-lucide="terminal" class="w-3.5 h-3.5 text-amber-600" aria-hidden="true"></i>
                         Colab Code Lab
                     </span>
                     <span class="text-gray-500 text-sm font-mono">teraju_setia_predictive_models.ipynb</span>
@@ -80,8 +80,8 @@
 
                 {{-- Run All Cells Button --}}
                 <button type="button" @click="runAllCells()" :disabled="isRunning"
-                        class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer">
-                    <i data-lucide="play" class="w-4 h-4" x-show="!isRunning"></i>
+                        class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition cursor-pointer">
+                    <i data-lucide="play" class="w-4 h-4" x-show="!isRunning" aria-hidden="true"></i>
                     <svg x-show="isRunning" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -91,8 +91,8 @@
 
                 {{-- Commit as Experiment --}}
                 <button type="button" @click="commitExperiment()" :disabled="isCommitting || isRunning"
-                        class="bg-slate-900 hover:bg-slate-800 disabled:bg-slate-500 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer">
-                    <i data-lucide="save" class="w-4 h-4 text-indigo-300" x-show="!isCommitting"></i>
+                        class="bg-slate-900 hover:bg-slate-800 disabled:bg-slate-500 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition cursor-pointer">
+                    <i data-lucide="save" class="w-4 h-4 text-indigo-300" x-show="!isCommitting" aria-hidden="true"></i>
                     <svg x-show="isCommitting" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -104,7 +104,7 @@
                 <button type="button" @click="resetCodeToDefaults()"
                         class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
                         title="Reset all cells to default templates">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-gray-500"></i> Reset
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-gray-500" aria-hidden="true"></i> Reset
                 </button>
             </div>
         </div>
@@ -113,14 +113,14 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          MODEL NAVIGATOR TAB BAR (INDIVIDUAL PANES + ADD ALGORITHM MODEL)
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         {{-- Navigation Tabs Strip --}}
         <div class="flex items-center gap-1 overflow-x-auto py-1 scrollbar-thin">
             {{-- All Cells (Notebook View) --}}
             <button type="button" @click="setActivePane('all')"
                     :class="activePane === 'all' ? 'nav-tab-active' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                     class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
-                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 <span>All Cells</span>
                 <span class="ml-0.5 px-2 py-0.5 bg-slate-700 text-white text-xs font-bold rounded-full"
                       :class="activePane === 'all' ? 'bg-indigo-500 text-white' : 'bg-gray-200 text-gray-700'"
@@ -133,7 +133,7 @@
             <button type="button" @click="setActivePane('cell_1')"
                     :class="activePane === 'cell_1' ? 'nav-tab-active' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
-                <i data-lucide="database" class="w-3.5 h-3.5 text-sky-500"></i>
+                <i data-lucide="database" class="w-3.5 h-3.5 text-sky-500" aria-hidden="true"></i>
                 <span>Pipeline</span>
             </button>
 
@@ -141,7 +141,7 @@
             <button type="button" @click="setActivePane('cell_2')"
                     :class="activePane === 'cell_2' ? 'nav-tab-active' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
-                <i data-lucide="cpu" class="w-3.5 h-3.5 text-amber-500"></i>
+                <i data-lucide="cpu" class="w-3.5 h-3.5 text-amber-500" aria-hidden="true"></i>
                 <span>1. Rule-Based</span>
             </button>
 
@@ -149,7 +149,7 @@
             <button type="button" @click="setActivePane('cell_3')"
                     :class="activePane === 'cell_3' ? 'nav-tab-active' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
-                <i data-lucide="git-fork" class="w-3.5 h-3.5 text-emerald-500"></i>
+                <i data-lucide="git-fork" class="w-3.5 h-3.5 text-emerald-500" aria-hidden="true"></i>
                 <span>2. Decision Tree</span>
             </button>
 
@@ -157,7 +157,7 @@
             <button type="button" @click="setActivePane('cell_4')"
                     :class="activePane === 'cell_4' ? 'nav-tab-active' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
-                <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-500"></i>
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-500" aria-hidden="true"></i>
                 <span>3. Random Forest</span>
             </button>
 
@@ -165,7 +165,7 @@
             <button type="button" @click="setActivePane('cell_5')"
                     :class="activePane === 'cell_5' ? 'nav-tab-active' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
-                <i data-lucide="zap" class="w-3.5 h-3.5 text-purple-500"></i>
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-purple-500" aria-hidden="true"></i>
                 <span>4. SVM (RBF)</span>
             </button>
 
@@ -179,7 +179,7 @@
                     <span @click.stop="removeCustomModel(cell.key)"
                           class="hover:text-rose-500 hover:bg-rose-50 rounded-full p-0.5 ml-0.5 transition cursor-pointer"
                           title="Remove this algorithm model">
-                        <i data-lucide="x" class="w-3 h-3"></i>
+                        <i data-lucide="x" class="w-3 h-3" aria-hidden="true"></i>
                     </span>
                 </button>
             </template>
@@ -189,8 +189,8 @@
             {{-- Cell dev: DevMode Trial Scratchpad --}}
             <button type="button" @click="setActivePane('cell_dev')"
                     :class="activePane === 'cell_dev' ? 'nav-tab-active' : 'text-fuchsia-700 hover:text-fuchsia-900 hover:bg-fuchsia-50 bg-fuchsia-50/50 border border-fuchsia-200/80'"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer shadow-2xs">
-                <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-fuchsia-500"></i>
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer shadow-sm">
+                <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-fuchsia-500" aria-hidden="true"></i>
                 <span>🧪 DevMode Trial</span>
             </button>
 
@@ -198,7 +198,7 @@
             <button type="button" @click="setActivePane('cell_6')"
                     :class="activePane === 'cell_6' ? 'nav-tab-active' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
-                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-rose-500"></i>
+                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i>
                 <span>Leaderboard</span>
             </button>
         </div>
@@ -206,8 +206,8 @@
         {{-- Add Algorithm Model Action Button --}}
         <div class="flex items-center gap-2 shrink-0">
             <button type="button" @click="openAddModelModal = true"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
-                <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-indigo-200"></i>
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-indigo-200" aria-hidden="true"></i>
                 <span>+ Add Algorithm Model</span>
             </button>
         </div>
@@ -216,10 +216,10 @@
     {{-- ══════════════════════════════════════════════════════════════════════
          FOCUSED INDIVIDUAL PANE BANNER (WHEN NOT IN "ALL CELLS" MODE)
     ══════════════════════════════════════════════════════════════════════ --}}
-    <div x-show="activePane !== 'all'" class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl p-3.5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div x-show="activePane !== 'all'" class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl p-3.5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
-                <i data-lucide="layers" class="w-4 h-4"></i>
+                <i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -235,17 +235,17 @@
             {{-- Navigation Arrows --}}
             <button type="button" @click="goToAdjacentPane(-1)" :disabled="cellKeys.indexOf(activePane) === 0"
                     class="bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
-                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 <span>Prev Cell</span>
             </button>
             <button type="button" @click="goToAdjacentPane(1)" :disabled="cellKeys.indexOf(activePane) === cellKeys.length - 1"
                     class="bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
                 <span>Next Cell</span>
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
             </button>
             <button type="button" @click="setActivePane('all')"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
-                <i data-lucide="maximize-2" class="w-3 h-3 text-indigo-200"></i>
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                <i data-lucide="maximize-2" class="w-3 h-3 text-indigo-200" aria-hidden="true"></i>
                 <span>All Cells View</span>
             </button>
         </div>
@@ -262,10 +262,10 @@
                 {{-- Play / Run Button & Jupyter Execution Index --}}
                 <div class="flex items-center gap-1.5">
                     <button type="button" @click="runSingleCell('{{ $cellKey }}')" :disabled="cellStates['{{ $cellKey }}']?.loading"
-                            class="colab-play-btn bg-white hover:bg-indigo-50 text-indigo-600 border border-gray-200 shadow-2xs cursor-pointer"
+                            class="colab-play-btn bg-white hover:bg-indigo-50 text-indigo-600 border border-gray-200 shadow-sm cursor-pointer"
                             title="Run this cell (Shift + Enter)">
                         <template x-if="!cellStates['{{ $cellKey }}']?.loading">
-                            <i data-lucide="play" class="w-4 h-4 ml-0.5 text-indigo-600"></i>
+                            <i data-lucide="play" class="w-4 h-4 ml-0.5 text-indigo-600" aria-hidden="true"></i>
                         </template>
                         <template x-if="cellStates['{{ $cellKey }}']?.loading">
                             <svg class="animate-spin w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24">
@@ -296,7 +296,7 @@
                 <button type="button" @click="setActivePane('{{ $cellKey }}')" x-show="activePane === 'all'"
                         class="text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 border border-gray-200 px-2 py-1 rounded-md text-xs font-sans font-semibold flex items-center gap-1 transition cursor-pointer"
                         title="Focus on this individual model pane">
-                    <i data-lucide="focus" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="focus" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     <span>Focus Pane</span>
                 </button>
 
@@ -317,33 +317,33 @@
         @if($cellKey === 'cell_dev')
         <div class="px-4 py-2.5 bg-gradient-to-r from-fuchsia-50 via-purple-50 to-indigo-50 border-b border-fuchsia-100 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-1.5 font-bold text-fuchsia-900">
-                <i data-lucide="sparkles" class="w-4 h-4 text-fuchsia-600"></i>
+                <i data-lucide="sparkles" class="w-4 h-4 text-fuchsia-600" aria-hidden="true"></i>
                 <span>Quick Live Experiments (Click to inject):</span>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
                 <button type="button" @click="injectDevExperiment('clock')"
-                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-fuchsia-600"></i>
+                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-fuchsia-600" aria-hidden="true"></i>
                     <span>Exp 1: Live Clock</span>
                 </button>
                 <button type="button" @click="injectDevExperiment('sleep')"
-                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
-                    <i data-lucide="timer" class="w-3.5 h-3.5 text-fuchsia-600"></i>
+                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
+                    <i data-lucide="timer" class="w-3.5 h-3.5 text-fuchsia-600" aria-hidden="true"></i>
                     <span>Exp 2: 2s Delay</span>
                 </button>
                 <button type="button" @click="injectDevExperiment('inspect')"
-                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
-                    <i data-lucide="database" class="w-3.5 h-3.5 text-indigo-600"></i>
+                        class="px-2.5 py-1 rounded-md bg-white hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
+                    <i data-lucide="database" class="w-3.5 h-3.5 text-indigo-600" aria-hidden="true"></i>
                     <span>Exp 3: Inspect Tensors</span>
                 </button>
                 <button type="button" @click="injectDevExperiment('error')"
-                        class="px-2.5 py-1 rounded-md bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
-                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600"></i>
+                        class="px-2.5 py-1 rounded-md bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600" aria-hidden="true"></i>
                     <span>Exp 4: Trigger Error (1/0)</span>
                 </button>
                 <button type="button" @click="injectDevExperiment('blank')"
-                        class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1">
-                    <i data-lucide="file" class="w-3.5 h-3.5 text-gray-300"></i>
+                        class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold transition cursor-pointer shadow-sm flex items-center gap-1">
+                    <i data-lucide="file" class="w-3.5 h-3.5 text-gray-300" aria-hidden="true"></i>
                     <span>Blank Slate</span>
                 </button>
             </div>
@@ -362,7 +362,7 @@
             {{-- Console Header --}}
             <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#21262d] text-xs font-mono text-gray-400">
                 <span class="flex items-center gap-1.5 text-indigo-400 font-semibold">
-                    <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="terminal" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     <span>Running Console Output</span>
                 </span>
                 <div class="flex items-center gap-2">
@@ -419,10 +419,10 @@
                     {{-- Play / Run Button & Jupyter Execution Index --}}
                     <div class="flex items-center gap-1.5">
                         <button type="button" @click="runSingleCell(cell.key)" :disabled="cellStates[cell.key]?.loading"
-                                class="colab-play-btn bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-2xs cursor-pointer"
+                                class="colab-play-btn bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-sm cursor-pointer"
                                 title="Run this custom algorithm cell (Shift + Enter)">
                             <template x-if="!cellStates[cell.key]?.loading">
-                                <i data-lucide="play" class="w-4 h-4 ml-0.5 text-indigo-600"></i>
+                                <i data-lucide="play" class="w-4 h-4 ml-0.5 text-indigo-600" aria-hidden="true"></i>
                             </template>
                             <template x-if="cellStates[cell.key]?.loading">
                                 <svg class="animate-spin w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24">
@@ -452,7 +452,7 @@
                     <button type="button" @click="setActivePane(cell.key)" x-show="activePane === 'all'"
                             class="text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 border border-gray-200 px-2 py-1 rounded-md text-xs font-sans font-semibold flex items-center gap-1 transition cursor-pointer"
                             title="Focus on this individual model pane">
-                        <i data-lucide="focus" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="focus" class="w-3.5 h-3.5" aria-hidden="true"></i>
                         <span>Focus Pane</span>
                     </button>
 
@@ -460,7 +460,7 @@
                     <button type="button" @click="removeCustomModel(cell.key)"
                             class="text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 px-2 py-1 rounded-md text-xs font-sans font-semibold flex items-center gap-1 transition cursor-pointer"
                             title="Remove this algorithm model cell">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i>
                         <span>Remove Model</span>
                     </button>
 
@@ -487,7 +487,7 @@
             <div class="colab-output p-4 text-sm font-mono overflow-x-auto whitespace-pre leading-relaxed border-t border-[#21262d]">
                 <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#21262d] text-xs font-mono text-gray-400">
                     <span class="flex items-center gap-1.5 text-indigo-400 font-semibold">
-                        <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="terminal" class="w-3.5 h-3.5" aria-hidden="true"></i>
                         <span>Running Console Output</span>
                     </span>
                     <div class="flex items-center gap-2">
@@ -537,13 +537,15 @@
          ADD ALGORITHM MODEL MODAL
     ══════════════════════════════════════════════════════════════════════ --}}
     <div x-show="openAddModelModal"
+         @keydown.escape.window="if (openAddModelModal) openAddModelModal = false"
+         role="dialog" aria-modal="true"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
          style="display: none;">
         <div @click.away="openAddModelModal = false"
              class="bg-white rounded-2xl max-w-3xl w-full border border-gray-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -551,7 +553,7 @@
             <div class="px-6 py-4 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-lg flex items-center gap-2">
-                        <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i>
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400" aria-hidden="true"></i>
                         Add New Algorithm Model
                     </h3>
                     <p class="text-xs text-indigo-200 mt-0.5">
@@ -559,7 +561,7 @@
                     </p>
                 </div>
                 <button type="button" @click="openAddModelModal = false" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -587,7 +589,7 @@
                                 <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
                                     <span class="font-mono text-xs text-gray-400">scikit-learn 1.6</span>
                                     <span x-show="selectedPreset === pKey" class="text-indigo-600 font-bold flex items-center gap-1 text-xs">
-                                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Selected
+                                        <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i> Selected
                                     </span>
                                 </div>
                             </div>
@@ -621,8 +623,8 @@
                         Cancel
                     </button>
                     <button type="button" @click="addNewModel()"
-                            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg text-sm flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
                         <span>Add Model to Notebook</span>
                     </button>
                 </div>
@@ -1055,24 +1057,28 @@ print(f"  • Mean Confidence: {custom_confs.mean():.2f}%")`
         },
 
         removeCustomModel(cellKey) {
-            if (!confirm('Remove this algorithm model cell from the notebook?')) return;
+            confirmAction({
+                title: 'Remove Model Cell',
+                message: 'Remove this algorithm model cell from the notebook?',
+                confirmLabel: 'Remove',
+            }, () => {
+                if (this.editors[cellKey]) {
+                    this.editors[cellKey].toTextArea();
+                    delete this.editors[cellKey];
+                }
 
-            if (this.editors[cellKey]) {
-                this.editors[cellKey].toTextArea();
-                delete this.editors[cellKey];
-            }
+                this.customCells = this.customCells.filter(c => c.key !== cellKey);
+                this.cellKeys = this.cellKeys.filter(k => k !== cellKey);
+                delete this.cellStates[cellKey];
 
-            this.customCells = this.customCells.filter(c => c.key !== cellKey);
-            this.cellKeys = this.cellKeys.filter(k => k !== cellKey);
-            delete this.cellStates[cellKey];
-
-            if (this.activePane === cellKey) {
-                this.setActivePane('all');
-            } else {
-                this.$nextTick(() => {
-                    if (window.lucide) lucide.createIcons();
-                });
-            }
+                if (this.activePane === cellKey) {
+                    this.setActivePane('all');
+                } else {
+                    this.$nextTick(() => {
+                        if (window.lucide) lucide.createIcons();
+                    });
+                }
+            });
         },
 
         clearCellConsole(cellKey) {
@@ -1211,7 +1217,7 @@ print(f"  • Mean Confidence: {custom_confs.mean():.2f}%")`
                         this.cellStates[k].runCount = 'err';
                     }
                 });
-                alert('Notebook execution error: ' + err.message);
+                notifyToast('Notebook execution error: ' + err.message, 'error');
                 if (window.lucide) lucide.createIcons();
             });
         },
@@ -1238,15 +1244,15 @@ print(f"  • Mean Confidence: {custom_confs.mean():.2f}%")`
             .then(data => {
                 this.isCommitting = false;
                 if (data.status === 'success' && data.redirect_url) {
-                    alert('Experiment saved! Redirecting to Researcher Panel to evaluate predictions and confidence scores...');
-                    window.location.href = data.redirect_url;
+                    notifyToast('Experiment saved! Redirecting to Researcher Panel...', 'success');
+                    setTimeout(() => { window.location.href = data.redirect_url; }, 600);
                 } else {
-                    alert('Commit failed: ' + (data.message || 'Unknown error'));
+                    notifyToast('Commit failed: ' + (data.message || 'Unknown error'), 'error');
                 }
             })
             .catch(err => {
                 this.isCommitting = false;
-                alert('Commit failed: ' + err.message);
+                notifyToast('Commit failed: ' + err.message, 'error');
             });
         },
 
@@ -1305,20 +1311,25 @@ result = numerator / denominator`;
         },
 
         resetCodeToDefaults() {
-            if (!confirm('Reset all base code cells to original default code templates? Any unsaved edits will be lost.')) return;
-            ['cell_1', 'cell_2', 'cell_3', 'cell_4', 'cell_5', 'cell_dev', 'cell_6'].forEach(k => {
-                const code = this.defaultTemplates[k]?.code || '';
-                if (this.editors[k]) {
-                    this.editors[k].setValue(code);
-                }
-                const el = document.getElementById('editor_' + k);
-                if (el) el.value = code;
-                if (this.cellStates[k]) {
-                    this.cellStates[k].stdout = '';
-                    this.cellStates[k].stderr = '';
-                    this.cellStates[k].executionTime = null;
-                    this.cellStates[k].status = 'idle';
-                }
+            confirmAction({
+                title: 'Reset Code Cells',
+                message: 'Reset all base code cells to original default code templates? Any unsaved edits will be lost.',
+                confirmLabel: 'Reset',
+            }, () => {
+                ['cell_1', 'cell_2', 'cell_3', 'cell_4', 'cell_5', 'cell_dev', 'cell_6'].forEach(k => {
+                    const code = this.defaultTemplates[k]?.code || '';
+                    if (this.editors[k]) {
+                        this.editors[k].setValue(code);
+                    }
+                    const el = document.getElementById('editor_' + k);
+                    if (el) el.value = code;
+                    if (this.cellStates[k]) {
+                        this.cellStates[k].stdout = '';
+                        this.cellStates[k].stderr = '';
+                        this.cellStates[k].executionTime = null;
+                        this.cellStates[k].status = 'idle';
+                    }
+                });
             });
         }
     };

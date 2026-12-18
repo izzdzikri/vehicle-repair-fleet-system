@@ -15,7 +15,7 @@ class RecordPaymentRequest extends FormRequest
     {
         return [
             'amount' => 'required|numeric|min:0.01',
-            'method' => 'required|in:cash,bank_transfer,card,online',
+            'method' => 'required|in:cash,duitnow_qr,bank_transfer,card,ewallet,online',
             'reference_no' => 'nullable|string|max:100',
             'paid_at' => 'nullable|date',
         ];

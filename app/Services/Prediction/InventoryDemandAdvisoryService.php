@@ -78,8 +78,8 @@ class InventoryDemandAdvisoryService
             $serviceCounts[$type] = ($serviceCounts[$type] ?? 0) + 1;
         }
 
-        $allSpareParts = SparePart::all();
-        $allSuppliers = Supplier::all()->keyBy('name');
+        $allSpareParts = SparePart::get(['id', 'name', 'part_number', 'category', 'stock', 'min_stock', 'unit_price', 'supplier_name']);
+        $allSuppliers = Supplier::get(['id', 'name'])->keyBy('name');
 
         $aggregatedDemand = [];
 

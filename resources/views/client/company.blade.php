@@ -9,25 +9,25 @@
     <div class="space-y-6">
 
         {{-- Company Info Card --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div class="flex items-start gap-4">
                 <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
-                    <i data-lucide="building-2" class="w-6 h-6"></i>
+                    <i data-lucide="building-2" class="w-6 h-6" aria-hidden="true"></i>
                 </div>
                 <div class="min-w-0">
                     <h2 class="text-lg font-bold text-gray-900 truncate">{{ $company->name ?? '—' }}</h2>
                     <p class="text-xs font-semibold text-gray-500 mt-0.5">Reg No: {{ $company->registration_no ?? '—' }}</p>
                     <p class="text-xs text-gray-600 mt-2 flex items-start gap-1.5">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5"></i>
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" aria-hidden="true"></i>
                         <span>{{ $company->address ?? 'No physical address specified' }}</span>
                     </p>
                     <div class="mt-3 pt-3 border-t border-gray-100 space-y-1">
                         <p class="text-xs text-gray-600 flex items-center gap-1.5">
-                            <i data-lucide="mail" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+                            <i data-lucide="mail" class="w-3.5 h-3.5 text-gray-400 shrink-0" aria-hidden="true"></i>
                             <span>{{ $company->contact_email ?? '—' }}</span>
                         </p>
                         <p class="text-xs text-gray-600 flex items-center gap-1.5">
-                            <i data-lucide="phone" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-gray-400 shrink-0" aria-hidden="true"></i>
                             <span class="font-mono">{{ $company->contact_phone ?? '—' }}</span>
                         </p>
                     </div>
@@ -36,18 +36,19 @@
         </div>
 
         {{-- PICs List --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
                 <div>
                     <h2 class="text-base font-bold text-gray-900">Persons In Charge</h2>
                     <p class="text-xs font-medium text-gray-500">Authorized corporate accounts</p>
                 </div>
+                @php $activePics = $pics->where('status', 'active'); @endphp
                 <div class="flex gap-1.5 text-xs flex-wrap">
                     <span class="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md font-bold">
-                        Primary: {{ $pics->where('pic_role','primary')->count() }}/2
+                        Primary: {{ $activePics->where('pic_role','primary')->count() }}/2
                     </span>
                     <span class="bg-gray-100 text-gray-700 border border-gray-200 px-2 py-0.5 rounded-md font-bold">
-                        Viewer: {{ $pics->where('pic_role','secondary')->count() }}/10
+                        Viewer: {{ $activePics->where('pic_role','secondary')->count() }}/10
                     </span>
                 </div>
             </div>
@@ -57,13 +58,14 @@
                 <div class="flex items-center gap-3 p-3.5 border rounded-xl transition
                     {{ $pic->id === auth()->id() ? 'border-blue-300 bg-blue-50/40' : 'border-gray-200/80 hover:bg-gray-50/50' }}">
                     <img src="{{ $pic->avatar_url }}"
+                        alt="{{ $pic->name }}"
                         class="w-10 h-10 rounded-full object-cover shrink-0 border-2
                         {{ $pic->pic_role === 'primary' ? 'border-blue-400' : 'border-gray-200' }}">
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <p class="text-sm font-bold text-gray-900">{{ $pic->name }}</p>
                             @if($pic->id === auth()->id())
-                            <span class="text-xs bg-blue-600 text-white font-bold px-1.5 py-0.2 rounded">You</span>
+                            <span class="text-xs bg-blue-600 text-white font-bold px-1.5 py-0.5 rounded">You</span>
                             @endif
                         </div>
                         <p class="text-xs text-gray-500 truncate">{{ $pic->email }}</p>
@@ -96,7 +98,7 @@
                     Full access to book appointments, manage fleet vehicles, and submit requests.
                 </p>
                 <p>
-                    <span class="font-bold text-gray-700">◎ Viewer / Secondary (Max 10):</span>
+                    <span class="font-bold text-gray-700">◎ Secondary (Viewer) (Max 10):</span>
                     Read-only monitoring access to fleet statistics, schedules, and alerts.
                 </p>
             </div>
@@ -108,24 +110,24 @@
     <div class="lg:col-span-1">
 
         @if(auth()->user()->isPrimaryPic())
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6" x-data="{ tab: 'add' }">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6" x-data="{ tab: 'add' }">
             <h2 class="text-base font-bold text-gray-900 mb-1">Account Management</h2>
             <p class="text-xs font-medium text-gray-500 mb-4">Submit requests for administrator approval</p>
 
             {{-- Tabs --}}
             <div class="flex gap-1.5 mb-5 p-1 bg-gray-100 rounded-lg">
                 <button @click="tab='add'"
-                    :class="tab==='add' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="tab==='add' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex-1 py-1.5 rounded-md text-xs transition text-center">
                     Add PIC
                 </button>
                 <button @click="tab='remove'"
-                    :class="tab==='remove' ? 'bg-white text-amber-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="tab==='remove' ? 'bg-white text-amber-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex-1 py-1.5 rounded-md text-xs transition text-center">
                     Remove PIC
                 </button>
                 <button @click="tab='close'"
-                    :class="tab==='close' ? 'bg-white text-rose-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
+                    :class="tab==='close' ? 'bg-white text-rose-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900 font-medium'"
                     class="flex-1 py-1.5 rounded-md text-xs transition text-center">
                     Close Account
                 </button>
@@ -134,11 +136,11 @@
             {{-- Add PIC Form --}}
             <div x-show="tab==='add'">
                 @php
-                    $primaryCount   = $pics->where('pic_role','primary')->count();
-                    $secondaryCount = $pics->where('pic_role','secondary')->count();
+                    $primaryCount   = $activePics->where('pic_role','primary')->count();
+                    $secondaryCount = $activePics->where('pic_role','secondary')->count();
                 @endphp
 
-                @if($pics->count() >= 12)
+                @if($activePics->count() >= 12)
                 <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-sm font-medium text-rose-700">
                     Maximum limit of 12 Persons In Charge reached. You must remove an existing member before adding a new one.
                 </div>
@@ -178,7 +180,7 @@
                             <option value="primary">★ Primary — Full access ({{ $primaryCount }}/2 assigned)</option>
                             @endif
                             @if($secondaryCount < 10)
-                            <option value="secondary">◎ Viewer — View only ({{ $secondaryCount }}/10 assigned)</option>
+                            <option value="secondary">◎ Secondary (Viewer) — View only ({{ $secondaryCount }}/10 assigned)</option>
                             @endif
                         </select>
                     </div>
@@ -189,7 +191,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <button type="submit"
-                        class="w-full bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs mt-2 transition">
+                        class="w-full bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm mt-2 transition">
                         Submit PIC Request
                     </button>
                 </form>
@@ -227,7 +229,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <button type="submit"
-                        class="w-full bg-amber-600 text-white px-5 py-2.5 rounded-lg hover:bg-amber-700 text-sm font-semibold shadow-xs mt-2">
+                        class="w-full bg-amber-600 text-white px-5 py-2.5 rounded-lg hover:bg-amber-700 text-sm font-semibold shadow-sm mt-2">
                         Submit Removal Request
                     </button>
                 </form>
@@ -238,7 +240,7 @@
             <div x-show="tab==='close'" style="display:none">
                 <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl mb-4">
                     <p class="text-sm font-bold text-rose-800 flex items-center gap-1.5">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> Account Closure Warning
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600" aria-hidden="true"></i> Account Closure Warning
                     </p>
                     <p class="text-xs text-rose-700 mt-1">
                         Submitting this request will deactivate access for all {{ $pics->count() }} corporate member(s) under {{ $company->name ?? 'your organization' }}.
@@ -255,7 +257,7 @@
                             required></textarea>
                     </div>
                     <button type="submit"
-                        class="w-full bg-rose-600 text-white px-5 py-2.5 rounded-lg hover:bg-rose-700 text-sm font-semibold shadow-xs">
+                        class="w-full bg-rose-600 text-white px-5 py-2.5 rounded-lg hover:bg-rose-700 text-sm font-semibold shadow-sm">
                         Confirm Account Closure Request
                     </button>
                 </form>
@@ -264,10 +266,10 @@
 
         @else
         {{-- Secondary/Viewer sees read-only notice --}}
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <h2 class="text-base font-bold text-gray-900 mb-2">Account Management</h2>
             <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600">
-                <p class="font-bold text-gray-900 mb-1">◎ Read-Only Access (Viewer PIC)</p>
+                <p class="font-bold text-gray-900 mb-1">◎ Read-Only Access: Secondary (Viewer) PIC</p>
                 <p class="text-xs text-gray-500">Corporate account modifications and PIC requests can only be performed by a designated Primary PIC.</p>
                 @php $primary = $pics->where('pic_role','primary')->first(); @endphp
                 @if($primary)
@@ -285,7 +287,7 @@
 
     {{-- RIGHT COLUMN: Request History --}}
     <div>
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-base font-bold text-gray-900">Request History</h2>
                 <span class="text-xs font-semibold px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md">{{ $requests->count() }} total</span>
@@ -293,7 +295,7 @@
 
             @if($requests->isEmpty())
             <div class="text-center py-8">
-                <i data-lucide="history" class="w-8 h-8 text-gray-300 mx-auto mb-2"></i>
+                <i data-lucide="history" class="w-8 h-8 text-gray-300 mx-auto mb-2" aria-hidden="true"></i>
                 <p class="text-sm font-medium text-gray-500">No account requests submitted yet.</p>
             </div>
             @else
@@ -358,7 +360,7 @@
                     @endif
                     @if($req->status === 'pending')
                     <p class="text-xs text-amber-700 font-bold mt-2 flex items-center gap-1">
-                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> Awaiting administrator approval
+                        <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i> Awaiting administrator approval
                     </p>
                     @endif
                     @if($req->status === 'approved' && $req->type === 'add_pic')

@@ -18,44 +18,44 @@
 
     {{-- Top Executive KPI Cards --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Active Orders</span>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $stats['active_count'] }}</p>
             <p class="text-xs text-gray-400 mt-1">Pending dispatch or delivery</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Delivered & Stocked</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="package-check" class="w-4 h-4"></i>
+                    <i data-lucide="package-check" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-3xl font-extrabold text-emerald-700 tracking-tight">{{ $stats['received_count'] }}</p>
             <p class="text-xs text-gray-400 mt-1">Completed replenishments</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Replenishment Spend</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <i data-lucide="receipt" class="w-4 h-4"></i>
+                    <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-2xl font-extrabold text-gray-900 tracking-tight">RM {{ number_format($stats['total_spend'], 2) }}</p>
             <p class="text-xs text-gray-400 mt-1">Total received order value</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+        <div class="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Registered Vendors</span>
                 <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                    <i data-lucide="truck" class="w-4 h-4"></i>
+                    <i data-lucide="truck" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
             </div>
             <p class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $suppliers->count() }}</p>
@@ -74,8 +74,8 @@
 
         <div class="flex items-center gap-2.5">
             <button type="button" @click="showAddModal = true"
-                class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i> Create Manual PO
+                class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="plus-circle" class="w-4 h-4" aria-hidden="true"></i> Create Manual PO
             </button>
         </div>
     </div>
@@ -83,9 +83,9 @@
     {{-- Two Distinct Tables / Tabs: Active Orders vs Completed History --}}
     <div class="flex items-center gap-2 mb-4 border-b border-gray-200 pb-2">
         <button type="button" @click="activeTab = 'active'"
-            :class="activeTab === 'active' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-gray-50'"
+            :class="activeTab === 'active' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-gray-50'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
-            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
             <span>Active Orders</span>
             <span class="text-[10px] px-2 py-0.5 rounded-full"
                 :class="activeTab === 'active' ? 'bg-slate-800 text-white' : 'bg-gray-100 text-gray-700'">
@@ -94,9 +94,9 @@
         </button>
 
         <button type="button" @click="activeTab = 'completed'"
-            :class="activeTab === 'completed' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-gray-50'"
+            :class="activeTab === 'completed' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-gray-50'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
-            <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+            <i data-lucide="check-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
             <span>Completed Orders & Receipt History</span>
             <span class="text-[10px] px-2 py-0.5 rounded-full"
                 :class="activeTab === 'completed' ? 'bg-slate-800 text-white' : 'bg-gray-100 text-gray-700'">
@@ -112,10 +112,10 @@
             $draftOrders = $activeOrders->where('status', 'draft');
         @endphp
         @if($draftOrders->count() > 0)
-        <div class="p-4 bg-gradient-to-r from-slate-900 to-slate-800 rounded-xl text-white shadow-xs flex items-center justify-between flex-wrap gap-4">
+        <div class="p-4 bg-gradient-to-r from-slate-900 to-slate-800 rounded-xl text-white shadow-sm flex items-center justify-between flex-wrap gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 text-amber-400">
-                    <i data-lucide="zap" class="w-5 h-5"></i>
+                    <i data-lucide="zap" class="w-5 h-5" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
@@ -138,15 +138,15 @@
                 </select>
                 @endif
                 <button type="submit"
-                    class="bg-white hover:bg-slate-100 text-slate-900 px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
-                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    class="bg-white hover:bg-slate-100 text-slate-900 px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="send" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     <span>Quick Order All Drafts ({{ $draftOrders->count() }})</span>
                 </button>
             </form>
         </div>
         @endif
 
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
                 <div>
                     <h3 class="text-base font-bold text-gray-900 tracking-tight">Active Requisitions Awaiting Fulfillment</h3>
@@ -161,13 +161,13 @@
                 <table class="w-full text-left">
                     <thead>
                         <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                            <th class="px-5 py-3.5">PO Ref & Component</th>
-                            <th class="px-5 py-3.5">Quantity</th>
-                            <th class="px-5 py-3.5">Assigned Vendor</th>
-                            <th class="px-5 py-3.5">Estimated Unit Cost</th>
-                            <th class="px-5 py-3.5">Requisition Stage</th>
-                            <th class="px-5 py-3.5">Source</th>
-                            <th class="px-5 py-3.5 text-right">Actions</th>
+                            <th scope="col" class="px-5 py-3.5">PO Ref & Component</th>
+                            <th scope="col" class="px-5 py-3.5">Quantity</th>
+                            <th scope="col" class="px-5 py-3.5">Assigned Vendor</th>
+                            <th scope="col" class="px-5 py-3.5">Estimated Unit Cost</th>
+                            <th scope="col" class="px-5 py-3.5">Requisition Stage</th>
+                            <th scope="col" class="px-5 py-3.5">Source</th>
+                            <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-xs">
@@ -191,9 +191,9 @@
                                     </strong>
                                     <span>/ min {{ $po->sparePart->min_stock ?? '—' }}</span>
                                     @if(!$isLow && $po->sparePart)
-                                        <span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">Sufficient</span>
+                                        <span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Sufficient</span>
                                     @elseif($isLow)
-                                        <span class="text-[10px] text-rose-800 font-bold bg-rose-50 border border-rose-200 px-1.5 py-0.2 rounded">Low Stock</span>
+                                        <span class="text-[10px] text-rose-800 font-bold bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">Low Stock</span>
                                     @endif
                                     @if($po->sparePart && $po->sparePart->part_number)
                                         <span class="text-gray-400">&bull;</span>
@@ -235,8 +235,8 @@
                                         <input type="hidden" name="supplier_id" value="{{ $po->supplier_id }}">
                                         <input type="hidden" name="unit_cost" value="{{ $po->unit_cost ?? $po->sparePart?->unit_price ?? 0 }}">
                                         <button type="submit"
-                                            class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1">
-                                            <i data-lucide="send" class="w-3 h-3"></i> Quick Order
+                                            class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1">
+                                            <i data-lucide="send" class="w-3 h-3" aria-hidden="true"></i> Quick Order
                                         </button>
                                     </form>
                                     @endif
@@ -246,15 +246,15 @@
                                             supplier_id: '{{ $po->supplier_id }}',
                                             unit_cost: '{{ $po->unit_cost }}'
                                         })"
-                                        class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                                        class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                         <span>{{ $po->supplier_id ? 'Edit & Order' : 'Assign Vendor & Order' }}</span>
                                     </button>
                                     <form method="POST" action="/admin/purchase-orders/{{ $po->id }}/cancel" class="inline"
                                         onsubmit="return confirmSubmit(event, {title:'Cancel requisition?', message:'Cancel this purchase order?', confirmLabel:'Cancel PO'})">
                                         @csrf @method('PATCH')
                                         <button type="submit"
-                                            class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg shadow-xs transition">
+                                            class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg shadow-sm transition">
                                             Cancel
                                         </button>
                                     </form>
@@ -263,8 +263,8 @@
                                         onsubmit="return confirmSubmit(event, {title:'Receive Shipment?', message:'Verify that {{ $po->quantity }} units have been delivered to store. This will automatically update warehouse stock and move this order to Completed History with a printable invoice.', confirmLabel:'Confirm Receipt'})">
                                         @csrf @method('PATCH')
                                         <button type="submit"
-                                            class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                            <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+                                            class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                            <i data-lucide="package-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                             <span>Mark Received</span>
                                         </button>
                                     </form>
@@ -272,7 +272,7 @@
                                         onsubmit="return confirmSubmit(event, {title:'Cancel ordered PO?', message:'Void this placed purchase order?', confirmLabel:'Void Order'})">
                                         @csrf @method('PATCH')
                                         <button type="submit"
-                                            class="text-xs font-semibold bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 px-2.5 py-1.5 rounded-lg shadow-xs transition">
+                                            class="text-xs font-semibold bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 px-2.5 py-1.5 rounded-lg shadow-sm transition">
                                             Cancel
                                         </button>
                                     </form>
@@ -295,7 +295,7 @@
 
     {{-- TAB 2: COMPLETED ORDERS & RECEIPT HISTORY --}}
     <div x-show="activeTab === 'completed'" class="space-y-4" style="display:none">
-        <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
                 <div>
                     <h3 class="text-base font-bold text-gray-900 tracking-tight">Completed Orders & Goods Receipt History</h3>
@@ -310,14 +310,14 @@
                 <table class="w-full text-left">
                     <thead>
                         <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                            <th class="px-5 py-3.5">PO Ref & Component</th>
-                            <th class="px-5 py-3.5">Quantity</th>
-                            <th class="px-5 py-3.5">Delivered Vendor</th>
-                            <th class="px-5 py-3.5">Unit Price</th>
-                            <th class="px-5 py-3.5">Total Value (RM)</th>
-                            <th class="px-5 py-3.5">Receipt Date</th>
-                            <th class="px-5 py-3.5">Status</th>
-                            <th class="px-5 py-3.5 text-right">Invoices & Receipts</th>
+                            <th scope="col" class="px-5 py-3.5">PO Ref & Component</th>
+                            <th scope="col" class="px-5 py-3.5">Quantity</th>
+                            <th scope="col" class="px-5 py-3.5">Delivered Vendor</th>
+                            <th scope="col" class="px-5 py-3.5">Unit Price</th>
+                            <th scope="col" class="px-5 py-3.5">Total Value (RM)</th>
+                            <th scope="col" class="px-5 py-3.5">Receipt Date</th>
+                            <th scope="col" class="px-5 py-3.5">Status</th>
+                            <th scope="col" class="px-5 py-3.5 text-right">Invoices & Receipts</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-xs">
@@ -340,7 +340,7 @@
                                     </strong>
                                     <span>/ min {{ $po->sparePart->min_stock ?? '—' }}</span>
                                     @if(!$isLow && $po->sparePart)
-                                        <span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">Sufficient</span>
+                                        <span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Sufficient</span>
                                     @endif
                                 </div>
                             </td>
@@ -378,8 +378,8 @@
                                     @if($po->status === 'received')
                                     {{-- INVOICE PRINT BUTTON --}}
                                     <a href="/admin/purchase-orders/{{ $po->id }}/invoice"
-                                        class="text-xs font-bold bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 hover:text-blue-600 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                        <i data-lucide="printer" class="w-3.5 h-3.5 text-blue-600"></i>
+                                        class="text-xs font-bold bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 hover:text-blue-600 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true"></i>
                                         <span>Print Invoice</span>
                                     </a>
                                     @else
@@ -403,11 +403,13 @@
 
     {{-- MODAL: ASSIGN VENDOR & SUBMIT ORDER --}}
     <div x-show="orderModal.show" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        @keydown.escape.window="if (orderModal.show) orderModal.show = false"
+        role="dialog" aria-modal="true"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md p-6 text-left" @click.outside="orderModal.show = false">
             <div class="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
                 <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    <i data-lucide="shopping-cart" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-gray-900 tracking-tight">Dispatch Order to Vendor</h3>
@@ -440,8 +442,8 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-xs transition flex items-center gap-1.5">
-                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Confirm & Dispatch Order
+                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i> Confirm & Dispatch Order
                     </button>
                 </div>
             </form>
@@ -450,11 +452,13 @@
 
     {{-- MODAL: CREATE MANUAL PURCHASE ORDER --}}
     <div x-show="showAddModal" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        @keydown.escape.window="if (showAddModal) showAddModal = false"
+        role="dialog" aria-modal="true"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6 text-left" @click.outside="showAddModal = false">
             <div class="flex items-center gap-3 mb-5 pb-3 border-b border-gray-100">
                 <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                    <i data-lucide="package-plus" class="w-4 h-4"></i>
+                    <i data-lucide="package-plus" class="w-4 h-4" aria-hidden="true"></i>
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-gray-900 tracking-tight">Create Manual Purchase Requisition</h3>
@@ -502,8 +506,8 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-xs transition flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Create Requisition
+                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i> Create Requisition
                     </button>
                 </div>
             </form>

@@ -9,6 +9,7 @@ use App\Models\Appointment;
 use App\Models\Invoice;
 use App\Models\JobCard;
 use App\Models\JobType;
+use App\Models\MaintenanceAlert;
 use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\PurchaseOrder;
@@ -19,6 +20,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -26,6 +28,8 @@ use Illuminate\Support\Str;
 
 class ChatbotController extends Controller
 {
+    private bool $geminiCapReached = false;
+
     /** Words that carry no entity-identifying meaning. */
     private const GENERIC = [
         'service', 'change', 'replacement', 'replace', 'part', 'parts', 'spare', 'price', 'cost', 'fee', 'charge', 'rate',
@@ -62,6 +66,8 @@ class ChatbotController extends Controller
 
     public function reply(Request $request)
     {
+        $this->geminiCapReached = false;
+
         $request->validate([
             'message' => 'required|string|max:500',
             'action' => 'nullable|string|max:50',
@@ -204,16 +210,16 @@ class ChatbotController extends Controller
 
         // 2e. User confirms invoice payment / mark as paid
         if ($action === 'execute_invoice_payment' || $this->isConfirmInvoicePayment($message)) {
-            $pending = session('pending_invoice_payment');
-            if ($pending) {
-                return $this->executeInvoicePayment($pending, $user, $lang);
-            }
+            return $this->executeInvoicePayment($user, $lang);
         }
 
         // 3. User cancels booking or resets intake or cancels invoice payment
         if ($action === 'cancel_booking' || $action === 'cancel_invoice_payment' || $this->isCancelIntent($message)) {
-            $hadInvoicePayment = session()->has('pending_invoice_payment');
-            session()->forget(['pending_chatbot_booking', 'chatbot_intake', 'pending_booking_time', 'pending_invoice_payment']);
+            $hadInvoicePayment = session()->has('pending_invoice_payment') || session()->has('pending_invoice_payment_token');
+            if ($token = session('pending_invoice_payment_token')) {
+                Cache::forget('chatbot_pending_action:'.$token);
+            }
+            session()->forget(['pending_chatbot_booking', 'chatbot_intake', 'pending_booking_time', 'pending_invoice_payment', 'pending_invoice_payment_token']);
             if ($hadInvoicePayment) {
                 $reply = $lang === 'ms'
                     ? 'Baik, permintaan menukar status pembayaran invois telah dibatalkan. Tiada rekod bayaran dibuat. 😊'
@@ -245,7 +251,7 @@ class ChatbotController extends Controller
         }
 
         // 6. Staff / Mechanic Work Assistance Queries ("had job left?", "what are my jobs?", "job card saya")
-        if ($this->isStaffJobQuery($message)) {
+        if ($this->isStaffJobQuery($message) && (! $user || ! empty($userContext['is_internal_staff']))) {
             session()->forget('chatbot_intake');
 
             return response()->json([
@@ -264,7 +270,15 @@ class ChatbotController extends Controller
             ]);
         }
 
-        // 8. Direct Invoice Search ("cari invois", "search invoice", "invois belum bayar", "INV-2026-00044")
+        // 8. Invoice Payment Status Change Request ("tukar kepada paid", "mark as paid", "set kepada paid")
+        // Checked before invoice search so explicit commands with an invoice number (e.g. "Mark invoice INV-2026-00044 as paid") trigger payment confirmation instead of search.
+        if ($this->isInvoicePaymentUpdateQuery($message)) {
+            session()->forget('chatbot_intake');
+
+            return $this->handleInvoicePaymentRequest($message, $user, $lang);
+        }
+
+        // 9. Direct Invoice Search ("cari invois", "search invoice", "invois belum bayar", "INV-2026-00044")
         if ($this->isInvoiceSearchQuery($message)) {
             session()->forget('chatbot_intake');
 
@@ -272,13 +286,6 @@ class ChatbotController extends Controller
                 'reply' => $this->handleInvoiceSearchQuery($message, $user, $lang),
                 'lang' => $lang,
             ]);
-        }
-
-        // 9. Invoice Payment Status Change Request ("tukar kepada paid", "mark as paid", "set kepada paid")
-        if ($this->isInvoicePaymentUpdateQuery($message)) {
-            session()->forget('chatbot_intake');
-
-            return $this->handleInvoicePaymentRequest($message, $user, $lang);
         }
 
         // 10. Vehicle Plate Number & Appointment Details Lookup ("JQP 1122", "temujanji JQP 1122", "status JQP 1122")
@@ -297,6 +304,14 @@ class ChatbotController extends Controller
 
             return response()->json([
                 'reply' => $this->handleInventoryQuery($message, $user, $lang),
+                'lang' => $lang,
+            ]);
+        }
+
+        // 11b. User-Scoped Personal Records (payments, vehicles, appointments, job progress, next service, or fallback page link)
+        if (! session()->has('chatbot_intake') && ! session()->has('pending_chatbot_booking') && $this->isPersonalRecordQuery($message, $userContext)) {
+            return response()->json([
+                'reply' => $this->handlePersonalRecordQuery($message, $user, $lang, $userContext),
                 'lang' => $lang,
             ]);
         }
@@ -331,6 +346,12 @@ class ChatbotController extends Controller
 
         // 12. Default rule-based NLU fallback (strictly in selected language & role context)
         $response = $this->buildResponse($message, $user, $lang, $userContext);
+
+        if ($this->geminiCapReached) {
+            $response .= $lang === 'ms'
+                ? "\n\n*(Nota: Had harian pembantu AI telah dicapai — memaparkan panduan pantas bengkel.)*"
+                : "\n\n*(Note: Daily AI assistant quota reached — showing quick workshop guide.)*";
+        }
 
         return response()->json([
             'reply' => $response,
@@ -543,7 +564,10 @@ class ChatbotController extends Controller
 
     public function resetSession(Request $request)
     {
-        session()->forget(['chatbot_intake', 'pending_chatbot_booking', 'pending_booking_time', 'chatbot_lang', 'chatbot_last', 'chatbot_history']);
+        if ($token = session('pending_invoice_payment_token')) {
+            Cache::forget('chatbot_pending_action:'.$token);
+        }
+        session()->forget(['chatbot_intake', 'pending_chatbot_booking', 'pending_booking_time', 'pending_invoice_payment', 'pending_invoice_payment_token', 'chatbot_lang', 'chatbot_last', 'chatbot_history']);
 
         return response()->json(['success' => true]);
     }
@@ -1593,13 +1617,13 @@ class ChatbotController extends Controller
 
         $candidates = [];
 
-        foreach (JobType::all() as $jt) {
+        foreach (JobType::cachedAll() as $jt) {
             $s = $this->overlap($query, $jt->name.' '.$jt->category);
             if ($s > 0) {
                 $candidates[] = ['type' => 'job', 'model' => $jt, 'score' => $s * ($serviceCue ? 1.15 : 1.0)];
             }
         }
-        foreach ($candidatesPart = SparePart::all() as $p) {
+        foreach (SparePart::get(['id', 'name', 'part_number', 'brand', 'category', 'unit_price', 'stock', 'min_stock']) as $p) {
             $s = $this->overlap($query, $p->name.' '.$p->brand.' '.$p->category);
             if ($s > 0) {
                 $candidates[] = ['type' => 'part', 'model' => $p, 'score' => $s * ($partCue ? 1.15 : 1.0)];
@@ -1727,7 +1751,7 @@ class ChatbotController extends Controller
 
     private function servicesReply(bool $withPrices = false, string $lang = 'en'): string
     {
-        $jobTypes = JobType::orderBy('category')->orderBy('name')->get();
+        $jobTypes = JobType::cachedAll();
         if ($jobTypes->isEmpty()) {
             return $lang === 'ms'
                 ? 'Kami menyediakan servis penyelenggaraan dan pembaikan kenderaan menyeluruh. Sila hubungi kaunter bengkel untuk maklumat lanjut.'
@@ -1758,7 +1782,9 @@ class ChatbotController extends Controller
 
     private function partsListReply(string $lang): string
     {
-        $grouped = SparePart::orderBy('category')->orderBy('name')->get()->groupBy('category');
+        $grouped = SparePart::orderBy('category')->orderBy('name')
+            ->get(['id', 'name', 'brand', 'category', 'unit_price', 'stock', 'min_stock'])
+            ->groupBy('category');
         $reply = $lang === 'ms' ? "🔩 **Senarai Alat Ganti & Komponen Bengkel**:\n\n" : "🔩 **Current Spare Parts & Prices**:\n\n";
 
         foreach ($grouped as $cat => $items) {
@@ -1959,6 +1985,297 @@ class ChatbotController extends Controller
         }
 
         return [$user->id];
+    }
+
+    private function rolePortalPrefix($user): string
+    {
+        return match ($user->role ?? 'individual') {
+            'admin' => '/admin',
+            'coordinator' => '/coordinator',
+            'staff' => '/staff',
+            'corporate' => '/client',
+            default => '/customer',
+        };
+    }
+
+    private function invoiceViewRestrictedReply(string $lang): string
+    {
+        return $lang === 'ms'
+            ? "🔒 **Kebenaran Diperlukan (Permission Restricted)**\n\nSemakan rekod invois dan bayaran pelanggan hanya dibenarkan untuk **Admin** atau kakitangan yang mempunyai kebenaran `invoice.manage`."
+            : "🔒 **Permission Restricted**\n\nViewing customer invoices and payment records is restricted to **Admin** and authorized staff holding the `invoice.manage` permission.";
+    }
+
+    private function detectPersonalRecordType(string $msg): ?string
+    {
+        $lower = strtolower(trim($msg));
+
+        // Do not intercept explicit booking creation requests
+        if (preg_match('/\b(nak\s*(book|booking|tempah)|book\s*(an?\s*)?(appointment|slot)|tempah\s*(slot|servis|temujanji)|schedule\s*(an?\s*)?appointment|make\s*(an?\s*)?appointment)\b/i', $lower)) {
+            return null;
+        }
+
+        // 1. Payments / balance / receipts (never match bare "payment" / "balance" or "payment methods")
+        if (preg_match('/\bmy\s+(?:recent\s+|past\s+|latest\s+|all\s+)?(payments?(?!\s*methods?\b)|receipts?)\b/i', $lower)
+            || preg_match('/\b(?:show|list|view|check|get|display|semak|lihat|tunjuk(?:kan)?|papar(?:kan)?|senarai(?:kan)?)\s+(?:all\s+|my\s+)?(payments?(?!\s*methods?\b)|receipts?|payment\s+history|bayaran|pembayaran|resit|rekod\s+bayaran|baki\s+tertunggak)\b/i', $lower)
+            || preg_match('/\b(bayaran|pembayaran|resit|baki|hutang)\s+(saya|aku|kami|syarikat)\b/i', $lower)
+            || preg_match('/\b(?:my\s+(?:outstanding\s+|unpaid\s+|remaining\s+|current\s+|invoice\s+)?balance|outstanding\s+balance|baki\s+(?:tertunggak|invois|bayaran)|berapa\s+(?:baki|hutang)|how\s+much\s+do\s+i\s+owe|amount\s+i\s+owe)\b/i', $lower)) {
+            return 'payments';
+        }
+
+        // 2. Vehicles (never match bare "my car" or symptom descriptions like "My car steering wheel vibrates")
+        if (preg_match('/\b(?:show|list|view|display|what\s+are|lihat|tunjuk(?:kan)?|papar(?:kan)?|senarai(?:kan)?)\s+(?:all\s+|my\s+)?(?:registered\s+)?(vehicles?|cars|fleet|kenderaan|kereta\s+saya)\b/i', $lower)
+            || preg_match('/\b(?:my\s+(?:registered\s+)?(?:vehicles|cars|fleet)|registered\s+vehicles?|kenderaan\s+saya|kenderaan\s+berdaftar|senarai\s+(?:kenderaan|kereta))\b/i', $lower)
+            || preg_match('/^(?:my\s+vehicle|kereta\s+saya)\s*\??$/i', $lower)) {
+            return 'vehicles';
+        }
+
+        // 3. Appointments
+        if (preg_match('/\b(?:show|list|view|check|display|what\s+are|semak|lihat|tunjuk(?:kan)?|papar(?:kan)?|senarai(?:kan)?)\s+(?:all\s+|my\s+|upcoming\s+)?(appointments?|bookings?|temujanji|tempahan)\b/i', $lower)
+            || preg_match('/\b(?:my\s+(?:upcoming\s+|recent\s+|active\s+)?(?:appointments?|bookings?)|upcoming\s+appointments?|(?:temujanji|tempahan)\s+(?:saya|aktif|terkini)|senarai\s+(?:temujanji|tempahan))\b/i', $lower)) {
+            return 'appointments';
+        }
+
+        // 4. Job progress / repair status
+        if (preg_match('/\b(?:my\s+)?(job\s*progress|repair\s*progress|repair\s*status|service\s*status|status\s*(?:kereta|kenderaan|servis|pembaikan|job\s*card)|progres\s*(?:kerja|servis|pembaikan|kereta)|job\s*cards?\s+saya|my\s+job\s*cards?|my\s+jobs?|dah\s+siap(?:\s+ke)?|siap\s+ke\s+belum|is\s+my\s+(?:car|vehicle)\s+ready)\b/i', $lower)) {
+            return 'job_progress';
+        }
+
+        // 5. Next service / maintenance due
+        if (preg_match('/\b(?:my\s+)?(next\s+service|service\s+due|maintenance\s+due|maintenance\s+alerts?|servis\s+seterusnya|servis\s+akan\s+datang|bila\s+(?:servis\s+seterusnya|(?:saya\s+)?(?:perlu|kena|patut)\s+servis)|amaran\s+penyelenggaraan|due\s+date\s+servis)\b/i', $lower)) {
+            return 'next_service';
+        }
+
+        // 6. Other personal account record queries -> deterministic fallback portal link
+        if (preg_match('/\b(my\s+(?:account\s+)?(?:records?|statement|estimates?|profile|service\s+history|trip\s+logs?)|(?:show|view|list|check|lihat|tunjuk(?:kan)?|semak)\s+(?:my\s+)?(?:account\s+records?|service\s+history|statement|trip\s+logs?|profile|sejarah\s+servis|rekod\s+servis|penyata|rekod\s+perjalanan|profil)|(?:rekod|akaun|penyata|sejarah\s+servis|rekod\s+servis|sebut\s+harga|rekod\s+perjalanan|profil)\s+saya)\b/i', $lower)) {
+            return 'fallback';
+        }
+
+        return null;
+    }
+
+    private function isPersonalRecordQuery(string $msg, ?array $userContext = null): bool
+    {
+        return $this->detectPersonalRecordType($msg) !== null;
+    }
+
+    private function handlePersonalRecordQuery(string $msg, $user, string $lang, ?array $userContext = null): string
+    {
+        if (! $user) {
+            return $lang === 'ms'
+                ? "🔒 Sila log masuk terlebih dahulu untuk menyemak rekod akaun anda di [Log Masuk](/login)."
+                : "🔒 Please log in first to view your personal records at [Login](/login).";
+        }
+
+        $type = $this->detectPersonalRecordType($msg);
+        $lower = strtolower(trim($msg));
+        $prefix = $this->rolePortalPrefix($user);
+        $ids = $this->scopeUserIds($user);
+        $isCustomerOrFleet = in_array($user->role, ['individual', 'corporate'], true);
+
+        // 1. Payments / Balance / Receipts
+        if ($type === 'payments') {
+            if (! $isCustomerOrFleet && ! $user->hasPermission('invoice.manage')) {
+                return $this->invoiceViewRestrictedReply($lang);
+            }
+
+            $paymentQuery = Payment::with(['invoice.jobCard.vehicle'])->latest('paid_at');
+            $invoiceQuery = Invoice::query();
+
+            if ($isCustomerOrFleet) {
+                $paymentQuery->whereHas('invoice.jobCard.appointment', fn ($q) => $q->whereIn('user_id', $ids));
+                $invoiceQuery->whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $ids));
+            }
+
+            $payments = $paymentQuery->take(5)->get();
+            $outstanding = (float) $invoiceQuery->whereIn('status', ['unpaid', 'partial'])->get()->sum('balance');
+            $link = "{$prefix}/invoices";
+
+            if ($payments->isEmpty()) {
+                return $lang === 'ms'
+                    ? "💳 **Rekod Pembayaran**\n\nTiada rekod bayaran ditemui buat masa ini. Baki tertunggak semasa: **RM ".number_format($outstanding, 2)."**.\n\n📄 [Lihat Invois & Bayaran]({$link})"
+                    : "💳 **Payment Records**\n\nNo payment transactions recorded yet. Current outstanding balance: **RM ".number_format($outstanding, 2)."**.\n\n📄 [View Invoices & Payments]({$link})";
+            }
+
+            $lines = [$lang === 'ms' ? "💳 **Rekod Pembayaran Terkini**:\n" : "💳 **Recent Payment Records**:\n"];
+            foreach ($payments as $p) {
+                $invNum = $p->invoice->invoice_number ?? '—';
+                $plate = $p->invoice->jobCard->vehicle->plate_number ?? '—';
+                $dateStr = $p->paid_at ? Carbon::parse($p->paid_at)->format('d M Y') : '—';
+                $lines[] = "• **{$invNum}** ({$plate}) — **RM ".number_format((float) $p->amount, 2)."** ({$p->method_label}, {$dateStr})";
+            }
+            $lines[] = "\n".($lang === 'ms'
+                ? 'Baki Tertunggak Semasa: **RM '.number_format($outstanding, 2)."**\n📄 [Lihat Semua Invois & Bayaran]({$link})"
+                : 'Current Outstanding Balance: **RM '.number_format($outstanding, 2)."**\n📄 [View All Invoices & Payments]({$link})");
+
+            return implode("\n", $lines);
+        }
+
+        // 2. Vehicles
+        if ($type === 'vehicles') {
+            $vehicleLink = $user->role === 'staff' ? '/staff/dashboard' : "{$prefix}/vehicles";
+            $vehicleQuery = Vehicle::query()->orderBy('plate_number');
+            if ($isCustomerOrFleet) {
+                $vehicleQuery->whereIn('user_id', $ids);
+            }
+            $vehicles = $vehicleQuery->take(10)->get();
+
+            if ($vehicles->isEmpty()) {
+                return $lang === 'ms'
+                    ? "🚗 **Kenderaan Berdaftar**\n\nTiada kenderaan berdaftar dijumpai untuk akaun anda.\n\n🔗 [Urus Kenderaan]({$vehicleLink})"
+                    : "🚗 **Registered Vehicles**\n\nNo registered vehicles were found for your account.\n\n🔗 [Manage Vehicles]({$vehicleLink})";
+            }
+
+            $lines = [$lang === 'ms' ? '🚗 **Senarai Kenderaan Anda ('.$vehicles->count().")**:\n" : '🚗 **Your Registered Vehicles ('.$vehicles->count().")**:\n"];
+            foreach ($vehicles as $v) {
+                $lines[] = "• **{$v->plate_number}** — {$v->brand} {$v->model} ({$v->year}) • ".number_format((int) $v->mileage).' km';
+            }
+            $lines[] = "\n".($lang === 'ms' ? "🔗 [Lihat Semua Kenderaan]({$vehicleLink})" : "🔗 [View All Vehicles]({$vehicleLink})");
+
+            return implode("\n", $lines);
+        }
+
+        // 3. Appointments
+        if ($type === 'appointments') {
+            $apptLink = $user->role === 'staff' ? '/staff/appointments/queue' : "{$prefix}/appointments";
+            $apptQuery = Appointment::with(['vehicle', 'jobCard'])->latest('date')->latest('id');
+            if ($isCustomerOrFleet) {
+                $apptQuery->whereIn('user_id', $ids);
+            }
+            $appointments = $apptQuery->take(5)->get();
+
+            if ($appointments->isEmpty()) {
+                return $lang === 'ms'
+                    ? "📅 **Temujanji Anda**\n\nTiada rekod temujanji dijumpai.\n\n🔗 [Lihat Halaman Temujanji]({$apptLink})"
+                    : "📅 **Your Appointments**\n\nNo appointment records found.\n\n🔗 [View Appointments]({$apptLink})";
+            }
+
+            $lines = [$lang === 'ms' ? "📅 **Senarai Temujanji Terkini**:\n" : "📅 **Recent Appointments**:\n"];
+            foreach ($appointments as $a) {
+                $plate = $a->vehicle->plate_number ?? '—';
+                $dateStr = $a->date ? Carbon::parse($a->date)->format('d M Y') : '—';
+                $timeStr = $a->time ? substr((string) $a->time, 0, 5) : '—';
+                $stage = $a->jobCard ? ' • Job: '.str_replace('_', ' ', $a->jobCard->current_stage) : '';
+                $lines[] = "• **#{$a->id}** ({$plate}) — {$dateStr} {$timeStr} • Status: **".ucfirst((string) $a->status)."**{$stage}";
+            }
+            $lines[] = "\n".($lang === 'ms' ? "🔗 [Lihat Semua Temujanji]({$apptLink})" : "🔗 [View All Appointments]({$apptLink})");
+
+            return implode("\n", $lines);
+        }
+
+        // 4. Job Progress / Repair Status
+        if ($type === 'job_progress') {
+            $jobLink = match ($user->role) {
+                'admin' => '/admin/job-cards',
+                'coordinator' => '/coordinator/job-cards',
+                'staff' => '/staff/job-cards/board',
+                default => "{$prefix}/dashboard",
+            };
+
+            $jobQuery = JobCard::with(['vehicle', 'staff', 'appointment'])->latest('updated_at');
+            if ($isCustomerOrFleet) {
+                $jobQuery->whereHas('appointment', fn ($q) => $q->whereIn('user_id', $ids));
+            } elseif ($user->role === 'staff') {
+                $jobQuery->where('staff_id', $user->id);
+            }
+            $jobs = $jobQuery->take(5)->get();
+
+            if ($jobs->isEmpty()) {
+                return $lang === 'ms'
+                    ? "🔧 **Progres Kerja & Pembaikan**\n\nTiada rekod kerja pembaikan ditemui buat masa ini.\n\n🔗 [Lihat Papan Pemuka]({$jobLink})"
+                    : "🔧 **Job & Repair Progress**\n\nNo repair job cards found at the moment.\n\n🔗 [View Dashboard]({$jobLink})";
+            }
+
+            $lines = [$lang === 'ms' ? "🔧 **Status & Progres Pembaikan Terkini**:\n" : "🔧 **Latest Job & Repair Progress**:\n"];
+            foreach ($jobs as $j) {
+                $plate = $j->vehicle->plate_number ?? '—';
+                $stageLabel = ucwords(str_replace('_', ' ', (string) $j->current_stage));
+                $mech = $j->staff->name ?? 'Unassigned';
+                $lines[] = "• **Job #{$j->id}** ({$plate}) — Stage: **{$stageLabel}** • Technician: {$mech}";
+            }
+            $lines[] = "\n".($lang === 'ms' ? "🔗 [Semak Progres Terperinci]({$jobLink})" : "🔗 [View Detailed Progress]({$jobLink})");
+
+            return implode("\n", $lines);
+        }
+
+        // 5. Next Service / Maintenance Due
+        if ($type === 'next_service') {
+            $maintLink = in_array($user->role, ['admin', 'corporate', 'individual'], true)
+                ? "{$prefix}/maintenance"
+                : "{$prefix}/dashboard";
+
+            $vehicleQuery = Vehicle::query()->orderBy('plate_number');
+            if ($isCustomerOrFleet) {
+                $vehicleQuery->whereIn('user_id', $ids);
+            }
+            $vehicles = $vehicleQuery->get();
+            $vehicleIds = $vehicles->pluck('id')->all();
+
+            $alerts = $vehicleIds
+                ? MaintenanceAlert::with('vehicle')
+                    ->whereIn('vehicle_id', $vehicleIds)
+                    ->orderByRaw('COALESCE(overridden_due_date, predicted_due_date) ASC')
+                    ->take(5)
+                    ->get()
+                : collect();
+
+            $invDueQuery = Invoice::with('jobCard.vehicle')->whereNotNull('next_service_date')->latest('created_at');
+            if ($isCustomerOrFleet) {
+                $invDueQuery->whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $ids));
+            }
+            $nextInv = $invDueQuery->first();
+
+            $lines = [$lang === 'ms' ? "🛠️ **Jadual Servis Seterusnya & Penyelenggaraan**:\n" : "🛠️ **Next Service & Maintenance Schedule**:\n"];
+
+            if ($alerts->isNotEmpty()) {
+                foreach ($alerts as $al) {
+                    $plate = $al->vehicle->plate_number ?? '—';
+                    $due = $al->effective_due_date ? $al->effective_due_date->format('d M Y') : '—';
+                    $urg = strtoupper((string) $al->effective_urgency);
+                    $lines[] = "• **{$plate}** — {$al->alert_type} ({$urg}) • Due: **{$due}**";
+                }
+            } elseif ($nextInv) {
+                $plate = $nextInv->jobCard->vehicle->plate_number ?? '—';
+                $dueDate = Carbon::parse($nextInv->next_service_date)->format('d M Y');
+                $dueKm = $nextInv->next_service_km ? number_format((int) $nextInv->next_service_km).' km' : '—';
+                $lines[] = $lang === 'ms'
+                    ? "• **{$plate}** — Tarikh Servis Seterusnya: **{$dueDate}** (atau **{$dueKm}**)"
+                    : "• **{$plate}** — Next Service Due: **{$dueDate}** (or **{$dueKm}**)";
+            } elseif ($vehicles->isNotEmpty()) {
+                foreach ($vehicles->take(3) as $v) {
+                    $lastSvc = ServiceHistory::where('vehicle_id', $v->id)->latest('service_date')->first();
+                    $lastStr = $lastSvc ? Carbon::parse($lastSvc->service_date)->format('d M Y') : ($lang === 'ms' ? 'Tiada rekod servis' : 'No prior service recorded');
+                    $lines[] = "• **{$v->plate_number}** (".number_format((int) $v->mileage)." km) — ".($lang === 'ms' ? "Servis terakhir: {$lastStr}" : "Last service: {$lastStr}");
+                }
+            } else {
+                $lines[] = $lang === 'ms' ? 'Tiada kenderaan atau jadual servis ditemui.' : 'No vehicles or maintenance schedules found.';
+            }
+
+            $lines[] = "\n".($lang === 'ms' ? "🔗 [Lihat Amaran Penyelenggaraan]({$maintLink})" : "🔗 [View Maintenance Alerts]({$maintLink})");
+
+            return implode("\n", $lines);
+        }
+
+        // 6. Fallback link for other personal record queries (statement, service history, trip logs, estimate, profile, account)
+        $targetUrl = "{$prefix}/dashboard";
+        $targetLabel = $lang === 'ms' ? 'Papan Pemuka Akaun' : 'Account Dashboard';
+
+        if (preg_match('/\b(statement|penyata)\b/i', $lower)) {
+            $targetUrl = $user->role === 'corporate' ? '/client/statement' : "{$prefix}/invoices";
+            $targetLabel = $lang === 'ms' ? 'Penyata & Invois' : 'Statements & Invoices';
+        } elseif (preg_match('/\b(trip\s*logs?|rekod\s*perjalanan)\b/i', $lower) && in_array($user->role, ['admin', 'corporate', 'individual'], true)) {
+            $targetUrl = "{$prefix}/trip-logs";
+            $targetLabel = $lang === 'ms' ? 'Log Perjalanan' : 'Trip Logs';
+        } elseif (preg_match('/\b(profile|profil)\b/i', $lower)) {
+            $targetUrl = '/profile';
+            $targetLabel = $lang === 'ms' ? 'Profil Saya' : 'My Profile';
+        } elseif (preg_match('/\b(service\s*history|sejarah\s*servis|rekod\s*servis)\b/i', $lower)) {
+            $targetUrl = $user->role === 'staff' ? '/staff/dashboard' : "{$prefix}/vehicles";
+            $targetLabel = $lang === 'ms' ? 'Sejarah Servis Kenderaan' : 'Vehicle Service History';
+        }
+
+        return $lang === 'ms'
+            ? "📂 Anda boleh menyemak rekod akaun anda secara langsung di halaman berikut:\n\n🔗 [{$targetLabel}]({$targetUrl})"
+            : "📂 You can view those account records directly on the relevant portal page:\n\n🔗 [{$targetLabel}]({$targetUrl})";
     }
 
     private function isConfirmProceed(string $msg): bool
@@ -2206,7 +2523,7 @@ class ChatbotController extends Controller
             $activeJobs = JobCard::where('staff_id', $user->id)
                 ->where('current_stage', '!=', 'completed')
                 ->with(['vehicle', 'jobType', 'appointment'])
-                ->orderByRaw("CASE current_stage WHEN 'repairing' THEN 1 WHEN 'waiting_parts' THEN 2 WHEN 'diagnosing' THEN 3 WHEN 'received' THEN 4 WHEN 'quality_check' THEN 5 ELSE 6 END")
+                ->orderByRaw("CASE current_stage WHEN 'repairing' THEN 1 WHEN 'waiting_parts' THEN 2 WHEN 'awaiting_approval' THEN 3 WHEN 'diagnosing' THEN 4 WHEN 'received' THEN 5 WHEN 'quality_check' THEN 6 ELSE 7 END")
                 ->get();
 
             if ($activeJobs->isEmpty()) {
@@ -2227,6 +2544,7 @@ class ChatbotController extends Controller
             $stageLabelsMs = [
                 'received' => '📥 Baru Diterima',
                 'diagnosing' => '🔍 Sedang Didiagnosis',
+                'awaiting_approval' => '📝 Menunggu Kelulusan Pelanggan',
                 'waiting_parts' => '⏳ Menunggu Alat Ganti',
                 'repairing' => '🔧 Sedang Dibaiki',
                 'quality_check' => '✅ Ujian Kualiti (QC)',
@@ -2456,8 +2774,11 @@ class ChatbotController extends Controller
 
         return (bool) (
             preg_match('/\bINV(?:-\d{4})?-\d{1,6}\b/i', $msg)
-            || preg_match('/(cari|search|find|semak|check|status|lihat|view)\s*(invois|invoice|bil|bill)/i', $lower)
-            || preg_match('/(invois|invoice|bil)\s*(belum\s*bayar|tertunggak|unpaid|overdue|outstanding)/i', $lower)
+            || preg_match('/(cari|search|find|semak|check|status|lihat|view)\s*(?:my|saya|aku|kami)?\s*(invois|invoice|invoices|bil|bills|bill)/i', $lower)
+            || preg_match('/\b(show|list|display|get|give|what|tunjuk(?:kan)?|papar(?:kan)?|senarai(?:kan)?|apa|berikan)\b.*\b(invois|invoice|invoices|bil|bills)\b/i', $lower)
+            || preg_match('/\b(invois|invoice|invoices|bil|bills)\b.*\b(saya|aku|kami|syarikat|mine|my)\b/i', $lower)
+            || preg_match('/\b(my|semua)\s+(invois|invoice|invoices|bil|bills)\b/i', $lower)
+            || preg_match('/(invois|invoice|invoices|bil|bills)\s*(belum\s*bayar|tertunggak|unpaid|overdue|outstanding)/i', $lower)
             || preg_match('/(invois|invoice)\s*(saya|syarikat|pelanggan|customer|no|nombor|\#)/i', $lower)
         );
     }
@@ -2475,6 +2796,8 @@ class ChatbotController extends Controller
                 $query->whereHas('jobCard.appointment', fn ($q) => $q->whereIn('user_id', $companyUserIds));
             } elseif ($user->role === 'individual') {
                 $query->whereHas('jobCard.appointment', fn ($q) => $q->where('user_id', $user->id));
+            } elseif (! $user->hasPermission('invoice.manage')) {
+                return $this->invoiceViewRestrictedReply($lang);
             }
         } else {
             return $lang === 'ms'
@@ -2505,8 +2828,9 @@ class ChatbotController extends Controller
                 $plate = strtoupper(trim($plateMatch[0]));
                 $query->whereHas('jobCard.vehicle', fn ($q) => $q->where('plate_number', 'LIKE', "%{$plate}%"));
             } else {
-                // Check customer name search
-                $cleanedTerm = trim(preg_replace('/(cari|search|find|semak|check|invois|invoice|bil|bill|pelanggan|customer)/i', '', $msg));
+                // Check customer name search (only when a specific search term remains after stripping conversational filler)
+                $cleanedTerm = preg_replace('/\b(cari|search|find|semak|check|show|list|display|view|lihat|tunjuk(?:kan)?|papar(?:kan)?|senarai(?:kan)?|what|are|do|i|have|all|semua|my|mine|me|saya|aku|kami|syarikat|invois|invoices|invoice|bil|bills|bill|pelanggan|customer|please|tolong|boleh|can|you|get|give|the|of|for|status|records|record|rekod|apa|ada|is|there)\b/i', '', $msg);
+                $cleanedTerm = trim(preg_replace('/[^\pL\pN\s\-]/u', '', (string) $cleanedTerm));
                 if (strlen($cleanedTerm) >= 3) {
                     $query->where(function ($q) use ($cleanedTerm) {
                         $q->where('customer_name', 'LIKE', "%{$cleanedTerm}%")
@@ -2516,21 +2840,6 @@ class ChatbotController extends Controller
             }
         }
 
-        $invoices = $query->latest()->take(5)->get();
-
-        if ($invoices->isEmpty()) {
-            return $lang === 'ms'
-                ? "🔍 **Tiada Invois Dijumpai**\n\nTiada rekod invois yang sepadan dengan carian anda. Sila pastikan nombor invois (contoh: `INV-2026-00044`), nombor plat kenderaan, atau nama pelanggan adalah tepat."
-                : "🔍 **No Invoices Found**\n\nNo invoice records matched your search query. Please ensure the invoice number (e.g. `INV-2026-00044`), vehicle plate, or customer name is correct.";
-        }
-
-        // Remember the most relevant invoice in session for follow-up actions (e.g. "tukar kepada paid")
-        $firstInv = $invoices->first();
-        session([
-            'chatbot_last_invoice_id' => $firstInv->id,
-            'chatbot_last_invoice_number' => $firstInv->invoice_number,
-        ]);
-
         $linkPrefix = match ($user->role) {
             'admin' => '/admin/invoices/',
             'coordinator' => '/coordinator/invoices/',
@@ -2539,6 +2848,22 @@ class ChatbotController extends Controller
             'individual' => '/customer/invoices/',
             default => '/customer/invoices/',
         };
+        $indexLink = rtrim($linkPrefix, '/');
+
+        $invoices = $query->latest()->take(5)->get();
+
+        if ($invoices->isEmpty()) {
+            return $lang === 'ms'
+                ? "🔍 **Tiada Invois Dijumpai**\n\nTiada rekod invois yang sepadan dengan carian anda. Sila semak senarai penuh di [Halaman Invois]({$indexLink})."
+                : "🔍 **No Invoices Found**\n\nNo invoice records matched your search query. You can view your full billing history on the [Invoices Page]({$indexLink}).";
+        }
+
+        // Remember the most relevant invoice in session for follow-up actions (e.g. "tukar kepada paid")
+        $firstInv = $invoices->first();
+        session([
+            'chatbot_last_invoice_id' => $firstInv->id,
+            'chatbot_last_invoice_number' => $firstInv->invoice_number,
+        ]);
 
         $header = $lang === 'ms'
             ? '🧾 **Keputusan Carian Invois ('.$invoices->count()." dijumpai)**:\n\n"
@@ -2584,6 +2909,10 @@ class ChatbotController extends Controller
                 : "Tip: You can type *'mark as paid'* to confirm settlement, or click [💳 Record Payment]({$linkPrefix}{$firstInv->id}#payment-section) to jump directly to the payment section.\n");
         }
 
+        $reply .= $lang === 'ms'
+            ? "📄 [Lihat Semua Invois]({$indexLink})"
+            : "📄 [View All Invoices]({$indexLink})";
+
         return $reply;
     }
 
@@ -2611,7 +2940,7 @@ class ChatbotController extends Controller
 
     private function isConfirmInvoicePayment(string $msg): bool
     {
-        if (! session()->has('pending_invoice_payment')) {
+        if (! session()->has('pending_invoice_payment') && ! session()->has('pending_invoice_payment_token')) {
             return false;
         }
         $lower = strtolower(trim($msg));
@@ -2693,8 +3022,28 @@ class ChatbotController extends Controller
             return response()->json(['reply' => $reply, 'invoice_url' => $jumpUrl, 'lang' => $lang]);
         }
 
-        // Store pending confirmation in session
+        // Store pending confirmation server-side bound to user_id + session_id + action_type + parameters (5-min expiry, single-use)
+        $token = Str::random(40);
+        if ($oldToken = session('pending_invoice_payment_token')) {
+            Cache::forget('chatbot_pending_action:'.$oldToken);
+        }
+
+        $pendingAction = [
+            'user_id' => (int) $user->id,
+            'session_id' => (string) session()->getId(),
+            'action_type' => 'invoice_mark_paid',
+            'parameters' => [
+                'invoice_id' => (int) $invoice->id,
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => (float) $invoice->balance,
+            ],
+            'expires_at' => now()->addMinutes(5)->timestamp,
+        ];
+
+        Cache::put('chatbot_pending_action:'.$token, $pendingAction, now()->addMinutes(5));
+
         session([
+            'pending_invoice_payment_token' => $token,
             'pending_invoice_payment' => [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
@@ -2750,7 +3099,7 @@ class ChatbotController extends Controller
         ]);
     }
 
-    private function executeInvoicePayment(array $pending, $user, string $lang)
+    private function executeInvoicePayment($user, string $lang)
     {
         if (! $user || ! $user->hasPermission('invoice.manage')) {
             return response()->json([
@@ -2761,17 +3110,40 @@ class ChatbotController extends Controller
             ]);
         }
 
-        $invoice = Invoice::with(['payments', 'jobCard.vehicle', 'jobCard.appointment.user'])->find($pending['invoice_id']);
-        if (! $invoice) {
-            session()->forget('pending_invoice_payment');
+        $token = session('pending_invoice_payment_token');
+        $pending = is_string($token) && $token !== ''
+            ? Cache::pull('chatbot_pending_action:'.$token)
+            : null;
 
+        session()->forget(['pending_invoice_payment', 'pending_invoice_payment_token']);
+
+        $valid = is_array($pending)
+            && ($pending['action_type'] ?? null) === 'invoice_mark_paid'
+            && (int) ($pending['user_id'] ?? 0) === (int) $user->id
+            && hash_equals((string) ($pending['session_id'] ?? ''), (string) session()->getId())
+            && isset($pending['expires_at'])
+            && now()->timestamp <= (int) $pending['expires_at']
+            && ! empty($pending['parameters']['invoice_id']);
+
+        if (! $valid) {
+            return response()->json([
+                'reply' => $lang === 'ms'
+                    ? '⚠️ Pengesahan bayaran invois tidak sah, telah digunakan, atau telah tamat tempoh (5 minit). Sila mulakan semula arahan bayaran invois.'
+                    : '⚠️ Invoice payment confirmation is invalid, already used, or expired (5-minute limit). Please start the invoice payment request again.',
+                'lang' => $lang,
+            ]);
+        }
+
+        $params = $pending['parameters'];
+        $invoice = Invoice::with(['payments', 'jobCard.vehicle', 'jobCard.appointment.user'])->find($params['invoice_id']);
+        if (! $invoice) {
             return response()->json([
                 'reply' => $lang === 'ms' ? '⚠️ Invois tidak dijumpai.' : '⚠️ Invoice not found.',
                 'lang' => $lang,
             ]);
         }
 
-        $amountToPay = $invoice->balance > 0 ? $invoice->balance : (float) $pending['amount'];
+        $amountToPay = $invoice->balance > 0 ? $invoice->balance : (float) $params['amount'];
 
         if ($amountToPay > 0) {
             $refNo = 'CHATBOT-REC-'.date('Ymd').'-'.strtoupper(Str::random(4));
@@ -3114,7 +3486,9 @@ class ChatbotController extends Controller
                 $stageBadge = match ($jobCard->current_stage) {
                     'received' => '🟡 Kenderaan Diterima (Received)',
                     'inspection' => '🔍 Sedang Diperiksa (Inspection)',
+                    'diagnosing' => '🔍 Sedang Didiagnosis (Diagnosing)',
                     'diagnosis' => '🧪 Diagnosis & Sebut Harga (Diagnosis)',
+                    'awaiting_approval' => '📝 Menunggu Kelulusan Sebut Harga (Awaiting Approval)',
                     'waiting_parts' => '⏳ Menunggu Alat Ganti (Waiting Parts)',
                     'repairing' => '⚙️ Sedang Dibaiki (Repairing)',
                     'completed' => '✅ Siap Dibaiki (Completed)',
@@ -3199,7 +3573,9 @@ class ChatbotController extends Controller
                 $stageBadge = match ($jobCard->current_stage) {
                     'received' => '🟡 Vehicle Received',
                     'inspection' => '🔍 Inspection in Progress',
+                    'diagnosing' => '🔍 Diagnosing',
                     'diagnosis' => '🧪 Diagnosis & Quote',
+                    'awaiting_approval' => '📝 Awaiting Customer Approval',
                     'waiting_parts' => '⏳ Waiting Parts',
                     'repairing' => '⚙️ Repairing in Bay',
                     'completed' => '✅ Completed',
@@ -3537,19 +3913,49 @@ class ChatbotController extends Controller
             return null;
         }
 
+        // Enforce daily Gemini call caps per guest IP (hashed) or authenticated user
+        $dateKey = now()->format('Y-m-d');
+        if ($user) {
+            $cap = (int) config('chatbot.gemini_daily_cap_auth', 150);
+            $capKey = "chatbot_gemini_cap:user:{$user->id}:{$dateKey}";
+            $actorContext = ['actor_type' => 'user', 'user_id' => $user->id];
+        } else {
+            $cap = (int) config('chatbot.gemini_daily_cap_guest', 100);
+            $ipHash = hash_hmac('sha256', (string) request()->ip(), (string) config('app.key'));
+            $capKey = "chatbot_gemini_cap:guest:{$ipHash}:{$dateKey}";
+            $actorContext = ['actor_type' => 'guest', 'ip_hash' => substr($ipHash, 0, 16)];
+        }
+
+        if ((int) Cache::get($capKey, 0) >= $cap) {
+            $this->geminiCapReached = true;
+            Log::warning('Chatbot daily Gemini cap reached', array_merge($actorContext, ['cap' => $cap]));
+
+            return null;
+        }
+
+        $ttl = now()->endOfDay();
+        Cache::add($capKey, 0, $ttl);
+        Cache::increment($capKey);
+
         $model = config('services.gemini.model', 'gemini-flash-lite-latest');
-        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
         $vehiclesList = [];
+        $plateMap = [];
         if ($user) {
             $ids = $this->scopeUserIds($user);
-            $vehicles = Vehicle::whereIn('user_id', $ids)->get(['plate_number', 'brand', 'model', 'mileage']);
-            $vehiclesList = $vehicles->map(fn ($v) => "{$v->plate_number} ({$v->brand} {$v->model}, ".number_format($v->mileage).' km)')->toArray();
+            $vehicles = Vehicle::whereIn('user_id', $ids)->orderBy('id')->get(['plate_number', 'brand', 'model', 'mileage']);
+            $index = 1;
+            foreach ($vehicles as $v) {
+                $alias = 'VEH-'.$index++;
+                $plateMap[$alias] = $v->plate_number;
+                $vehiclesList[] = "{$alias} ({$v->brand} {$v->model}, ".number_format($v->mileage).' km)';
+            }
         }
 
         $pricingList = [];
         try {
-            $jobTypes = JobType::all(['name', 'base_price', 'category']);
+            $jobTypes = JobType::cachedAll();
             $pricingList = $jobTypes->map(fn ($j) => "• {$j->name} ({$j->category}): from RM ".number_format($j->base_price, 2))->toArray();
         } catch (\Throwable $e) {
         }
@@ -3559,7 +3965,6 @@ class ChatbotController extends Controller
             : 'CRITICAL LANGUAGE REQUIREMENT: The user is speaking in English. Reply politely and professionally in English.';
 
         $ctx = $userContext ?: $this->getUserContext($user);
-        $companyLine = ! empty($ctx['company']) ? "User Company / Fleet Account: {$ctx['company']}.\n" : '';
 
         $systemPrompt = 'You are the expert automotive service copilot and operations assistant for Teraju Setia Enterprise, a certified commercial vehicle repair and corporate fleet maintenance workshop located in Kluang, Johor, Malaysia.
 Current Date: '.now()->format('l, d M Y').".
@@ -3570,10 +3975,9 @@ CRITICAL CONVERSATIONAL & GREETING RULES:
 2. DO NOT provide English translation brackets like '(Translation: ...)' when speaking in Malay or vice-versa. Respond purely and naturally in the requested language ({$lang}).
 3. PERSISTENCE & MEMORY: Always maintain conversational memory. If the user previously mentioned car symptoms (e.g. car feels weird, strange noise) or agreed to a recommendation (e.g. 'sure lets do that'), seamlessly carry forward that context and help them proceed with the booking or diagnostic inspection.
 
-USER ROLE & IDENTITY AWARENESS:
-• User Name: {$ctx['name']}
+USER ROLE & SCOPE:
 • Role: {$ctx['role']} ({$ctx['title']})
-{$companyLine}• Authorization & Scope: {$ctx['description']}
+• Authorization & Scope: {$ctx['description']}
 • Registered Vehicles: ".(count($vehiclesList) ? implode(', ', $vehiclesList) : 'None registered').'
 
 Workshop Services & Base Labour Rates:
@@ -3589,7 +3993,7 @@ ROLE-SPECIFIC ASSISTANCE GUIDELINES:
    - Act as their workshop operations copilot.
    - Answer queries on today's appointments schedule, bay capacity utilization, mechanic job cards, revenue, and parts replenishment POs.
 3. For CORPORATE FLEET MANAGERS:
-   - Address their commercial company fleet ({$ctx['company']}).
+   - Address their commercial company fleet using the pseudonymised vehicle IDs (e.g. VEH-1) when referring to specific vehicles.
    - Assist with commercial trucks, vans, and pickups; periodic maintenance schedules; and corporate billing invoices.
 4. For INDIVIDUAL CUSTOMERS & GUESTS:
    - Be helpful, empathetic, and courteous without repetitive welcoming. Explain mechanical symptoms in clear layman terms.
@@ -3599,6 +4003,11 @@ ROLE-SPECIFIC ASSISTANCE GUIDELINES:
      * THEN politely ask if they would like to bring their vehicle into Teraju Setia Enterprise in Kluang, and invite them to click [📅 Book Service Slot / Tempah Slot] or reply 'Tolong tempahkan slot'.
      * NEVER assume the customer is already booking an appointment until they explicitly ask to schedule!
 
+CRITICAL ACCOUNT DATA CONSTRAINTS (NO HALLUCINATIONS):
+1. You have NO access to the user's account database, invoices, payments, balances, appointments, job card progress, service history, or next-service dates.
+2. You MUST NEVER state, guess, estimate, or invent any account-specific RM amounts, invoice numbers, payment records, dates, statuses, or repair/service records.
+3. If the user asks about their personal records or account numbers, explicitly state that you cannot look up private billing/account records directly here and direct them to ask locally (e.g. 'Show my invoices', 'Show my payments', 'My vehicles', 'My appointments', 'My job progress', 'My next service') or check their portal dashboard.
+
 CRITICAL APPOINTMENT BOOKING CONSTRAINTS (NO HALLUCINATIONS):
 1. You do NOT have database write access and CANNOT create, book, modify, or insert appointments into the database.
 2. Therefore, you MUST NEVER tell the user that their appointment has been booked, confirmed, scheduled, or finalized (e.g. NEVER output phrases like \'temujanji anda telah ditetapkan\', \'slot anda telah ditempah\', \'temujanji telah disahkan\', \'your appointment has been booked\', or \'your appointment is scheduled\').
@@ -3606,40 +4015,48 @@ CRITICAL APPOINTMENT BOOKING CONSTRAINTS (NO HALLUCINATIONS):
 
 Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
 
-        // Build multi-turn conversational contents
+        // Build multi-turn conversational contents (pseudonymise registered plates for auth users; scrub PII for guests)
         $contents = [];
         $history = session('chatbot_history', []);
         $pastTurns = array_slice($history, -6);
         foreach ($pastTurns as $h) {
             if (! empty($h['text']) && ($h['role'] !== 'user' || $h['text'] !== $message)) {
+                $turnText = $user
+                    ? $this->pseudonymizeVehiclePlates((string) $h['text'], $plateMap)
+                    : $this->redactGuestPii((string) $h['text']);
                 $contents[] = [
                     'role' => $h['role'] === 'user' ? 'user' : 'model',
-                    'parts' => [['text' => $h['text']]],
+                    'parts' => [['text' => $turnText]],
                 ];
             }
         }
+        $userPromptText = $user
+            ? $this->pseudonymizeVehiclePlates($message, $plateMap)
+            : $this->redactGuestPii($message);
         $contents[] = [
             'role' => 'user',
-            'parts' => [['text' => $message]],
+            'parts' => [['text' => $userPromptText]],
         ];
 
         try {
-            $response = Http::timeout(12)->post($endpoint, [
-                'system_instruction' => [
-                    'parts' => [['text' => $systemPrompt]],
-                ],
-                'contents' => $contents,
-                'generationConfig' => [
-                    'temperature' => 0.3,
-                    'maxOutputTokens' => 450,
-                ],
-            ]);
+            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                ->timeout(12)
+                ->post($endpoint, [
+                    'system_instruction' => [
+                        'parts' => [['text' => $systemPrompt]],
+                    ],
+                    'contents' => $contents,
+                    'generationConfig' => [
+                        'temperature' => 0.3,
+                        'maxOutputTokens' => 450,
+                    ],
+                ]);
 
             if ($response->successful()) {
                 $data = $response->json();
                 $reply = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
                 if (! empty($reply)) {
-                    $reply = trim($reply);
+                    $reply = $this->restoreVehiclePlates(trim($reply), $plateMap);
                     $h = session('chatbot_history', []);
                     $h[] = ['role' => 'model', 'text' => $reply];
                     if (count($h) > 10) {
@@ -3650,25 +4067,31 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
                     return $reply;
                 }
             } else {
-                Log::warning("Gemini API call failed [HTTP {$response->status()}]: {$response->body()}");
+                $errorType = $response->json('error.status') ?? 'http_error';
+                Log::warning('Gemini API call failed', [
+                    'status' => $response->status(),
+                    'error_type' => $errorType,
+                ]);
 
                 if ($response->status() === 404 && $model !== 'gemini-flash-latest') {
-                    $fbEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={$apiKey}";
-                    $fbResp = Http::timeout(12)->post($fbEndpoint, [
-                        'system_instruction' => [
-                            'parts' => [['text' => $systemPrompt]],
-                        ],
-                        'contents' => $contents,
-                        'generationConfig' => [
-                            'temperature' => 0.3,
-                            'maxOutputTokens' => 450,
-                        ],
-                    ]);
+                    $fbEndpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+                    $fbResp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                        ->timeout(12)
+                        ->post($fbEndpoint, [
+                            'system_instruction' => [
+                                'parts' => [['text' => $systemPrompt]],
+                            ],
+                            'contents' => $contents,
+                            'generationConfig' => [
+                                'temperature' => 0.3,
+                                'maxOutputTokens' => 450,
+                            ],
+                        ]);
                     if ($fbResp->successful()) {
                         $data = $fbResp->json();
                         $reply = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
                         if (! empty($reply)) {
-                            $reply = trim($reply);
+                            $reply = $this->restoreVehiclePlates(trim($reply), $plateMap);
                             $h = session('chatbot_history', []);
                             $h[] = ['role' => 'model', 'text' => $reply];
                             if (count($h) > 10) {
@@ -3678,14 +4101,100 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
 
                             return $reply;
                         }
+                    } else {
+                        Log::warning('Gemini fallback API call failed', [
+                            'status' => $fbResp->status(),
+                            'error_type' => $fbResp->json('error.status') ?? 'http_error',
+                        ]);
                     }
                 }
             }
         } catch (\Throwable $e) {
-            Log::warning('Gemini API call exception: '.$e->getMessage());
+            Log::warning('Gemini API call exception', [
+                'exception' => get_class($e),
+                'message' => self::sanitizeGeminiText($e->getMessage(), $apiKey),
+            ]);
         }
 
         return null;
+    }
+
+    /**
+     * Replace registered vehicle plates with per-request VEH-N aliases before sending to Gemini.
+     *
+     * @param  array<string, string>  $plateMap
+     */
+    private function pseudonymizeVehiclePlates(string $text, array $plateMap): string
+    {
+        foreach ($plateMap as $alias => $plate) {
+            if ($plate !== '') {
+                $text = str_ireplace($plate, $alias, $text);
+            }
+        }
+
+        return $text;
+    }
+
+    /**
+     * Restore VEH-N aliases back to real plates (recursively handles strings and structured fields).
+     *
+     * @param  array<string, string>  $plateMap
+     */
+    private function restoreVehiclePlates(mixed $payload, array $plateMap): mixed
+    {
+        if ($plateMap === []) {
+            return $payload;
+        }
+
+        if (is_array($payload)) {
+            $restored = [];
+            foreach ($payload as $key => $value) {
+                $restored[$key] = $this->restoreVehiclePlates($value, $plateMap);
+            }
+
+            return $restored;
+        }
+
+        if (! is_string($payload)) {
+            return $payload;
+        }
+
+        // Single-pass token replacement avoids VEH-1 matching inside VEH-10.
+        $restoredText = preg_replace_callback('/\b(VEH-\d+)\b/i', function (array $matches) use ($plateMap) {
+            $key = strtoupper($matches[1]);
+
+            return $plateMap[$key] ?? $matches[0];
+        }, $payload) ?? $payload;
+
+        // Guarantee decoded JSON structured responses also have zero leaked aliases.
+        $decoded = json_decode($restoredText, true);
+        if (is_array($decoded) && json_last_error() === JSON_ERROR_NONE) {
+            $decoded = $this->restoreVehiclePlates($decoded, $plateMap);
+
+            return json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: $restoredText;
+        }
+
+        return $restoredText;
+    }
+
+    private function redactGuestPii(string $text): string
+    {
+        $text = preg_replace('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', '[email]', $text) ?? $text;
+        $text = preg_replace('/(?:\+?6?0)\d[\d\s\-]{6,12}\d/', '[phone]', $text) ?? $text;
+        $text = preg_replace('/\b\d{3}[\s\-]?\d{6,8}\b/', '[phone]', $text) ?? $text;
+        $text = preg_replace('/\b[A-Z]{1,3}\s?\d{1,4}(?:\s?[A-Z]{1,2})?\b/i', '[plate]', $text) ?? $text;
+        $text = preg_replace('/\b(nama(?:\s+saya)?|name(?:\s+is)?)\s*[:\-]?\s*[A-Za-z][A-Za-z\s\'\.]{1,40}/i', '$1 [name]', $text) ?? $text;
+
+        return $text;
+    }
+
+    private static function sanitizeGeminiText(string $text, ?string $apiKey): string
+    {
+        if ($apiKey !== null && $apiKey !== '') {
+            $text = str_replace($apiKey, '[REDACTED]', $text);
+        }
+
+        return preg_replace('/([?&]key=)[^&\s]+/i', '$1[REDACTED]', $text) ?? $text;
     }
 
     public function geminiStatus()
@@ -3706,23 +4215,25 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
         }
 
         $model = config('services.gemini.model', 'gemini-flash-lite-latest');
-        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
         try {
-            $response = Http::timeout(12)->post($endpoint, [
-                'contents' => [
-                    [
-                        'role' => 'user',
-                        'parts' => [
-                            ['text' => 'Hello! Test connection. Please reply with exactly: "TERAJU_GEMINI_ONLINE"'],
+            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                ->timeout(12)
+                ->post($endpoint, [
+                    'contents' => [
+                        [
+                            'role' => 'user',
+                            'parts' => [
+                                ['text' => 'Hello! Test connection. Please reply with exactly: "TERAJU_GEMINI_ONLINE"'],
+                            ],
                         ],
                     ],
-                ],
-                'generationConfig' => [
-                    'temperature' => 0.1,
-                    'maxOutputTokens' => 30,
-                ],
-            ]);
+                    'generationConfig' => [
+                        'temperature' => 0.1,
+                        'maxOutputTokens' => 30,
+                    ],
+                ]);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -3737,21 +4248,23 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
             }
 
             if ($response->status() === 404 && $model !== 'gemini-flash-latest') {
-                $fbEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={$apiKey}";
-                $fbResp = Http::timeout(12)->post($fbEndpoint, [
-                    'contents' => [
-                        [
-                            'role' => 'user',
-                            'parts' => [
-                                ['text' => 'Hello! Test connection. Please reply with exactly: "TERAJU_GEMINI_ONLINE"'],
+                $fbEndpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+                $fbResp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                    ->timeout(12)
+                    ->post($fbEndpoint, [
+                        'contents' => [
+                            [
+                                'role' => 'user',
+                                'parts' => [
+                                    ['text' => 'Hello! Test connection. Please reply with exactly: "TERAJU_GEMINI_ONLINE"'],
+                                ],
                             ],
                         ],
-                    ],
-                    'generationConfig' => [
-                        'temperature' => 0.1,
-                        'maxOutputTokens' => 30,
-                    ],
-                ]);
+                        'generationConfig' => [
+                            'temperature' => 0.1,
+                            'maxOutputTokens' => 30,
+                        ],
+                    ]);
 
                 if ($fbResp->successful()) {
                     $data = $fbResp->json();
@@ -3768,7 +4281,7 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
             }
 
             $errBody = $response->json();
-            $msg = $errBody['error']['message'] ?? $response->body();
+            $msg = self::sanitizeGeminiText((string) ($errBody['error']['message'] ?? 'Gemini request failed.'), $apiKey);
 
             return [
                 'connected' => false,
@@ -3780,7 +4293,7 @@ Tone: Professional, helpful, concise, and structured. Avoid walls of text.";
             return [
                 'connected' => false,
                 'status' => 'network_error',
-                'error' => $e->getMessage(),
+                'error' => self::sanitizeGeminiText($e->getMessage(), $apiKey),
             ];
         }
     }

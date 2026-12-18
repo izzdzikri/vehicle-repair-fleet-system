@@ -5,7 +5,7 @@
 
 <div class="mb-5 p-4 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center gap-3 text-sm text-blue-800">
     <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0 text-blue-700">
-        <i data-lucide="info" class="w-4 h-4"></i>
+        <i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i>
     </div>
     <div class="leading-relaxed">
         <strong class="font-bold">Queue Priority Logic:</strong> Pre-scheduled appointments are prioritized by their confirmed time slots first; walk-in check-ins are sequenced directly afterwards based on check-in arrival timestamp.
@@ -13,11 +13,11 @@
 </div>
 
 @if(isset($stats))
-<div class="mb-5 bg-white rounded-xl border border-gray-200/80 p-5 shadow-xs">
+<div class="mb-5 bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
     <div class="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-gray-100">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-                <i data-lucide="gauge" class="w-5 h-5"></i>
+                <i data-lucide="gauge" class="w-5 h-5" aria-hidden="true"></i>
             </div>
             <div>
                 <div class="flex items-center gap-2">
@@ -36,7 +36,7 @@
         <div class="flex items-center gap-2">
             @if(in_array(auth()->user()->role, ['admin', 'coordinator']))
             <a href="/{{ auth()->user()->role }}/appointments" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition flex items-center gap-1.5">
-                <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Adjust Daily Cap
+                <i data-lucide="sliders" class="w-3.5 h-3.5" aria-hidden="true"></i> Adjust Daily Cap
             </a>
             @endif
             <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg
@@ -86,7 +86,7 @@
 </div>
 @endif
 
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-3">
         <div>
             <h2 class="text-xl font-bold text-gray-900 tracking-tight">
@@ -94,7 +94,7 @@
             </h2>
             <p class="text-xs text-gray-500 mt-0.5">Real-time daily service bay queue</p>
         </div>
-        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white shadow-xs">
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white shadow-sm">
             {{ $appointments->count() }} vehicles scheduled
         </span>
     </div>
@@ -102,13 +102,13 @@
     <table class="w-full text-left">
         <thead>
             <tr class="bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                <th class="px-5 py-3.5 w-12 text-center">Pos</th>
-                <th class="px-5 py-3.5">Type</th>
-                <th class="px-5 py-3.5">Slot / Arrived</th>
-                <th class="px-5 py-3.5">Customer</th>
-                <th class="px-5 py-3.5">Vehicle</th>
-                <th class="px-5 py-3.5">Requested Service</th>
-                <th class="px-5 py-3.5 text-right">Job Order</th>
+                <th scope="col" class="px-5 py-3.5 w-12 text-center">Pos</th>
+                <th scope="col" class="px-5 py-3.5">Type</th>
+                <th scope="col" class="px-5 py-3.5">Slot / Arrived</th>
+                <th scope="col" class="px-5 py-3.5">Customer</th>
+                <th scope="col" class="px-5 py-3.5">Vehicle</th>
+                <th scope="col" class="px-5 py-3.5">Requested Service</th>
+                <th scope="col" class="px-5 py-3.5 text-right">Job Order</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -161,13 +161,13 @@
                         };
                     @endphp
                     <a href="{{ $jobCardUrl }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition">
-                        <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="clipboard-list" class="w-3.5 h-3.5" aria-hidden="true"></i>
                         #{{ $apt->jobCard->id }} &bull; {{ $apt->jobCard->staff->name ?? 'Unassigned' }}
                     </a>
                     @else
-                    @if(auth()->user()->role === 'admin')
-                    <a href="/admin/job-cards/create?appointment_id={{ $apt->id }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Dispatch Job
+                    @if(in_array(auth()->user()->role, ['admin', 'coordinator']))
+                    <a href="/{{ auth()->user()->role }}/job-cards/create?appointment_id={{ $apt->id }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i> Dispatch Job
                     </a>
                     @else
                     <span class="inline-flex items-center gap-1 text-xs text-gray-400 font-medium">

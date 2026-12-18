@@ -64,54 +64,54 @@
 
 {{-- Summary bar --}}
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex items-center justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex items-center justify-between">
         <div>
             <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Alerts</p>
             <p class="text-2xl font-bold text-gray-900 mt-1">{{ $alerts->count() }}</p>
             <p class="text-[11px] text-gray-400 mt-0.5">Fleet alert backlog</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-600">
-            <i data-lucide="bell" class="w-5 h-5"></i>
+            <i data-lucide="bell" class="w-5 h-5" aria-hidden="true"></i>
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex items-center justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex items-center justify-between">
         <div>
             <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Unread</p>
             <p class="text-2xl font-bold text-amber-600 mt-1">{{ $unread }}</p>
             <p class="text-[11px] text-gray-400 mt-0.5">Awaiting staff review</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
-            <i data-lucide="inbox" class="w-5 h-5"></i>
+            <i data-lucide="inbox" class="w-5 h-5" aria-hidden="true"></i>
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex items-center justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex items-center justify-between">
         <div>
             <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">High Urgency</p>
             <p class="text-2xl font-bold text-rose-600 mt-1">{{ $highUrge }}</p>
             <p class="text-[11px] text-gray-400 mt-0.5">Requires prompt action</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
-            <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+            <i data-lucide="alert-octagon" class="w-5 h-5" aria-hidden="true"></i>
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-4 flex items-center justify-between">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-4 flex items-center justify-between">
         <div>
             <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Predicted</p>
             <p class="text-2xl font-bold text-indigo-600 mt-1">{{ $predicted }}</p>
             <p class="text-[11px] text-gray-400 mt-0.5">Multi-model consensus</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
-            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i>
         </div>
     </div>
 </div>
 
 {{-- Admin can create manual alerts + trigger predictions --}}
 @if($role === 'admin')
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6 mb-6">
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 mb-6">
     <div class="flex justify-between items-start flex-wrap gap-4 mb-4">
         <div>
             <h2 class="text-base font-bold text-gray-900">Create Manual Alert</h2>
@@ -123,8 +123,8 @@
         <form method="POST" action="/admin/maintenance/predict" class="shrink-0">
             @csrf
             <button type="submit"
-                class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-xs transition">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Run Scanner
+                class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" aria-hidden="true"></i> Run Scanner
             </button>
         </form>
     </div>
@@ -183,8 +183,8 @@
         </div>
         <div class="md:col-span-2 pt-1">
             <button type="submit"
-                class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-xs">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i> Create Alert
+                class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                <i data-lucide="plus-circle" class="w-4 h-4" aria-hidden="true"></i> Create Alert
             </button>
         </div>
     </form>
@@ -203,7 +203,7 @@
 {{-- ══════════════════════════════════════════════════════════════════════════
      COMPACT SORTABLE TABLE & ALERTS LOG
 ══════════════════════════════════════════════════════════════════════════ --}}
-<div class="bg-white rounded-xl border border-gray-200/80 shadow-xs p-6"
+<div class="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6"
      x-data="{
          viewMode: window.innerWidth < 768 ? 'cards' : 'table',
          filter: 'all',
@@ -316,21 +316,21 @@
             {{-- Table / Cards View Toggle --}}
             <div class="flex items-center bg-gray-100 p-0.5 rounded-lg text-xs">
                 <button type="button" @click="viewMode = 'table'"
-                    :class="viewMode === 'table' ? 'bg-white text-gray-900 font-semibold shadow-xs' : 'text-gray-500 hover:text-gray-900'"
+                    :class="viewMode === 'table' ? 'bg-white text-gray-900 font-semibold shadow-sm' : 'text-gray-500 hover:text-gray-900'"
                     class="px-2.5 py-1 rounded-md transition">
                     Table View
                 </button>
                 <button type="button" @click="viewMode = 'cards'"
-                    :class="viewMode === 'cards' ? 'bg-white text-gray-900 font-semibold shadow-xs' : 'text-gray-500 hover:text-gray-900'"
+                    :class="viewMode === 'cards' ? 'bg-white text-gray-900 font-semibold shadow-sm' : 'text-gray-500 hover:text-gray-900'"
                     class="px-2.5 py-1 rounded-md transition">
                     Cards View
                 </button>
             </div>
 
             <button type="button" onclick="window.print()"
-                class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-gray-300 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-100 transition shadow-xs"
+                class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-gray-300 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-100 transition shadow-sm"
                 title="Print this sheet for mechanic/workshop field validation">
-                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-600"></i>
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-gray-600" aria-hidden="true"></i>
                 <span>Print Validation Sheet</span>
             </button>
         </div>
@@ -339,69 +339,69 @@
     {{-- Filter Tabs --}}
     <div class="flex items-center gap-1.5 mb-4 flex-wrap no-print">
         <button type="button" @click="filter='all'"
-            :class="filter==='all' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
+            :class="filter==='all' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
             <span>All Alerts</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full"
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='all' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
                 {{ $alerts->count() }}
             </span>
         </button>
         <button type="button" @click="filter='high'"
-            :class="filter==='high' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
+            :class="filter==='high' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
             <span>High Urgency</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full"
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='high' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
                 {{ $alerts->where('urgency','high')->count() }}
             </span>
         </button>
         <button type="button" @click="filter='medium'"
-            :class="filter==='medium' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
+            :class="filter==='medium' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span>Medium</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full"
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='medium' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
                 {{ $alerts->where('urgency','medium')->count() }}
             </span>
         </button>
         <button type="button" @click="filter='low'"
-            :class="filter==='low' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
+            :class="filter==='low' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-slate-400"></span>
             <span>Low</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full"
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='low' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
                 {{ $alerts->where('urgency','low')->count() }}
             </span>
         </button>
         <button type="button" @click="filter='unread'"
-            :class="filter==='unread' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
+            :class="filter==='unread' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
             <span>Unread</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full"
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='unread' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
                 {{ $unread }}
             </span>
         </button>
         <button type="button" @click="filter='predicted'"
-            :class="filter==='predicted' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
+            :class="filter==='predicted' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500"></i>
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500" aria-hidden="true"></i>
             <span>Projected</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full"
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='predicted' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
                 {{ $predicted }}
             </span>
         </button>
         <button type="button" @click="filter='verified'"
-            :class="filter==='verified' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
+            :class="filter==='verified' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-gray-200 hover:bg-slate-50 hover:text-slate-900'"
             class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
-            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500" aria-hidden="true"></i>
             <span>Verified</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full"
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
                 :class="filter==='verified' ? 'bg-slate-800 text-slate-200' : 'bg-gray-100 text-gray-600'">
                 {{ $alerts->where('is_verified', true)->count() }}
             </span>
@@ -416,7 +416,7 @@
             <thead class="bg-gray-50/90 border-b border-gray-200 text-gray-600 uppercase text-[10px] tracking-wider font-bold select-none">
                 <tr>
                     {{-- 1. Vehicle --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('vehicle')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('vehicle')">
                         <div class="flex items-center gap-1.5">
                             <span>Vehicle</span>
                             <span class="text-gray-400" :class="sortCol === 'vehicle' ? 'text-indigo-600 font-bold' : ''">
@@ -428,7 +428,7 @@
                     </th>
 
                     {{-- 2. Issue --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('issue')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('issue')">
                         <div class="flex items-center gap-1.5">
                             <span>Issue / Service</span>
                             <span class="text-gray-400" :class="sortCol === 'issue' ? 'text-indigo-600 font-bold' : ''">
@@ -440,7 +440,7 @@
                     </th>
 
                     {{-- 3. Urgency Badge --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('urgency')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('urgency')">
                         <div class="flex items-center gap-1.5">
                             <span>Urgency</span>
                             <span class="text-gray-400" :class="sortCol === 'urgency' ? 'text-indigo-600 font-bold' : ''">
@@ -452,7 +452,7 @@
                     </th>
 
                     {{-- 4. Confidence & Agreement --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('confidence')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('confidence')">
                         <div class="flex items-center gap-1.5">
                             <span>Confidence & Agreement</span>
                             <span class="text-gray-400" :class="sortCol === 'confidence' ? 'text-indigo-600 font-bold' : ''">
@@ -464,7 +464,7 @@
                     </th>
 
                     {{-- 5. Predicted Due Date --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('due_date')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('due_date')">
                         <div class="flex items-center gap-1.5">
                             <span>Predicted Due Date</span>
                             <span class="text-gray-400" :class="sortCol === 'due_date' ? 'text-indigo-600 font-bold' : ''">
@@ -476,7 +476,7 @@
                     </th>
 
                     {{-- 6. Verified Status --}}
-                    <th class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('status')">
+                    <th scope="col" class="py-3 px-4 cursor-pointer hover:bg-gray-100 transition" @click="sortBy('status')">
                         <div class="flex items-center gap-1.5">
                             <span>Verified Status</span>
                             <span class="text-gray-400" :class="sortCol === 'status' ? 'text-indigo-600 font-bold' : ''">
@@ -488,10 +488,10 @@
                     </th>
 
                     {{-- Expert Verification for Print Form --}}
-                    <th class="py-3 px-4 print:table-cell hidden">Mechanic Validation</th>
+                    <th scope="col" class="py-3 px-4 print:table-cell hidden">Mechanic Validation</th>
 
                     {{-- 7. Actions --}}
-                    <th class="py-3 px-4 text-right no-print">Action</th>
+                    <th scope="col" class="py-3 px-4 text-right no-print">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -502,12 +502,12 @@
                             <div class="flex items-center gap-1.5">
                                 <span class="font-bold text-gray-900 font-mono text-xs" x-text="item.vehicle_plate"></span>
                                 <template x-if="item.is_fleet">
-                                    <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                                         Fleet
                                     </span>
                                 </template>
                                 <template x-if="!item.is_fleet && item.owner_name">
-                                    <span class="text-[9px] font-medium px-1.5 py-0.2 rounded bg-gray-100 text-gray-600 border border-gray-200">
+                                    <span class="text-[9px] font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200">
                                         Individual
                                     </span>
                                 </template>
@@ -547,7 +547,7 @@
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-xs font-bold text-gray-800" x-text="item.plain_confidence"></span>
                                     <template x-if="item.source === 'predicted'">
-                                        <span class="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1 py-0.2 rounded font-semibold">
+                                        <span class="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1 py-0.5 rounded font-semibold">
                                             AI
                                         </span>
                                     </template>
@@ -612,9 +612,9 @@
                         <td class="py-3 px-4 text-right whitespace-nowrap no-print">
                             <div class="flex items-center justify-end gap-1.5">
                                 <a :href="item.book_url"
-                                   class="inline-flex items-center gap-1 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg shadow-xs transition"
+                                   class="inline-flex items-center gap-1 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg shadow-sm transition"
                                    title="Book appointment for this vehicle and service">
-                                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                     <span>Book Now</span>
                                 </a>
 
@@ -649,7 +649,7 @@
         {{-- Empty Table State --}}
         <template x-if="sortedAlerts.length === 0">
             <div class="py-12 text-center text-gray-400">
-                <i data-lucide="filter-x" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+                <i data-lucide="filter-x" class="w-8 h-8 mx-auto mb-2 opacity-40" aria-hidden="true"></i>
                 <p class="text-xs font-semibold text-gray-700">No maintenance alerts match the selected criteria.</p>
                 <button type="button" @click="filter = 'all'; search = ''" class="mt-2 text-xs text-indigo-600 font-bold hover:underline">
                     Reset Filter & Search
@@ -663,7 +663,7 @@
     ══════════════════════════════════════════════════════════════════════ --}}
     <div x-show="viewMode === 'cards'" style="display:none">
         <template x-for="item in sortedAlerts" :key="item.id">
-            <div class="bg-white border border-gray-200 rounded-xl p-4 mb-3 shadow-2xs hover:shadow-sm transition"
+            <div class="bg-white border border-gray-200 rounded-xl p-4 mb-3 shadow-sm hover:shadow-sm transition"
                  :class="{
                      'border-l-4 border-l-rose-500': item.urgency === 'high',
                      'border-l-4 border-l-amber-500': item.urgency === 'medium',
@@ -705,7 +705,7 @@
 
                         <template x-if="item.predicted_due_date">
                             <p class="text-xs text-indigo-700 mt-1.5 font-medium flex items-center gap-1">
-                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-500"></i>
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-500" aria-hidden="true"></i>
                                 <span x-text="'Predicted Target: ' + item.predicted_due_date"></span>
                             </p>
                         </template>
@@ -713,8 +713,8 @@
 
                     <div class="flex flex-col gap-2 items-end shrink-0">
                         <a :href="item.book_url"
-                           class="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg shadow-xs transition">
-                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                           class="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg shadow-sm transition">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
                             <span>Book Now</span>
                         </a>
 
@@ -733,7 +733,7 @@
 
         <template x-if="sortedAlerts.length === 0">
             <div class="py-12 text-center text-gray-400">
-                <i data-lucide="bell-off" class="w-12 h-12 text-gray-200 mx-auto mb-3"></i>
+                <i data-lucide="bell-off" class="w-12 h-12 text-gray-200 mx-auto mb-3" aria-hidden="true"></i>
                 <p class="text-gray-400">No maintenance alerts match the selected criteria.</p>
             </div>
         </template>

@@ -16,8 +16,10 @@ use App\Http\Controllers\MaintenanceAlertController;
 use App\Http\Controllers\PredictiveAnalyticsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicEstimateController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ServicePackageController;
 use App\Http\Controllers\SparePartController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffManagementController;
@@ -29,7 +31,7 @@ use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect('/login'));
-Route::post('/chatbot/reply', [ChatbotController::class, 'reply'])->middleware('throttle:60,1')->name('chatbot.reply');
+Route::post('/chatbot/reply', [ChatbotController::class, 'reply'])->middleware('throttle:chatbot')->name('chatbot.reply');
 Route::get('/chatbot/schedule-availability', [ChatbotController::class, 'scheduleAvailability'])->middleware('throttle:60,1')->name('chatbot.schedule-availability');
 Route::post('/chatbot/reset-session', [ChatbotController::class, 'resetSession'])->middleware('throttle:30,1')->name('chatbot.reset-session');
 
@@ -52,6 +54,14 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middle
 Route::get('/two-factor-challenge', [TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
 Route::post('/two-factor-challenge', [TwoFactorChallengeController::class, 'verify'])->name('two-factor.verify');
 
+// Public signed repair estimate (Sebut Harga) review & approval — no login required
+Route::get('/estimates/{jobCard}/review', [PublicEstimateController::class, 'show'])
+    ->middleware('signed')
+    ->name('estimates.public.show');
+Route::post('/estimates/{jobCard}/respond', [PublicEstimateController::class, 'respond'])
+    ->middleware(['signed', 'throttle:20,1'])
+    ->name('estimates.public.respond');
+
 // Profile + Notifications + Feedback (all roles)
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
@@ -61,6 +71,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/notifications/{notification}/go', [NotificationController::class, 'go'])->name('notifications.go');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/predictions/{prediction}/verify', [PredictiveAnalyticsController::class, 'verifyPrediction'])->name('predictions.verify');
+    Route::get('/quick-search', \App\Http\Controllers\QuickSearchController::class)
+        ->middleware('throttle:60,1')
+        ->name('quick-search');
 
     // Two-Factor settings — enable/confirm/disable/recovery codes
     Route::post('/profile/two-factor/enable', [TwoFactorSettingsController::class, 'enable'])->name('two-factor.enable');
@@ -79,8 +92,11 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'permission:inventory.manage'])->group(function () {
     Route::post('/inventory/spare-parts', [SparePartController::class, 'store'])->name('inventory.spare-parts.store');
     Route::put('/inventory/spare-parts/{sparePart}', [SparePartController::class, 'update'])->name('inventory.spare-parts.update');
+    Route::post('/inventory/spare-parts/{sparePart}/adjust', [SparePartController::class, 'adjustStock'])->name('inventory.spare-parts.adjust');
     Route::delete('/inventory/spare-parts/{sparePart}', [SparePartController::class, 'destroy'])->name('inventory.spare-parts.destroy');
 });
+
+Route::middleware(['auth'])->get('/inventory/movements', [SparePartController::class, 'movements'])->name('inventory.movements');
 
 // Job Type (labour) pricing — same pattern as inventory above. The
 // listing page itself is gated too, since it's an internal pricing
@@ -90,6 +106,12 @@ Route::middleware(['auth', 'permission:pricing.manage'])->prefix('pricing')->gro
     Route::post('/job-types', [AdminController::class, 'storeJobType'])->name('pricing.job-types.store');
     Route::put('/job-types/{jobType}', [AdminController::class, 'updateJobType'])->name('pricing.job-types.update');
     Route::delete('/job-types/{jobType}', [AdminController::class, 'deleteJobType'])->name('pricing.job-types.destroy');
+
+    Route::get('/service-packages', [ServicePackageController::class, 'index'])->name('pricing.service-packages');
+    Route::post('/service-packages', [ServicePackageController::class, 'store'])->name('pricing.service-packages.store');
+    Route::put('/service-packages/{servicePackage}', [ServicePackageController::class, 'update'])->name('pricing.service-packages.update');
+    Route::patch('/service-packages/{servicePackage}/toggle', [ServicePackageController::class, 'toggle'])->name('pricing.service-packages.toggle');
+    Route::delete('/service-packages/{servicePackage}', [ServicePackageController::class, 'destroy'])->name('pricing.service-packages.destroy');
 });
 
 // Salary Payments — accountants (or anyone with invoice.manage) can
@@ -143,6 +165,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/companies', [AdminController::class, 'companies'])->name('admin.companies');
     Route::post('/companies', [AdminController::class, 'storeCompany'])->name('admin.companies.store');
     Route::get('/companies/{company}', [AdminController::class, 'showCompany'])->name('admin.companies.show');
+    Route::post('/companies/{company}/batch-payment', [AdminController::class, 'batchPayment'])->name('admin.companies.batch-payment');
+    Route::get('/companies/{company}/statement-pdf', [AdminController::class, 'companyStatementPdf'])->name('admin.companies.statement-pdf');
     Route::get('/account-requests', [AccountRequestController::class, 'index'])->name('admin.account-requests');
     Route::patch('/account-requests/{accountRequest}/approve', [AccountRequestController::class, 'approve'])->name('admin.account-requests.approve');
     Route::patch('/account-requests/{accountRequest}/reject', [AccountRequestController::class, 'reject'])->name('admin.account-requests.reject');
@@ -164,12 +188,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::resource('job-cards', JobCardController::class)->only(['index', 'create', 'store', 'show'])->names('admin.job-cards');
     Route::patch('/job-cards/{jobCard}/stage', [JobCardController::class, 'updateStage'])->name('job-cards.stage');
     Route::post('/job-cards/{jobCard}/parts', [JobCardController::class, 'addPart'])->name('job-cards.add-part');
+    Route::post('/job-cards/{jobCard}/apply-package', [JobCardController::class, 'applyPackage'])->name('job-cards.apply-package');
     Route::delete('/job-cards/{jobCard}/parts/{jobCardPart}', [JobCardController::class, 'removePart'])->name('job-cards.remove-part');
     Route::post('/job-cards/{jobCard}/symptoms', [JobCardController::class, 'updateSymptoms'])->name('job-cards.symptoms');
     Route::post('/job-cards/{jobCard}/labour', [JobCardController::class, 'addLabour'])->name('job-cards.add-labour');
     Route::delete('/job-cards/labour/{labourCharge}', [JobCardController::class, 'removeLabour'])->name('job-cards.remove-labour');
     Route::post('/job-cards/{jobCard}/photos', [JobCardController::class, 'uploadPhoto'])->name('job-cards.add-photo');
     Route::delete('/job-cards/{jobCard}/photos/{photoId}', [JobCardController::class, 'removePhoto'])->name('job-cards.remove-photo');
+    Route::get('/job-cards/{jobCard}/estimate', [JobCardController::class, 'estimate'])->name('admin.job-cards.estimate');
+    Route::post('/job-cards/{jobCard}/estimate/send', [JobCardController::class, 'sendEstimate'])->name('admin.job-cards.estimate.send');
+    Route::post('/job-cards/{jobCard}/estimate/respond', [JobCardController::class, 'respondEstimate'])->name('admin.job-cards.estimate.respond');
 
     // Inventory (view only here — add/edit/delete handled by the permission-gated group above)
     Route::get('/spare-parts', [SparePartController::class, 'index'])->name('admin.spare-parts.index');
@@ -263,6 +291,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('admin.invoices.pdf');
     Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'addPayment'])->name('admin.invoices.payments');
     Route::post('/invoices/{invoice}/resend', [InvoiceController::class, 'resend'])->name('admin.invoices.resend');
+    Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('admin.invoices.void');
 
     // Staff Management — roster directory, attendance, leave, performance (salary in permission group + admin)
     Route::get('/staff-management/roster', [StaffManagementController::class, 'roster'])->name('admin.staff-management.roster');
@@ -307,6 +336,7 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->group(function () {
     Route::get('/job-cards/{jobCard}', [JobCardController::class, 'show'])->name('staff.job-cards.show');
     Route::patch('/job-cards/{jobCard}/stage', [JobCardController::class, 'updateStage'])->name('staff.job-cards.stage');
     Route::post('/job-cards/{jobCard}/parts', [JobCardController::class, 'addPart'])->name('staff.job-cards.add-part');
+    Route::post('/job-cards/{jobCard}/apply-package', [JobCardController::class, 'applyPackage'])->name('staff.job-cards.apply-package');
     Route::delete('/job-cards/{jobCard}/parts/{jobCardPart}', [JobCardController::class, 'removePart'])->name('staff.job-cards.remove-part');
     Route::post('/job-cards/{jobCard}/symptoms', [JobCardController::class, 'updateSymptoms'])->name('staff.job-cards.symptoms');
     Route::get('/inventory', [SparePartController::class, 'index'])->name('staff.inventory');
@@ -316,6 +346,9 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->group(function () {
     Route::delete('/job-cards/labour/{labourCharge}', [JobCardController::class, 'removeLabour'])->name('staff.job-cards.remove-labour');
     Route::post('/job-cards/{jobCard}/photos', [JobCardController::class, 'uploadPhoto'])->name('staff.job-cards.add-photo');
     Route::delete('/job-cards/{jobCard}/photos/{photoId}', [JobCardController::class, 'removePhoto'])->name('staff.job-cards.remove-photo');
+    Route::get('/job-cards/{jobCard}/estimate', [JobCardController::class, 'estimate'])->name('staff.job-cards.estimate');
+    Route::post('/job-cards/{jobCard}/estimate/send', [JobCardController::class, 'sendEstimate'])->name('staff.job-cards.estimate.send');
+    Route::post('/job-cards/{jobCard}/estimate/respond', [JobCardController::class, 'respondEstimate'])->name('staff.job-cards.estimate.respond');
 
     // Invoices & Payments
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('staff.invoices');
@@ -324,6 +357,7 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->group(function () {
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('staff.invoices.pdf');
     Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'addPayment'])->name('staff.invoices.payments');
     Route::post('/invoices/{invoice}/resend', [InvoiceController::class, 'resend'])->name('staff.invoices.resend');
+    Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('staff.invoices.void');
 
     // Staff Management — own attendance, leave & salary payslips
     Route::get('/staff-management/attendance', [StaffManagementController::class, 'attendance'])->name('staff.staff-management.attendance');
@@ -355,15 +389,23 @@ Route::middleware(['auth', 'role:coordinator'])->prefix('coordinator')->group(fu
     Route::patch('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])->name('coordinator.appointments.complete');
 
     Route::get('/job-cards', [CoordinatorController::class, 'jobCards'])->name('coordinator.job-cards');
+    Route::get('/job-cards/schedule', [JobCardController::class, 'schedule'])->name('coordinator.job-cards.schedule');
+    Route::get('/job-cards/board', [JobCardController::class, 'board'])->name('coordinator.job-cards.board');
+    Route::get('/job-cards/create', [JobCardController::class, 'create'])->name('coordinator.job-cards.create');
+    Route::post('/job-cards', [JobCardController::class, 'store'])->name('coordinator.job-cards.store');
     Route::get('/job-cards/{jobCard}', [JobCardController::class, 'show'])->name('coordinator.job-cards.show');
     Route::patch('/job-cards/{jobCard}/stage', [JobCardController::class, 'updateStage'])->name('coordinator.job-cards.stage');
     Route::post('/job-cards/{jobCard}/symptoms', [JobCardController::class, 'updateSymptoms'])->name('coordinator.job-cards.symptoms');
     Route::post('/job-cards/{jobCard}/parts', [JobCardController::class, 'addPart'])->name('coordinator.job-cards.add-part');
+    Route::post('/job-cards/{jobCard}/apply-package', [JobCardController::class, 'applyPackage'])->name('coordinator.job-cards.apply-package');
     Route::delete('/job-cards/{jobCard}/parts/{jobCardPart}', [JobCardController::class, 'removePart'])->name('coordinator.job-cards.remove-part');
     Route::post('/job-cards/{jobCard}/labour', [JobCardController::class, 'addLabour'])->name('coordinator.job-cards.add-labour');
     Route::delete('/job-cards/labour/{labourCharge}', [JobCardController::class, 'removeLabour'])->name('coordinator.job-cards.remove-labour');
     Route::post('/job-cards/{jobCard}/photos', [JobCardController::class, 'uploadPhoto'])->name('coordinator.job-cards.add-photo');
     Route::delete('/job-cards/{jobCard}/photos/{photoId}', [JobCardController::class, 'removePhoto'])->name('coordinator.job-cards.remove-photo');
+    Route::get('/job-cards/{jobCard}/estimate', [JobCardController::class, 'estimate'])->name('coordinator.job-cards.estimate');
+    Route::post('/job-cards/{jobCard}/estimate/send', [JobCardController::class, 'sendEstimate'])->name('coordinator.job-cards.estimate.send');
+    Route::post('/job-cards/{jobCard}/estimate/respond', [JobCardController::class, 'respondEstimate'])->name('coordinator.job-cards.estimate.respond');
     Route::post('/job-cards/{jobCard}/checkin', [CoordinatorController::class, 'storeCheckin'])->name('coordinator.job-cards.checkin');
     Route::get('/inventory', [SparePartController::class, 'index'])->name('coordinator.inventory');
 
@@ -410,6 +452,8 @@ Route::middleware(['auth', 'role:corporate'])->prefix('client')->group(function 
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('client.invoices');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('client.invoices.show');
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('client.invoices.pdf');
+    Route::get('/job-cards/{jobCard}/estimate', [JobCardController::class, 'estimate'])->name('client.job-cards.estimate');
+    Route::post('/job-cards/{jobCard}/estimate/respond', [JobCardController::class, 'respondEstimate'])->name('client.job-cards.estimate.respond');
     Route::get('/statement', [ClientController::class, 'statement'])->name('client.statement');
     Route::get('/statement/pdf', [ClientController::class, 'statement'])->name('client.statement.pdf');
 });
@@ -431,4 +475,6 @@ Route::middleware(['auth', 'role:individual'])->prefix('customer')->group(functi
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('customer.invoices');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('customer.invoices.show');
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('customer.invoices.pdf');
+    Route::get('/job-cards/{jobCard}/estimate', [JobCardController::class, 'estimate'])->name('customer.job-cards.estimate');
+    Route::post('/job-cards/{jobCard}/estimate/respond', [JobCardController::class, 'respondEstimate'])->name('customer.job-cards.estimate.respond');
 });

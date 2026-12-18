@@ -18,14 +18,20 @@
             <h2 class="text-xl font-extrabold text-gray-900 tracking-tight">Standard Job Types & Labor Rates</h2>
             <p class="text-xs font-medium text-gray-500 mt-0.5">Define service catalog, labor baseline prices, and predictive maintenance trigger cycles</p>
         </div>
-        <button @click="showAdd = true"
-            class="bg-slate-900 text-white px-4 py-2.5 rounded-lg text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-xs transition">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add Job Type
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ route('pricing.service-packages') }}"
+                class="bg-white border border-gray-200 text-gray-700 px-3.5 py-2.5 rounded-lg text-xs font-bold hover:bg-gray-50 flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="layers" class="w-4 h-4 text-blue-600" aria-hidden="true"></i> Service Packages
+            </a>
+            <button @click="showAdd = true"
+                class="bg-slate-900 text-white px-4 py-2.5 rounded-lg text-xs font-bold hover:bg-slate-800 flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Add Job Type
+            </button>
+        </div>
     </div>
 
     <div class="mb-5 p-4 bg-blue-50/70 border border-blue-200/80 rounded-xl text-xs text-blue-900 flex items-start gap-3">
-        <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+        <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" aria-hidden="true"></i>
         <div class="space-y-0.5 leading-relaxed">
             <span class="font-bold">Predictive Maintenance Intervals:</span>
             Specify a target kilometer threshold or month interval on scheduled services (e.g., Engine Oil Change, Spark Plugs) to automatically generate predictive alerts on fleet and customer dashboards when vehicles become due.
@@ -33,17 +39,17 @@
     </div>
 
     {{-- Job Types Table --}}
-    <div class="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-gray-50/75 border-b border-gray-200">
                     <tr class="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        <th class="py-3 px-4">Service Name</th>
-                        <th class="py-3 px-4">Category</th>
-                        <th class="py-3 px-4">Estimated Duration</th>
-                        <th class="py-3 px-4">Base Labor Rate</th>
-                        <th class="py-3 px-4">Predictive Schedule</th>
-                        <th class="py-3 px-4 text-right">Actions</th>
+                        <th scope="col" class="py-3 px-4">Service Name</th>
+                        <th scope="col" class="py-3 px-4">Category</th>
+                        <th scope="col" class="py-3 px-4">Estimated Duration</th>
+                        <th scope="col" class="py-3 px-4">Base Labor Rate</th>
+                        <th scope="col" class="py-3 px-4">Predictive Schedule</th>
+                        <th scope="col" class="py-3 px-4 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -66,7 +72,7 @@
                         <td class="py-3.5 px-4">
                             @if($jt->isIntervalTracked())
                             <span class="text-xs bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full font-bold inline-flex items-center gap-1">
-                                <i data-lucide="sparkles" class="w-3 h-3 text-purple-600"></i> {{ $jt->interval_label }}
+                                <i data-lucide="sparkles" class="w-3 h-3 text-purple-600" aria-hidden="true"></i> {{ $jt->interval_label }}
                             </span>
                             @else
                             <span class="text-xs text-gray-400 font-medium">Wear-triggered only</span>
@@ -85,15 +91,15 @@
                                         interval_km:        '{{ $jt->interval_km }}',
                                         interval_months:    '{{ $jt->interval_months }}'
                                     })"
-                                    class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400"></i> Edit
+                                    class="text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-gray-400" aria-hidden="true"></i> Edit
                                 </button>
                                 <form method="POST" action="/pricing/job-types/{{ $jt->id }}" class="inline"
                                     onsubmit="return confirmSubmit(event, {title:'Delete job type?', message:'This will permanently delete {{ addslashes($jt->name) }}. Existing job cards referencing it will keep their history, but it will no longer be selectable.', confirmLabel:'Delete Job Type'})">
                                     @csrf @method('DELETE')
                                     <button type="submit"
-                                        class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-xs transition inline-flex items-center gap-1.5">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i> Delete
+                                        class="text-xs font-semibold bg-white border border-gray-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500" aria-hidden="true"></i> Delete
                                     </button>
                                 </form>
                             </div>
@@ -102,7 +108,7 @@
                     @empty
                     <tr>
                         <td colspan="6" class="py-12 text-center text-gray-400">
-                            <i data-lucide="wrench" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>
+                            <i data-lucide="wrench" class="w-8 h-8 mx-auto mb-2 text-gray-300" aria-hidden="true"></i>
                             <p class="text-sm font-semibold text-gray-600">No job types configured yet</p>
                         </td>
                     </tr>
@@ -114,17 +120,19 @@
 
     {{-- Add Modal --}}
     <div x-show="showAdd" x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" style="display:none">
+        @keydown.escape.window="if (showAdd) showAdd = false"
+        role="dialog" aria-modal="true"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6" @click.outside="showAdd = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="wrench" class="w-4 h-4"></i>
+                        <i data-lucide="wrench" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Add Service Job Type</h3>
                 </div>
                 <button @click="showAdd = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
             <form method="POST" action="/pricing/job-types" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -187,7 +195,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Create Job Type
                     </button>
                 </div>
@@ -197,19 +205,21 @@
 
     {{-- Edit Modal --}}
     <div x-show="showEdit"
+        @keydown.escape.window="if (showEdit) showEdit = false"
+        role="dialog" aria-modal="true"
         x-transition.opacity
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
         style="display:none">
         <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg p-6" @click.outside="showEdit = false">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
-                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Edit Job Type</h3>
                 </div>
                 <button @click="showEdit = false" class="text-gray-400 hover:text-gray-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -271,7 +281,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-xs transition">
+                        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm transition">
                         Save Changes
                     </button>
                 </div>
