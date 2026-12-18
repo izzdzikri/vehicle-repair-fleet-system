@@ -1,3 +1,9 @@
+FROM node:22-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json vite.config.js tailwind.config.js postcss.config.js ./
+COPY resources ./resources
+RUN npm ci && npm run build
+
 FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -20,6 +26,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 COPY . .
+COPY --from=assets /app/public/build /var/www/html/public/build
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
